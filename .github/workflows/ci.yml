@@ -31,6 +31,8 @@ jobs:
       - run: node build.mjs --release
         env:
           MARCH_VERSION: ${{ steps.march.outputs.version }}
+      # /bench: the compared libraries in step (versions, compiled apps, sizes, licenses, lazy chunks)
+      - run: node --test test/bench-libs.test.js
       # the generated sources follow March's newest release: a new one may change them (a count, a prop table); that
       # is not this change's fault, so it is a warning that asks for a commit of them
       - name: generated sources up to date
@@ -73,5 +75,24 @@ jobs:
           path: dist
       # the checker needs only Node and Chrome (on the runner): no install
       - run: node tools/check-ide.mjs --shard ${{ matrix.shard }}/10
+        env:
+          BROWSER_PATH: /usr/bin/google-chrome
+
+  # the frame of the built site: the home page's stats band one row, March's stylesheets in March's order, every theme
+  # wave shape starting on a light / dark change (tools/check-shell.mjs)
+  shell:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: node tools/check-shell.mjs
         env:
           BROWSER_PATH: /usr/bin/google-chrome

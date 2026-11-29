@@ -253,6 +253,8 @@ async function loadPacks(code: string): Promise<void> {
   if (!MODULES["march/landing"] && /["']march\/landing["']/.test(code)) MODULES["march/landing"] = await import("march/landing");
   // march/charts too (its own entry: LineChart, BarChart, PieChart, Heatmap, Stat, Sparkline, ProgressRing, BarList)
   if (!MODULES["march/charts"] && /["']march\/charts["']/.test(code)) MODULES["march/charts"] = await import("march/charts");
+  // march/led too (its own entry: LedBoard, LedEyes, LedMatrix, PixelFont, PixelSprite and the LED frame / text helpers)
+  if (!MODULES["march/led"] && /["']march\/led["']/.test(code)) MODULES["march/led"] = await import("march/led");
   // march/audio too (audioSource: the microphone, a media element, a stream, a synthesized demo or any number, for
   // LevelMeter, Gauge's VU needle, Oscilloscope, Spectrum, Waveform and AudioReactive)
   if (!MODULES["march/audio"] && /["']march\/audio["']/.test(code)) MODULES["march/audio"] = await import("march/audio");
@@ -388,7 +390,7 @@ const draw = (C: Comp, el: HTMLElement, props: Props, parts: Parts, cell = ""): 
   const own = resolve(rest);
   // m:parts: the components by themselves (this runtime's ui), each with its props
   const map = new Map<unknown, Record<string, unknown>>();
-  for (const [name, p] of Object.entries(parts)) { const comp = (ui as Record<string, unknown>)[name] ?? (MODULES["march/landing"] as Record<string, unknown> | undefined)?.[name] ?? (MODULES["march/charts"] as Record<string, unknown> | undefined)?.[name] ?? (MODULES["march/table"] as Record<string, unknown> | undefined)?.[name]; if (typeof comp === "function" && Object.keys(p).length) map.set(comp, resolve(p)); }
+  for (const [name, p] of Object.entries(parts)) { const comp = (ui as Record<string, unknown>)[name] ?? (MODULES["march/landing"] as Record<string, unknown> | undefined)?.[name] ?? (MODULES["march/charts"] as Record<string, unknown> | undefined)?.[name] ?? (MODULES["march/table"] as Record<string, unknown> | undefined)?.[name] ?? (MODULES["march/led"] as Record<string, unknown> | undefined)?.[name]; if (typeof comp === "function" && Object.keys(p).length) map.set(comp, resolve(p)); }
   const bare = (): unknown => (children === undefined || children === "" ? core.h(C, own) : core.h(C, own, children));
   const make = (): unknown => (Object.keys(common).length ? mProps(bare(), common) : bare());
   // the cell is the root of its instances' keys (Hierarchy): counted afresh on every draw, so a key stays the same
@@ -637,6 +639,14 @@ const liveProps = (p: Props, key: string): Props => {
     },
   });
 };
+// what Properties gave wins over the same prop written in code: the compiler applies `<Card m:theme="mint">` around
+// the instance (mProps(h(Card…), …)), after this extension, so the given values are applied once more after that
+const afterCode = <T>(out: T, given: Record<string, unknown>): T => {
+  if (!Object.keys(given).length) return out;
+  if (typeof out === "function") return (() => afterCode((out as () => unknown)(), given)) as T;
+  queueMicrotask(() => mProps(out, given));
+  return out;
+};
 const HIERARCHY = core.defineExtension({
   name: "march-ide-hierarchy", order: -1000,
   render: (next, p, ctx) => {
@@ -663,9 +673,11 @@ const HIERARCHY = core.defineExtension({
     // (an m: prop the instance already carries, from its kind's m:parts, too; sx only when Properties gave it: one
     // written in code is the compiler's already)
     for (const k of Object.keys(p)) if (k.startsWith("m:")) common[k.slice(2)] = (p as Props)[k];
-    for (const [k, v] of Object.entries(resolve(extra ?? {}))) if (isCommon(k)) common[k === "sx" ? k : k.slice(2)] = v;
+    const given: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(resolve(extra ?? {}))) if (isCommon(k)) common[k === "sx" ? k : k.slice(2)] = given[k === "sx" ? k : k.slice(2)] = v;
     const clean = liveProps(p, key);
-    try { const out = next(clean); return Object.keys(common).length ? mProps(out, Object.fromEntries(Object.entries(common).filter(([, v]) => v !== undefined && v !== ""))) : out; }
+    const set = (m: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined && v !== ""));
+    try { const out = next(clean); return Object.keys(common).length ? afterCode(mProps(out, set(common)), set(given)) : out; }
     catch (e) { instances.delete(id); treeChanged(); throw e; }
   },
   setup: (ctx) => { const inst = instances.get(core.useContext(PARENT).id); if (inst && inst.name === ctx.info.name) inst.roots = ctx.roots; },
@@ -676,7 +688,7 @@ const watchTree = (): void => {
   core.extensions.name(ui as Record<string, unknown>);
   // the components outside the ui barrel (march/components/<folder>, march/landing, march/charts) are named too: else
   // the Hierarchy shows their minified names and Properties never reaches their instances
-  for (const [k, m] of Object.entries(MODULES)) if (k.startsWith("march/components/") || k === "march/landing" || k === "march/charts" || k === "march/table") core.extensions.name(m as Record<string, unknown>);
+  for (const [k, m] of Object.entries(MODULES)) if (k.startsWith("march/components/") || k === "march/landing" || k === "march/charts" || k === "march/table" || k === "march/led") core.extensions.name(m as Record<string, unknown>);
   core.extend({ test: (_c: unknown, _i: unknown, path: readonly unknown[]) => path.length >= 0 }, HIERARCHY);
 };
 watchTree();
