@@ -8,11 +8,13 @@ body { margin: 0; min-block-size: 100%; display: grid; place-items: center; padd
 .sc-pv-cell + .sc-pv-cell { border-inline-start: 1px dashed var(--m-border); }
 .sc-pv-name { position: absolute; inset-block-start: var(--m-space-2); inset-inline-start: var(--m-space-3); font: var(--m-text-xs) var(--m-font-mono); color: var(--m-muted); }
 .sc-pv-root[data-cells="1"] .sc-pv-name { display: none; }
+/* one cell: no name in the corner, so no room kept for it; the example gets the frame's whole width */
+.sc-pv-root[data-cells="1"] > .sc-pv-cell { padding: var(--m-space-2) 0; }
 .sc-pv-stage { display: grid; place-items: center; inline-size: 100%; }
-/* an example's own box (a div, a form, a Card…) takes the stage's width up to a readable measure, as it would on a page:
-   centring alone shrank it to its content. A small part on its own (a Button, a Badge) stays centred at its size; a
-   width the example sets (sx w, a class) wins: zero specificity */
-:where(.sc-pv-stage) > :where(div, section, article, form, main, header, footer, nav, aside, ul, ol, dl, table, fieldset, .m-card) { inline-size: min(100%, 48rem); }
+/* an example's own box (a div, a form, a Card…) takes the stage's whole width, as it would on a page: centring alone
+   shrank it to its content, and panels meant to sit side by side wrapped under each other. A small part on its own (a
+   Button, a Badge) stays centred at its size; a width the example sets (sx w, a class) wins: zero specificity */
+:where(.sc-pv-stage) > :where(div, section, article, form, main, header, footer, nav, aside, ul, ol, dl, table, fieldset, .m-card) { inline-size: 100%; }
 /* a Hierarchy row pointed at; the caret's line in the editor */
 .sc-pv-root [data-ide-hl] { outline: 2px solid var(--m-accent, var(--m-primary-solid)); outline-offset: 3px; }
 .sc-src-lit { outline: 2px dashed color-mix(in srgb, var(--m-primary) 70%, transparent); outline-offset: 2px; }
