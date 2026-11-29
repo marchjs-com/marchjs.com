@@ -163,7 +163,7 @@ export default function Bench() {
 
   const panel = () => <>
     <Group title={t("Kitaplıklar")} aside={<AllNone all={() => { $libs = [...LIB_IDS] }} none={() => { $libs = [BASELINE] }} disabled={() => $running} />}>
-      <Toggles items={libItems()} value={() => $libs} set={(v) => { $libs = v }} disabled={() => $running} locked={BASELINE} />
+      <Toggles cols={3} items={libItems()} value={() => $libs} set={(v) => { $libs = v }} disabled={() => $running} locked={BASELINE} />
     </Group>
     <Group title={t("İşlemler")} aside={<AllNone all={() => { $ops = OPS.map((o) => o.id) }} none={() => { $ops = [] }} disabled={() => $running} />}>
       <Toggles cols={2} items={OPS.map((o) => ({ id: o.id, label: t(o.label), hint: t(o.desc) }))} value={() => $ops} set={(v) => { $ops = v }} disabled={() => $running} />

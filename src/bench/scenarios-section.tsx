@@ -100,10 +100,10 @@ export default function BenchScenarios() {
 
   const panel = <>
     <Group title={t("Senaryo")} aside={<AllNone all={() => scenSig.set(SCENARIOS.map((s) => s.id))} none={() => scenSig.set([])} disabled={runningSig} />}>
-      <Toggles cols={2} items={SCENARIOS.map((s) => ({ id: s.id, label: t(s.label), hint: t(CARD[s.id]?.summary ?? "") }))} value={scenSig} set={(v) => scenSig.set(v)} disabled={runningSig} />
+      <Toggles cols={3} items={SCENARIOS.map((s) => ({ id: s.id, label: t(s.label), hint: t(CARD[s.id]?.summary ?? "") }))} value={scenSig} set={(v) => scenSig.set(v)} disabled={runningSig} />
     </Group>
     <Group title={t("Kitaplıklar")} aside={<AllNone all={() => libsSig.set(ALL_LIBS)} none={() => libsSig.set([BASELINE])} disabled={runningSig} />}>
-      <Toggles items={libItems((id) => !!SCENARIO_LIBS[id])} value={libsSig} set={(v) => libsSig.set(v)} disabled={runningSig} locked={BASELINE} />
+      <Toggles cols={3} items={libItems((id) => !!SCENARIO_LIBS[id])} value={libsSig} set={(v) => libsSig.set(v)} disabled={runningSig} locked={BASELINE} />
     </Group>
     <Group title={t("Boyut")}>
       <ChoicePicker aria-label={t("Sayfa boyutu")} kind="segmented" value={sizeSig()} onChange={(v: unknown) => sizeSig.set(String(v))} disabled={runningSig()} options={[{ value: "default", label: t("Varsayılan") }, { value: "large", label: t("Büyük") }]} />

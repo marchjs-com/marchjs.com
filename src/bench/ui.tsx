@@ -59,15 +59,15 @@ export function Group(props: { title: string; aside?: unknown; children?: unknow
 
 export interface ToggleItem { id: string; label: string; meta?: string | undefined; color?: string | undefined; hint?: string | undefined }
 /** A multiple choice as a list of toggle rows (color dot, label, small meta). */
-export function Toggles(props: { items: ToggleItem[]; value: () => string[]; set: (v: string[]) => void; disabled?: () => boolean; cols?: 1 | 2; /** always on (the yardstick): shown pressed, cannot be turned off */ locked?: string }) {
+export function Toggles(props: { items: ToggleItem[]; value: () => string[]; set: (v: string[]) => void; disabled?: () => boolean; cols?: 1 | 2 | 3; /** always on (the yardstick): shown pressed, cannot be turned off */ locked?: string }) {
   const on = (id: string): boolean => id === props.locked || props.value().includes(id)
   const flip = (id: string): void => { if (id === props.locked) return; const v = props.value(); props.set(v.includes(id) ? v.filter((x) => x !== id) : props.items.map((i) => i.id).filter((x) => x === id || x === props.locked || v.includes(x))) }
-  return <div class={props.cols === 2 ? "bt-toggles bt-toggles-2" : "bt-toggles"}>
+  return <div class={props.cols ? `bt-toggles bt-toggles-${props.cols}` : "bt-toggles"}>
     {props.items.map((it) => <button type="button" class="bt-toggle" class:is-locked={it.id === props.locked} aria-pressed={() => String(on(it.id))} aria-disabled={it.id === props.locked ? "true" : undefined}
-      disabled={() => !!props.disabled?.()} title={it.id === props.locked ? t("Kıyas çizgisi: her testte ölçülür, seçimden kaldırılamaz") : it.hint} onClick={() => flip(it.id)}>
+      disabled={() => !!props.disabled?.()} title={it.id === props.locked ? t("Kıyas çizgisi: her testte ölçülür, seçimden kaldırılamaz") : it.hint ?? (props.cols === 3 && it.meta ? `${it.label} ${it.meta}` : undefined)} onClick={() => flip(it.id)}>
       {it.color ? <span class="bt-dot" style={{ "--bt-c": it.color }} aria-hidden="true" /> : null}
       <span class="bt-toggle-label">{it.label}</span>
-      {it.meta ? <span class="bt-toggle-meta">{it.meta}</span> : null}
+      {it.meta && props.cols !== 3 ? <span class="bt-toggle-meta">{it.meta}</span> : null}
       <span class="bt-toggle-check" aria-hidden="true"><Icon of={it.id === props.locked ? lock : check} /></span>
     </button>)}
   </div>

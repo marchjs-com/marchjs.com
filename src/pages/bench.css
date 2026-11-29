@@ -4,7 +4,7 @@
 .bt-tab { display: flex; flex-direction: column; gap: var(--m-space-7); min-inline-size: 0; }
 
 /* ---------- three columns: the picker, the state and results, the live preview (both sides stay in view) */
-.bt-split { display: grid; grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr) minmax(19rem, 26rem); grid-template-areas: "panel live side"; gap: var(--m-space-5); align-items: start; }
+.bt-split { display: grid; grid-template-columns: minmax(23rem, 27rem) minmax(0, 1fr) minmax(19rem, 24rem); grid-template-areas: "panel live side"; gap: var(--m-space-5); align-items: start; }
 .bt-side { grid-area: side; position: sticky; inset-block-start: calc(var(--m-topbar-h) + var(--m-space-4)); display: flex; flex-direction: column; gap: var(--m-space-3); min-inline-size: 0; }
 .bt-side .bt-stage { block-size: 22rem; }
 .bt-panel { grid-area: panel; position: sticky; inset-block-start: calc(var(--m-topbar-h) + var(--m-space-4)); max-block-size: calc(100dvh - var(--m-topbar-h) - var(--m-space-6)); overflow: auto; overscroll-behavior: contain;
@@ -29,6 +29,7 @@
 
 .bt-toggles { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--m-space-1); }
 .bt-toggles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bt-toggles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bt-toggle { display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; min-block-size: 2.25rem; padding: .375rem var(--m-space-2) .375rem var(--m-space-3);
   border: 1px solid var(--m-border); border-radius: var(--m-radius-2); background: var(--m-surface); color: var(--m-text-2); font: inherit; font-size: var(--m-text-sm); text-align: start; cursor: pointer;
   transition: background-color var(--m-dur-fast) var(--m-ease), border-color var(--m-dur-fast) var(--m-ease), color var(--m-dur-fast) var(--m-ease); }
@@ -37,7 +38,9 @@
 .bt-toggle[aria-pressed="true"] { border-color: var(--m-brand-orange); background: color-mix(in srgb, var(--m-brand-orange) 9%, var(--m-surface)); color: var(--m-text); }
 .bt-toggle:disabled { cursor: default; opacity: .62; }
 .bt-toggle-label { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bt-toggles-2 .bt-toggle-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.bt-toggles-2 .bt-toggle-label, .bt-toggles-3 .bt-toggle-label { white-space: normal; overflow-wrap: break-word; hyphens: auto; line-height: 1.25; }
+/* three to a row: a tighter row (the check stays, the version moves to the tooltip) */
+.bt-toggles-3 .bt-toggle { gap: var(--m-space-1); padding-inline: var(--m-space-2) .375rem; font-size: var(--m-text-xs); }
 .bt-toggle-meta { flex: none; font-size: var(--m-text-xs); color: var(--m-faint); font-variant-numeric: tabular-nums; }
 .bt-toggle-check { flex: none; display: grid; place-items: center; inline-size: 1.125rem; block-size: 1.125rem; border-radius: var(--m-radius-1); border: 1px solid var(--m-border-strong); color: transparent; font-size: .75rem;
   transition: background-color var(--m-dur-fast) var(--m-ease), border-color var(--m-dur-fast) var(--m-ease); }
@@ -171,7 +174,7 @@
 
 /* ---------- medium: two columns, the preview above the results (still in the first screen) */
 @media (max-width: 1280px) {
-  .bt-split { grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); grid-template-areas: "panel side" "panel live"; }
+  .bt-split { grid-template-columns: minmax(21rem, 25rem) minmax(0, 1fr); grid-template-areas: "panel side" "panel live"; }
   .bt-side { position: static; }
   .bt-side .bt-stage { block-size: 14rem; }
 }
@@ -193,4 +196,5 @@
   .bt-bar { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name value badges" "track track track"; }
   .bt-bar:has(.bt-bar-note) { grid-template-areas: "name value badges" "track track track" "note note note"; }
   .bt-toggles-2 { grid-template-columns: minmax(0, 1fr); }
+  .bt-toggles-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
