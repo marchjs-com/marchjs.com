@@ -59,7 +59,9 @@
 @keyframes bt-pulse { 50% { transform: scale(1.6); opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .bt-bar.is-run .bt-dot { animation: none; } }
 .bt-bar.is-wait { opacity: .6; }
-.bt-bar-name { grid-area: name; display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; font-weight: var(--m-weight-medium); font-size: var(--m-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-bar-name { grid-area: name; display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; font-weight: var(--m-weight-medium); font-size: var(--m-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  /* room for the running dot's pulse (scale 1.6 + ring) inside the clip; the negative margin keeps the layout */
+  padding: .4rem; margin: -.4rem; }
 /* pure JavaScript: the yardstick under the libraries (a dashed line above it, muted), not a competitor */
 .bt-bar.is-ref { border-style: dashed; opacity: .8; margin-block-start: var(--m-space-2); }
 .bt-ref { padding: 0 .45em; border-radius: var(--m-radius-full, 999px); background: var(--m-surface-2, color-mix(in srgb, var(--m-text) 8%, transparent)); color: var(--m-muted); font-size: var(--m-text-xs); font-weight: var(--m-weight-regular, 400); }
