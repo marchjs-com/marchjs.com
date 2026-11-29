@@ -40,6 +40,7 @@ const APP_UI = "/app-ui: the AppUI kit's full app (editor, terminal, AI, debugge
 const API_EX = "API reference examples, one part of ~1/15 of them (tools/api-examples.js): live code of every export in its range, loaded when a card of the range opens";
 const THEME_EDITOR = "a ThemeEditor tab (ColorPicker, the live preview with real components, saving): loaded when the editor opens it";
 const CARDS = "component cards of one showcase page (tools/gen-catalog.mjs): loaded with that page only";
+const CARD_CODE = "the Code-tab snippets of every component card (tools/gen-catalog.mjs, 25.5 KB measured 30 Nov 2026 with the meters and dials): one lazy module, loaded on the first click on a Code tab";
 const SAMPLE = "a sample website (a whole page made of real components): loaded only when its page opens";
 const HOME = "a lower section of the start page with live demos: loaded as it comes near the viewport";
 const MARCH_IDE = "MarchIDE's component workspace (editor, preview, panels): loaded on a MarchIDE page only";
@@ -78,6 +79,7 @@ const SHOWCASE_PARTS = argued({
   "src/bench/apps/react.ts": [85, BENCH],
   "src/bench/apps/svelte-app.ts": [30, BENCH],
   "src/bench/apps/vue.ts": [35, BENCH],
+  "src/catalog/cards-code.gen.ts": [30, CARD_CODE],
   "src/component-page/_layout.tsx": [34, COMPONENT_PAGE],
   "src/home/sections.tsx": [55, HOME],
   "src/playground/layouts/component.tsx": [110, MARCH_IDE],
