@@ -26,3 +26,9 @@ export const LIBS: Lib[] = [
 /** The yardstick, not a competitor: hand-written DOM code with no framework (no crown; drawn as the reference line). */
 export const BASELINE = "vanilla"
 export const libById = (id: string): Lib | undefined => LIBS.find((l) => l.id === id)
+/** The order every test runs in: pure JavaScript first (the yardstick takes the page's first-run cost), then March,
+ * then the others in the list's order. */
+export const runOrder = <T>(xs: readonly T[], id: (x: T) => string): T[] => {
+  const rank = (x: T): number => (id(x) === BASELINE ? 0 : id(x) === "march" ? 1 : 2)
+  return xs.map((x, i) => [x, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([x]) => x)
+}

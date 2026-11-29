@@ -8,7 +8,7 @@ import { signal, t, untrack } from "march"
 import { lazy } from "march/lazy"
 import { play, x as stopIcon } from "march/icons"
 import { factor, rank, unreliable, best, tied, places } from "./core.ts"
-import { LIBS, BASELINE, libById } from "./libs.ts"
+import { LIBS, BASELINE, libById, runOrder } from "./libs.ts"
 import { FRAME_MS } from "./scenarios/core.ts"
 import { SCENARIOS, scenarioById } from "./scenarios/list.ts"
 import { SCENARIO_LIBS } from "./scenarios/libs.ts"
@@ -58,9 +58,9 @@ export default function BenchScenarios() {
 
   const start = async () => {
     if (runningSig()) { ctrl?.abort(); return }
-    // one order for every scenario, the basic tests' order: March first, then the list (pure JavaScript always in)
-    const picked = ALL_LIBS.filter((id) => id === BASELINE || libsSig().includes(id))
-    const scenarios = SCENARIOS.filter((s) => scenSig().includes(s.id)), libs = [...picked.filter((id) => id === "march"), ...picked.filter((id) => id !== "march")]
+    // one order for every scenario, the basic tests' order: pure JavaScript (always in), March, then the list
+    const libs = runOrder(ALL_LIBS.filter((id) => id === BASELINE || libsSig().includes(id)), (id) => id)
+    const scenarios = SCENARIOS.filter((s) => scenSig().includes(s.id))
     if (!scenarios.length) { toast(t("En az bir senaryo seç"), { kind: "warn" }); return }
     ctrl = new AbortController()
     follow = true
@@ -129,7 +129,7 @@ export default function BenchScenarios() {
         <table class="m-table bt-table">
           <caption class="bt-caption">{t("{0}: ayrıntı", { 0: scenLabel(viewSig()) })}</caption>
           <thead><tr><th scope="col">{t("Kitaplık")}</th><th scope="col">{t("Kare (en düşük)")}</th><th scope="col">%95</th><th scope="col">{t("Düşen kare")}</th><th scope="col">{t("Katsayı")}</th><th scope="col">{t("Kurulum")}</th><th scope="col">{t("Bellek")}</th></tr></thead>
-          <tbody>{rows().map((x) => <tr>
+          <tbody>{[...rows().filter((x) => x.id === BASELINE), ...rows().filter((x) => x.id !== BASELINE)].map((x) => <tr>
             <th scope="row">{libName(x.id)}{won(x.id) ? <Crown /> : null}</th>
             <td title={x.error ?? undefined}>{x.error ? t("hata") : `${ms(best(x.stats))} ms`}</td>
             <td>{ms(p95(x.samples))} ms</td>

@@ -75,7 +75,7 @@ export async function runScenarios(o: { scenarios: Scenario[]; libs: string[]; s
     const per: Record<string, ScenarioResult> = (res.results[sc.id] = {})
     const data = sc.data(seed, o.large && !!sc.large), plan = sc.plan(data, seed, sc.warm + sc.steps)
     if (!(await calm(o.signal))) res.busy.push(sc.id)
-    // every scenario in the same order (the order given: March first, as in the basic tests); the warm-up pass above
+    // every scenario in the same order (the order given: pure JavaScript, then March, as in the basic tests); the warm-up pass above
     // and the unmeasured mount below keep the first library from paying the page's warm-up
     for (const lib of libs) {
       if (o.signal?.aborted) break

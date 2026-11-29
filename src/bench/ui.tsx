@@ -92,8 +92,8 @@ export function Bars(props: { ids: string[]; rows: () => BarRow[]; label: string
   const row = (id: string): BarRow | undefined => props.rows().find((r) => r.id === id)
   const done = (): BarRow[] => props.rows().filter((r) => r.state === "done" && !r.error && Number.isFinite(r.value))
   const max = (): number => Math.max(0, ...props.rows().filter((r) => Number.isFinite(r.value) && !r.error).map((r) => r.value))
-  // pure JavaScript is the yardstick: below the libraries, never the crown
-  const order = (id: string): number => { const r = row(id); if (!r) return 999; if (id === BASELINE) return 500; const list = props.rows().filter((x) => Number.isFinite(x.value) && !x.error).sort((a, b) => a.value - b.value); const i = list.findIndex((x) => x.id === id); return i < 0 ? 100 + props.ids.indexOf(id) : i }
+  // pure JavaScript is the yardstick: above the libraries, never the crown
+  const order = (id: string): number => { const r = row(id); if (!r) return 999; if (id === BASELINE) return -1; const list = props.rows().filter((x) => Number.isFinite(x.value) && !x.error).sort((a, b) => a.value - b.value); const i = list.findIndex((x) => x.id === id); return i < 0 ? 100 + props.ids.indexOf(id) : i }
   // the crown goes to every library in first place: the fastest and those within its noise (their intervals overlap)
   const best = (id: string): boolean => id !== BASELINE && done().filter((r) => r.id !== BASELINE).length > 1 && row(id)?.state === "done" && row(id)?.place === 1
   const grow = (fill: HTMLElement, id: string): void => {
@@ -117,7 +117,7 @@ export function Bars(props: { ids: string[]; rows: () => BarRow[]; label: string
       <span class="bt-bar-value">{() => { const r = row(id); return r ? (r.error ? (r.error.startsWith(TIMEOUT) ? t("süre aşıldı") : t("hata")) : r.state === "wait" && !Number.isFinite(r.value) ? t("sırada") : r.state === "run" && !Number.isFinite(r.value) ? t("ölçülüyor…") : r.text) : "" }}</span>
       <span class="bt-bar-badges">
         {() => { const f = row(id)?.factor; return f !== undefined && Number.isFinite(f) ? <span class="bt-factor" class:is-base={f > 0.995 && f < 1.005} class:is-fast={f < 0.995} title={t("saf JavaScript'e göre katsayı")}>×{f.toFixed(2)}</span> : null }}
-        {() => (row(id)?.warn ? <span class="bt-unsure" title={t("Sapma ya da güven aralığı medyanın %15'inden büyük")}><Icon of={alertTriangle} label={t("güvenilir değil")} /></span> : null)}
+        {() => (row(id)?.warn ? <span class="bt-unsure" title={t("Sapma ya da güven aralığı medyanın %40'ından büyük")}><Icon of={alertTriangle} label={t("güvenilir değil")} /></span> : null)}
       </span>
       {() => { const r = row(id), n = r?.error?.startsWith(TIMEOUT) ? r.error : r?.note; return n ? <span class="bt-bar-note">{n}</span> : null }}
     </li>)}
@@ -137,9 +137,9 @@ export function Kind(props: { id: string }) {
     : k === "view" ? <span class="bt-ref" title={t("Yalnız görünüm katmanı: yönlendirme, durum ve bileşenler ayrı paketlerden")}>{t("görünüm")}</span> : null
 }
 
-/** Busy-machine warning (deviation or confidence interval over 15 % of the median). */
+/** Busy-machine warning (deviation or confidence interval over 40 % of the median). */
 export function Unsure(props: { names: () => string[] }) {
-  return () => { const n = props.names(); return n.length ? <p class="bt-warn" role="status"><Icon of={alertTriangle} /><span>{t("Sonuç güvenilir değil, makine meşgul: {0} için sapma ya da güven aralığı medyanın %15'inden büyük. Diğer uygulamaları kapatıp testi yeniden çalıştır.", { 0: n.join(", ") })}</span></p> : null }
+  return () => { const n = props.names(); return n.length ? <p class="bt-warn" role="status"><Icon of={alertTriangle} /><span>{t("Sonuç güvenilir değil, makine meşgul: {0} için sapma ya da güven aralığı medyanın %40'ından büyük. Diğer uygulamaları kapatıp testi yeniden çalıştır.", { 0: n.join(", ") })}</span></p> : null }
 }
 
 /** The small window the apps are drawn in while measured. Fixed size, so every library's layout work is equal. */

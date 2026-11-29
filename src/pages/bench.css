@@ -82,8 +82,8 @@
 .bt-bar-name { grid-area: name; display: flex; align-items: center; gap: var(--m-space-2); min-inline-size: 0; font-weight: var(--m-weight-medium); font-size: var(--m-text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   /* room for the running dot's pulse (scale 1.6 + ring) inside the clip; the negative margin keeps the layout */
   padding: .4rem; margin: -.4rem; }
-/* pure JavaScript: the yardstick under the libraries (a dashed line above it, muted), not a competitor */
-.bt-bar.is-ref { border-style: dashed; opacity: .8; margin-block-start: var(--m-space-2); }
+/* pure JavaScript: the yardstick above the libraries (dashed, muted, a gap below it), not a competitor */
+.bt-bar.is-ref { border-style: dashed; opacity: .8; margin-block-end: var(--m-space-2); }
 .bt-ref { padding: 0 .45em; border-radius: var(--m-radius-full, 999px); background: var(--m-surface-2, color-mix(in srgb, var(--m-text) 8%, transparent)); color: var(--m-muted); font-size: var(--m-text-xs); font-weight: var(--m-weight-regular, 400); }
 .bt-crown { display: inline-flex; color: var(--m-brand-orange); font-size: .95rem; }
 .bt-table .bt-crown { margin-inline-start: .35em; vertical-align: -.1em; }
