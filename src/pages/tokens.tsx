@@ -111,7 +111,7 @@ export default function TokensPage(props: { at?: string }) {
       {TOKEN_PANELS.map((p) => <Link href={`#${p.id}`}><Chip size="sm">{p.title}</Chip></Link>)}
     </nav>
     <TokenPanel id={brand.id} code="brand" title={brand.title} text={<>
-      <p>HADİ Sosyal'ın dört resmi rengi: Heyecan (turuncu), Aktivite (mavi), Dostluk (yeşil) ve İletişim (mor); uygulamadaki <code>hadi_colors.dart</code> ile birebir aynı değerler. Her renk dört token olarak gelir: dolu zemin <code>--m-brand-orange</code>, açık zemin <code>--m-brand-orange-soft</code>, dolu zeminin üstündeki yazı <code>--m-on-brand-orange</code> ve metin olarak kullanılan ton <code>--m-brand-orange-text</code>.</p>
+      <p>HADİ Sosyal'ın dört resmi rengi: Heyecan (turuncu), Aktivite (mavi), Dostluk (yeşil) ve İletişim (mor). Her renk dört token olarak gelir: dolu zemin <code>--m-brand-orange</code>, açık zemin <code>--m-brand-orange-soft</code>, dolu zeminin üstündeki yazı <code>--m-on-brand-orange</code> ve metin olarak kullanılan ton <code>--m-brand-orange-text</code>.</p>
       <p>Dolu zeminin yazı rengi okunurluk kuralıyla seçilir: beyaz en az 2,6:1 kontrast veriyorsa beyaz, vermiyorsa koyu. Metin tonu, açık zeminde AA (4,5:1) tutturana dek koyulaştırılır. Anlamsal tokenlar bu renklere bağlıdır: vurgu (primary) turuncu, bilgi (info) mavi, başarı (success) yeşil, özel (special) mor. Örnek <code>data-m-theme="hadi"</code> ile HADİ temasında çizilir; seçili tema ne olursa olsun marka renkleri burada görünür.</p>
     </>}><BrandColors /></TokenPanel>
     <TokenPanel id={colors.id} code="colors" title={colors.title} text={<>
