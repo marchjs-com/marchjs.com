@@ -9,5 +9,7 @@ import { mount as store } from "./store/vanilla.ts"
 import { mount as deep } from "./deep/vanilla.ts"
 import { mount as grid } from "./grid/vanilla.ts"
 import { mount as startup } from "./startup/vanilla.ts"
+import { mount as rank } from "./rank/vanilla.ts"
+import { mount as todo } from "./todo/vanilla.ts"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }

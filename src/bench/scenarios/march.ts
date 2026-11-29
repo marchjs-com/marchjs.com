@@ -9,5 +9,7 @@ import { mount as store } from "./store/march.tsx"
 import { mount as deep } from "./deep/march.tsx"
 import { mount as grid } from "./grid/march.tsx"
 import { mount as startup } from "./startup/march.tsx"
+import { mount as rank } from "./rank/march.tsx"
+import { mount as todo } from "./todo/march.tsx"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }

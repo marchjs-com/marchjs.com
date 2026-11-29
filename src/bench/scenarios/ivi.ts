@@ -11,5 +11,7 @@ import { mount as store } from "./store/ivi.gen.js"
 import { mount as deep } from "./deep/ivi.gen.js"
 import { mount as grid } from "./grid/ivi.gen.js"
 import { mount as startup } from "./startup/ivi.gen.js"
+import { mount as rank } from "./rank/ivi.gen.js"
+import { mount as todo } from "./todo/ivi.gen.js"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }

@@ -11,5 +11,7 @@ import { mount as store } from "./store/inferno.gen.js"
 import { mount as deep } from "./deep/inferno.gen.js"
 import { mount as grid } from "./grid/inferno.gen.js"
 import { mount as startup } from "./startup/inferno.gen.js"
+import { mount as rank } from "./rank/inferno.gen.js"
+import { mount as todo } from "./todo/inferno.gen.js"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }

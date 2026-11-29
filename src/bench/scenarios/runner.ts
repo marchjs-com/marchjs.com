@@ -1,5 +1,5 @@
 // Realistic scenarios: the runner. A warm-up pass over every library first, then one library at a time in its own host
-// (the order turned by one every scenario); every step starts in a requestAnimationFrame
+// (every scenario in the same order, the libraries' order as given); every step starts in a requestAnimationFrame
 // callback and is timed until a message posted from it is handled, which is right after that frame's paint.
 // (Not an animation: the motion engine's global speed or "stop all" must not change a measurement.)
 import { stats, type Stats } from "../core.ts"
@@ -71,12 +71,13 @@ export async function runScenarios(o: { scenarios: Scenario[]; libs: string[]; s
       } catch { /* measured (and reported) below */ } finally { host.remove() }
     }
   }
-  for (const [si, sc] of o.scenarios.entries()) {
+  for (const sc of o.scenarios) {
     const per: Record<string, ScenarioResult> = (res.results[sc.id] = {})
     const data = sc.data(seed, o.large && !!sc.large), plan = sc.plan(data, seed, sc.warm + sc.steps)
     if (!(await calm(o.signal))) res.busy.push(sc.id)
-    // the order turns by one every scenario: no library is always first or last
-    for (const lib of libs.map((_, i) => libs[(i + si) % libs.length]!)) {
+    // every scenario in the same order (the order given: March first, as in the basic tests); the warm-up pass above
+    // and the unmeasured mount below keep the first library from paying the page's warm-up
+    for (const lib of libs) {
       if (o.signal?.aborted) break
       gc(); await sleep(300); await visible()
       const host = document.createElement("div")

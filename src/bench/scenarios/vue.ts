@@ -11,5 +11,7 @@ import { mount as store } from "./store/vue.ts"
 import { mount as deep } from "./deep/vue.ts"
 import { mount as grid } from "./grid/vue.ts"
 import { mount as startup } from "./startup/vue.ts"
+import { mount as rank } from "./rank/vue.ts"
+import { mount as todo } from "./todo/vue.ts"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }

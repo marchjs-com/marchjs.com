@@ -10,5 +10,7 @@ import { mount as store } from "./store/alpine.ts"
 import { mount as deep } from "./deep/alpine.ts"
 import { mount as grid } from "./grid/alpine.ts"
 import { mount as startup } from "./startup/alpine.ts"
+import { mount as rank } from "./rank/alpine.ts"
+import { mount as todo } from "./todo/alpine.ts"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }

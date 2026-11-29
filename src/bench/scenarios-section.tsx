@@ -7,13 +7,13 @@ import { ChoicePicker } from "march/forms"
 import { signal, t, untrack } from "march"
 import { lazy } from "march/lazy"
 import { play, x as stopIcon } from "march/icons"
-import { factor, rank, unreliable, best, tied } from "./core.ts"
+import { factor, rank, unreliable, best, tied, places } from "./core.ts"
 import { LIBS, BASELINE, libById } from "./libs.ts"
 import { FRAME_MS } from "./scenarios/core.ts"
 import { SCENARIOS, scenarioById } from "./scenarios/list.ts"
 import { SCENARIO_LIBS } from "./scenarios/libs.ts"
 import { runScenarios, BUSY_MS, type ScenarioResult, type ScenarioProgress } from "./scenarios/runner.ts"
-import { busy, Split, Group, Toggles, AllNone, Bars, Unsure, Preview, Status, libItems, ms, p95, type BarRow } from "./ui.tsx"
+import { busy, Split, Group, Toggles, AllNone, Bars, Unsure, Preview, Status, Crown, libItems, ms, p95, type BarRow } from "./ui.tsx"
 
 const DemoCode = lazy(() => import("../demo-code.tsx"), { placeholder: "text", height: "16rem" })
 
@@ -30,6 +30,8 @@ const CARD: Record<string, { summary: string; tilt: Tilt; why: string }> = {
   deep: { summary: "4 katlı bileşen ağacında en üstteki durum değişir; yalnız birkaç öğe etkilenir.", tilt: "pro", why: "Bileşen sınırı güncellemeyi büyütmez; yalnız değeri okuyan öğe değişir." },
   grid: { summary: "2.000 kayıtlık tabloda arama, süzgeç, sıralama ve seçim yapılır.", tilt: "con", why: "Satır başına seçim sinyalleri kurulum süresini ve belleği artırır." },
   startup: { summary: "Küçük bir uygulama sayfası her karede sıfırdan kurulur ve ilk etkileşimi alır.", tilt: "even", why: "Açılış işi kitaplıklar arasında gürültü içinde; asıl fark indirme boyutu." },
+  rank: { summary: "1.000 oyunculu canlı sıralama tablosunda her karede 20 oyuncu puan alır ve tablo yeniden sıralanır.", tilt: "pro", why: "Yalnız yeri değişen satırlar taşınır; puan ve vurgu yalnız değişen satırda yazılır." },
+  todo: { summary: "1.000 maddelik yapılacaklar listesinde işaretleme, ekleme, silme, yeniden adlandırma ve süzgeç.", tilt: "pro", why: "Bir madde işaretlenince yalnız o satır ve sayaç güncellenir; süzgeç yalnız görünürlüğü değişenleri ekler ya da çıkarır." },
 }
 const TILT: Record<Tilt, string> = { pro: "March lehine", con: "March aleyhine", even: "Dengeli" }
 
@@ -58,8 +60,10 @@ export default function BenchScenarios() {
 
   const start = async () => {
     if (runningSig()) { ctrl?.abort(); return }
-    const scenarios = SCENARIOS.filter((s) => scenSig().includes(s.id)), libs = ALL_LIBS.filter((id) => libsSig().includes(id))
-    if (!scenarios.length || !libs.length) { toast(t("En az bir senaryo ve bir kitaplık seç"), { kind: "warn" }); return }
+    // one order for every scenario, the basic tests' order: March first, then the list (pure JavaScript always in)
+    const picked = ALL_LIBS.filter((id) => id === BASELINE || libsSig().includes(id))
+    const scenarios = SCENARIOS.filter((s) => scenSig().includes(s.id)), libs = [...picked.filter((id) => id === "march"), ...picked.filter((id) => id !== "march")]
+    if (!scenarios.length) { toast(t("En az bir senaryo seç"), { kind: "warn" }); return }
     ctrl = new AbortController()
     follow = true
     runningSig.set(true); resultsSig.set({}); busyScenSig.set([]); orderSig.set(libs); busy.set("scenarios")
@@ -81,13 +85,17 @@ export default function BenchScenarios() {
     const p = progressSig(), running = runningSig(), here = per()
     const ids = running ? orderSig() : ALL_LIBS.filter((id) => here[id])
     const runningHere = running && p?.scenario === viewSig()
+    // places among the finished libraries (ties within 1 % share one): every library in first place gets the crown
+    const at1 = places(ids.filter((id) => here[id] && !here[id]!.error).map((id) => ({ id, stats: here[id]!.stats })), BASELINE)
     return ids.map((id) => {
       const r = here[id]
       const state: BarRow["state"] = r ? "done" : runningHere && p?.lib === id ? "run" : "wait"
-      return { id, name: libName(id), value: r ? best(r.stats) : NaN, text: r ? `${ms(best(r.stats))} ms` : "—", factor: r ? factor(best(r.stats), base()) : undefined, warn: r ? unreliable(r.stats) : false, error: r?.error, state,
+      return { id, name: libName(id), value: r ? best(r.stats) : NaN, text: r ? `${ms(best(r.stats))} ms` : "—", factor: r ? factor(best(r.stats), base()) : undefined, warn: r ? unreliable(r.stats) : false, error: r?.error, state, place: at1.get(id),
         note: r && !r.error ? t("{0} / {1} kare düştü", { 0: r.dropped, 1: r.samples.length }) : undefined }
     })
   }
+  // a winner of the scenario shown (first place, ties within 1 % included; not the yardstick)
+  const won = (id: string): boolean => { const ok = rows().filter((x) => !x.error && x.id !== BASELINE); return ok.length > 1 && places(ok, BASELINE).get(id) === 1 }
   const loadSources = () => { if (!sourcesSig()) void fetch(appUrl("bench/scenario-sources.json")).then((r) => r.json()).then((x: Record<string, Record<string, string>>) => { sourcesSig.set(x) }, () => { sourcesSig.set({}) }) }
   const statusText = (): string => { const p = progressSig(); return p ? `${scenLabel(p.scenario)} · ${libName(p.lib)} · %${pct()}` : Object.keys(resultsSig()).length ? t("Senaryolar bitti.") : t("Hazır. Senaryoları ve kitaplıkları seç, sonra başlat.") }
   const shown = () => SCENARIOS.filter((s) => resultsSig()[s.id] || (runningSig() && scenSig().includes(s.id)))
@@ -96,19 +104,20 @@ export default function BenchScenarios() {
     <Group title={t("Senaryo")} aside={<AllNone all={() => scenSig.set(SCENARIOS.map((s) => s.id))} none={() => scenSig.set([])} disabled={runningSig} />}>
       <Toggles cols={2} items={SCENARIOS.map((s) => ({ id: s.id, label: t(s.label), hint: t(CARD[s.id]?.summary ?? "") }))} value={scenSig} set={(v) => scenSig.set(v)} disabled={runningSig} />
     </Group>
-    <Group title={t("Kitaplıklar")} aside={<AllNone all={() => libsSig.set(ALL_LIBS)} none={() => libsSig.set([])} disabled={runningSig} />}>
-      <Toggles items={libItems((id) => !!SCENARIO_LIBS[id])} value={libsSig} set={(v) => libsSig.set(v)} disabled={runningSig} />
+    <Group title={t("Kitaplıklar")} aside={<AllNone all={() => libsSig.set(ALL_LIBS)} none={() => libsSig.set([BASELINE])} disabled={runningSig} />}>
+      <Toggles items={libItems((id) => !!SCENARIO_LIBS[id])} value={libsSig} set={(v) => libsSig.set(v)} disabled={runningSig} locked={BASELINE} />
     </Group>
     <Group title={t("Boyut")}>
       <ChoicePicker aria-label={t("Sayfa boyutu")} kind="segmented" value={sizeSig()} onChange={(v: unknown) => sizeSig.set(String(v))} disabled={runningSig()} options={[{ value: "default", label: t("Varsayılan") }, { value: "large", label: t("Büyük") }]} />
       <p class="bt-hint">{t("Varsayılan boyut kitaplığın kendi işini ölçecek kadar büyüktür; büyük boyutta tarayıcının stil, yerleşim ve boyama işi baskınlaşır.")}</p>
     </Group>
     <Button class="bt-go" size="lg" block variant={runningSig() ? "secondary" : "primary"} icon={runningSig() ? stopIcon : play} onClick={start}>{runningSig() ? t("Durdur") : t("Senaryoları başlat")}</Button>
-    <Status pct={pct} text={statusText} running={runningSig} />
   </>
 
   return <div class="bt-tab">
-    <Split title={t("Senaryo ayarları")} summary={() => t("{0} senaryo · {1} kitaplık · {2}", { 0: scenSig().length, 1: libsSig().length, 2: sizeSig() === "large" ? t("büyük") : t("varsayılan") })} panel={panel}>
+    <Split title={t("Senaryo ayarları")} summary={() => t("{0} senaryo · {1} kitaplık · {2}", { 0: scenSig().length, 1: libsSig().length, 2: sizeSig() === "large" ? t("büyük") : t("varsayılan") })} panel={panel}
+      status={<Status pct={pct} text={statusText} running={runningSig} lib={() => progressSig()?.lib ?? null} />}
+      preview={<Preview stage={(el) => { stage = el }} running={runningSig} caption={() => { const p = progressSig(); return p ? `${scenLabel(p.scenario)} · ${libName(p.lib)}` : t("bekliyor") }} />}>
       <header class="bt-live-head">
         <h2 class="bt-live-title">{t("Senaryo sonuçları")}</h2>
         <p class="bt-live-sub">{t("En kısa kare süresi (işlem + stil + yerleşim + boyama); kısa çubuk daha akıcı. {0} ms'yi aşan kare 60 fps'te düşer. Katsayı saf JavaScript'e (çerçevesiz, kıyas çizgisi) göre.", { 0: ms(FRAME_MS) })}</p>
@@ -118,13 +127,12 @@ export default function BenchScenarios() {
       <Unsure names={() => rows().filter((x) => unreliable(x.stats)).map((x) => libName(x.id))} />
       <Bars ids={ALL_LIBS} rows={barRows} label={() => t("{0}: kare süresi", { 0: scenLabel(viewSig()) })} best={t("En akıcı")} />
       {() => (!barRows().length ? <p class="bt-empty">{t("Henüz sonuç yok. Senaryoları başlatınca kitaplıklar burada canlı olarak sıralanır.")}</p> : null)}
-      <Preview stage={(el) => { stage = el }} running={runningSig} caption={() => { const p = progressSig(); return p ? `${scenLabel(p.scenario)} · ${libName(p.lib)}` : t("bekliyor") }} />
       {() => rows().length ? <div class="bt-table-wrap">
         <table class="m-table bt-table">
           <caption class="bt-caption">{t("{0}: ayrıntı", { 0: scenLabel(viewSig()) })}</caption>
           <thead><tr><th scope="col">{t("Kitaplık")}</th><th scope="col">{t("Kare (en düşük)")}</th><th scope="col">%95</th><th scope="col">{t("Düşen kare")}</th><th scope="col">{t("Katsayı")}</th><th scope="col">{t("Kurulum")}</th><th scope="col">{t("Bellek")}</th></tr></thead>
           <tbody>{rows().map((x) => <tr>
-            <th scope="row">{libName(x.id)}</th>
+            <th scope="row">{libName(x.id)}{won(x.id) ? <Crown /> : null}</th>
             <td title={x.error ?? undefined}>{x.error ? t("hata") : `${ms(best(x.stats))} ms`}</td>
             <td>{ms(p95(x.samples))} ms</td>
             <td>{x.dropped} / {x.samples.length}</td>
