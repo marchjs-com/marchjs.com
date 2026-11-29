@@ -641,9 +641,9 @@ const liveProps = (p: Props, key: string): Props => {
 };
 // what Properties gave wins over the same prop written in code: the compiler applies `<Card m:theme="mint">` around
 // the instance (mProps(h(Card…), …)), after this extension, so the given values are applied once more after that
-const last = <T>(out: T, given: Record<string, unknown>): T => {
+const afterCode = <T>(out: T, given: Record<string, unknown>): T => {
   if (!Object.keys(given).length) return out;
-  if (typeof out === "function") return (() => last((out as () => unknown)(), given)) as T;
+  if (typeof out === "function") return (() => afterCode((out as () => unknown)(), given)) as T;
   queueMicrotask(() => mProps(out, given));
   return out;
 };
@@ -677,7 +677,7 @@ const HIERARCHY = core.defineExtension({
     for (const [k, v] of Object.entries(resolve(extra ?? {}))) if (isCommon(k)) common[k === "sx" ? k : k.slice(2)] = given[k === "sx" ? k : k.slice(2)] = v;
     const clean = liveProps(p, key);
     const set = (m: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined && v !== ""));
-    try { const out = next(clean); return Object.keys(common).length ? last(mProps(out, set(common)), set(given)) : out; }
+    try { const out = next(clean); return Object.keys(common).length ? afterCode(mProps(out, set(common)), set(given)) : out; }
     catch (e) { instances.delete(id); treeChanged(); throw e; }
   },
   setup: (ctx) => { const inst = instances.get(core.useContext(PARENT).id); if (inst && inst.name === ctx.info.name) inst.roots = ctx.roots; },
