@@ -11,7 +11,7 @@ var _$frag = (...nodes) => {
   return f;
 };
 
-// ../marchjs-int/site/node_modules/marko/dist/dom-DKn1bCPC.mjs
+// node_modules/marko/dist/dom-DKn1bCPC.mjs
 var decodeAccessor = (num) => (num + (num < 26 ? 10 : num < 962 ? 334 : 11998)).toString(36);
 var branchesEnabled;
 var rendering;
@@ -46,7 +46,6 @@ var _var_change = (scope, value) => scope.U?.(value);
 var currentNode;
 var walkNextSibling = (_) => currentNode = currentNode.nextSibling || currentNode;
 var _resumed = {};
-var isResuming;
 var loop = /* @__PURE__ */ withBranches((forEach, reorder) => (nodeAccessor, template, walks, setup, params) => {
   nodeAccessor = decodeAccessor(nodeAccessor);
   let scopesAccessor = "A" + nodeAccessor, keyedScopesAccessor = "O" + nodeAccessor, renderer = _content("", template, walks, setup)();
@@ -379,43 +378,6 @@ function insertChildNodes(parentNode, referenceNode, startNode, endNode) {
     parentNode.insertBefore(startNode, referenceNode), startNode = next;
   }
 }
-function _attr_input_checked_default(scope, nodeAccessor, checked) {
-  let el = scope[nodeAccessor], normalizedChecked = isNotNullishOrFalse(checked);
-  if (el.defaultChecked !== normalizedChecked) {
-    let restoreValue = scope.H < runId ? el.checked : normalizedChecked;
-    el.defaultChecked = normalizedChecked, restoreValue !== normalizedChecked && (el.checked = restoreValue);
-  }
-}
-function _attr_input_checked(scope, nodeAccessor, checked, checkedChange) {
-  let el = scope[nodeAccessor], normalizedChecked = isNotNullishOrFalse(checked);
-  scope["E" + nodeAccessor] = checkedChange, scope["F" + nodeAccessor] = checkedChange ? 0 : 5, checkedChange && scope.H < runId ? el.checked = normalizedChecked : _attr_input_checked_default(scope, nodeAccessor, normalizedChecked);
-}
-function _attr_input_checked_script(scope, nodeAccessor) {
-  let el = scope[nodeAccessor];
-  syncControllableFormInput(el, hasCheckboxChanged, (_) => {
-    let checkedChange = scope["E" + nodeAccessor];
-    if (checkedChange) {
-      let newValue = el.checked;
-      el.checked = !newValue, checkedChange(newValue), run();
-    }
-  });
-}
-function syncControllableFormInput(el, hasChanged, onChange) {
-  el._ = onChange, el.c = hasChanged, delegate("input", handleChange), delegate("reset", handleFormReset), isResuming && hasChanged(el) && queueMicrotask(onChange);
-}
-function handleChange(ev) {
-  ev.target._?.(ev);
-}
-function handleFormReset(ev) {
-  let handlers = [];
-  for (let el of ev.target.elements || []) el._ && el.c(el) && handlers.push(el._);
-  requestAnimationFrame((_) => {
-    if (!ev.defaultPrevented) for (let change of handlers) change();
-  });
-}
-function hasCheckboxChanged(el) {
-  return el.checked !== el.defaultChecked;
-}
 function reorderKeyed(newScopes, start, newEnd, parentNode, afterReference) {
   let diffLen = newEnd - start + 1, sources = Array(diffLen), pred = Array(diffLen), tails = [], tail = -1, lo, hi, mid;
   for (let i = diffLen; i--; ) sources[i] = newScopes[start + i].I ?? -1;
@@ -433,7 +395,7 @@ function bySecondArg(_item, index) {
   return index;
 }
 
-// ../marchjs-int/site/node_modules/marko/dist/dom.mjs
+// node_modules/marko/dist/dom.mjs
 var _template = (id, template, walks, setup, inputSignal) => {
   let renderer = _content(id, template, walks, setup, inputSignal)();
   return renderer.mount = mount, renderer._ = renderer, _resumed[id] = renderer;
@@ -900,83 +862,14 @@ var $input6 = ($scope, input) => {
 };
 var marko_default6 = /* @__PURE__ */ _template("nLSRQxD", $template6, $walks6, $setup5, $input6);
 
-var UP = "up";
-var byScore = (score) => (a, b) => score(b) - score(a) || a - b;
-
-var $template7 = () => _$frag(_$el("table", [["class", "bt lb"]], _$el("tbody", [])));
-var $walks7 = (
-  /* next(1), get, out(1) */
-  "D l"
-);
-var $for_content__data = /* @__PURE__ */ _for_closure(0, ($scope) => {
-  _text($scope.b, $scope._.f[$scope.M].name);
-  _text($scope.c, $scope._.f[$scope.M].team);
-}, 11);
-var $for_content__setup6 = ($scope) => {
-  $for_content__data._($scope);
-  $for_content__score._($scope);
-  $for_content__up._($scope);
-};
-var $for_content__score = /* @__PURE__ */ _for_closure(0, ($scope) => _text($scope.d, $scope._.g[$scope.M]), 12);
-var $for_content__up = /* @__PURE__ */ _for_closure(0, ($scope) => _attr_class($scope.a, $scope._.h[$scope.M] ? UP : ""), 13);
-var $input_api__OR__score__OR__up__OR__order__OR__lit__script = _script("W9TLmEW", ($scope) => $scope.e.step = (s) => {
-  const sc = $scope.g.slice(), u = $scope.h.slice();
-  for (const i of $scope.j) u[i] = false;
-  $lit($scope, s.map(([i, n]) => {
-    sc[i] += n;
-    u[i] = true;
-    return i;
-  }));
-  $order($scope, $scope.i.slice().sort(byScore((i) => sc[i])));
-  $score($scope, sc);
-  $up($scope, u);
-});
-var $input_api__OR__score__OR__up__OR__order__OR__lit = /* @__PURE__ */ _or(10, $input_api__OR__score__OR__up__OR__order__OR__lit__script, 4);
-var $score = /* @__PURE__ */ _let(6, ($scope) => {
-  $input_api__OR__score__OR__up__OR__order__OR__lit($scope);
-  $for_content__score($scope);
-});
-var $up = /* @__PURE__ */ _let(7, ($scope) => {
-  $input_api__OR__score__OR__up__OR__order__OR__lit($scope);
-  $for_content__up($scope);
-});
-var $for7 = /* @__PURE__ */ _for_of(
-  0,
-  () => _$frag(_$el("tr", [], _$el("td", [], document.createTextNode(" ")), _$el("td", [], document.createTextNode(" ")), _$el("td", [], document.createTextNode(" ")))),
-  /* get, next(2), get, out(1), next(1), get, out(1), next(1), get, out(2) */
-  " E lD lD ",
-  $for_content__setup6
-);
-var $order = /* @__PURE__ */ _let(8, ($scope) => {
-  $for7($scope, [$scope.i, (i) => i]);
-  $input_api__OR__score__OR__up__OR__order__OR__lit($scope);
-});
-var $data2 = /* @__PURE__ */ _const(5, ($scope) => {
-  $score($scope, $scope.f.map((p) => p.score));
-  $up($scope, $scope.f.map(() => false));
-  $order($scope, $scope.f.map((p) => p.i).sort(byScore((i) => $scope.f[i].score)));
-  $for_content__data($scope);
-});
-var $input_data6 = $data2;
-var $lit = /* @__PURE__ */ _let(9, $input_api__OR__score__OR__up__OR__order__OR__lit);
-function $setup6($scope) {
-  $lit($scope, []);
-}
-var $input_api7 = /* @__PURE__ */ _const(4, $input_api__OR__score__OR__up__OR__order__OR__lit);
-var $input7 = ($scope, input) => {
-  $input_data6($scope, input.data);
-  $input_api7($scope, input.api);
-};
-var marko_default7 = /* @__PURE__ */ _template("J_lUN$N", $template7, $walks7, $setup6, $input7);
-
 var HEADS = ["#", "Ad", "E-posta", "Durum", "Tutar", "Tarih"];
 var rowsFor = (rows, k) => {
   const s = k % rows.length;
   return rows.slice(s).concat(rows.slice(0, s));
 };
 
-var $template8 = () => _$frag(document.createComment(""), document.createComment(""), document.createComment(""));
-var $walks8 = (
+var $template7 = () => _$frag(document.createComment(""), document.createComment(""), document.createComment(""));
+var $walks7 = (
   /* over(1), replace, over(2) */
   "b%c"
 );
@@ -1022,7 +915,7 @@ var $for_content__for3 = /* @__PURE__ */ _for_of_unkeyed(
 var $for_content__setup__script2 = _script("qAYxATs", ($scope) => _on($scope.d, "click", function() {
   $n($scope._, +$scope._.n + 1);
 }));
-var $for_content__setup7 = ($scope) => {
+var $for_content__setup6 = ($scope) => {
   $for_content__input_data_title._($scope);
   $for_content__input_data_nav._($scope);
   $for_content__input_data_stats._($scope);
@@ -1070,16 +963,16 @@ var $for_content__for5 = /* @__PURE__ */ _for_of_unkeyed(
 );
 var $for_content__input_data_fields = /* @__PURE__ */ _for_closure(0, ($scope) => $for_content__for5($scope, [$scope._.i]), 18);
 var $for_content__n2 = /* @__PURE__ */ _for_closure(0, ($scope) => _text($scope.c, $scope._.n), 19);
-var $for8 = /* @__PURE__ */ _for_of(
+var $for7 = /* @__PURE__ */ _for_of(
   0,
   () => _$frag(_$el("div", [["class", "dash"]], _$el("header", [["class", "hd"]], _$el("h1", [], document.createTextNode(" ")), _$el("span", [["class", "run"]], document.createTextNode(" ")), _$el("span", [["class", "count"]], document.createTextNode(" ")), _$el("button", [["class", "inc"], ["type", "button"]], document.createTextNode("+1"))), _$el("nav", [["class", "nv"]], _$el("ul", [])), _$el("section", [["class", "cards"]]), _$el("table", [["class", "bt"]], _$el("thead", [], _$el("tr", [])), _$el("tbody", [])), _$el("form", [["class", "fm"]], document.createComment(""), _$el("button", [["type", "button"]], document.createTextNode("Kaydet"))))),
   /* next(3), get, out(1), next(1), get, out(1), next(1), get, out(1), get, out(1), next(1), get, out(1), get, over(1), next(2), get, out(1), get, out(1), next(1), replace, out(2) */
   "F lD lD l lD l bE l lD%",
-  $for_content__setup7
+  $for_content__setup6
 );
-var $k = /* @__PURE__ */ _let(12, ($scope) => $for8($scope, [[$scope.m], (p) => p]));
+var $k = /* @__PURE__ */ _let(12, ($scope) => $for7($scope, [[$scope.m], (p) => p]));
 var $n = /* @__PURE__ */ _let(13, $for_content__n2);
-function $setup7($scope) {
+function $setup6($scope) {
   $k($scope, 0);
   $n($scope, 0);
 }
@@ -1092,12 +985,12 @@ var $input_api__OR__input_host__script = _script("PBmqUpj", ($scope) => $scope.j
 var $input_api__OR__input_host = /* @__PURE__ */ _or(11, $input_api__OR__input_host__script);
 var $api2 = /* @__PURE__ */ _const(9, $input_api__OR__input_host);
 var $host = /* @__PURE__ */ _const(10, $input_api__OR__input_host);
-var $input8 = ($scope, input) => {
-  $data3($scope, input.data);
+var $input7 = ($scope, input) => {
+  $data2($scope, input.data);
   $api2($scope, input.api);
   $host($scope, input.host);
 };
-var $data3 = ($scope, data) => {
+var $data2 = ($scope, data) => {
   $data_title($scope, data?.title);
   $data_nav($scope, data?.nav);
   $data_stats($scope, data?.stats);
@@ -1109,13 +1002,13 @@ var $data_nav = /* @__PURE__ */ _const(5, $for_content__input_data_nav);
 var $data_stats = /* @__PURE__ */ _const(6, $for_content__input_data_stats);
 var $data_rows = /* @__PURE__ */ _const(7, $for_content__input_data_rows);
 var $data_fields = /* @__PURE__ */ _const(8, $for_content__input_data_fields);
-var marko_default8 = /* @__PURE__ */ _template("Y5kAH7M", $template8, $walks8, $setup7, $input8);
+var marko_default7 = /* @__PURE__ */ _template("Y5kAH7M", $template7, $walks7, $setup6, $input7);
 
 var SECTION = 100;
 var sectionsOf = (n) => Array.from({ length: Math.ceil(n / SECTION) }, (_, k) => Array.from({ length: Math.min(SECTION, n - k * SECTION) }, (_2, j) => k * SECTION + j));
 
-var $template9 = () => _$frag(_$el("div", [["class", "sg"]]));
-var $walks9 = (
+var $template8 = () => _$frag(_$el("div", [["class", "sg"]]));
+var $walks8 = (
   /* get, over(1) */
   " b"
 );
@@ -1145,11 +1038,11 @@ var $cells = /* @__PURE__ */ _let(7, ($scope) => {
   $cells__closure($scope);
 });
 var $input_data_cells = ($scope, input_data_cells) => {
-  $for9($scope, [sectionsOf(input_data_cells?.length)]);
+  $for8($scope, [sectionsOf(input_data_cells?.length)]);
   $cells($scope, input_data_cells.slice());
 };
-var $input_api8 = /* @__PURE__ */ _const(5, $input_api__OR__cells);
-var $for9 = /* @__PURE__ */ _for_of_unkeyed(
+var $input_api7 = /* @__PURE__ */ _const(5, $input_api__OR__cells);
+var $for8 = /* @__PURE__ */ _for_of_unkeyed(
   0,
   () => _$frag(_$el("div", [["class", "ss"]])),
   /* get, over(1) */
@@ -1157,24 +1050,24 @@ var $for9 = /* @__PURE__ */ _for_of_unkeyed(
   0,
   $for_content__$params7
 );
-var $input9 = ($scope, input) => {
-  $input_data7($scope, input.data);
-  $input_api8($scope, input.api);
+var $input8 = ($scope, input) => {
+  $input_data6($scope, input.data);
+  $input_api7($scope, input.api);
 };
-var $input_data7 = ($scope, input_data) => $input_data_cells($scope, input_data?.cells);
-var marko_default9 = /* @__PURE__ */ _template("e0cEMqC", $template9, $walks9, 0, $input9);
+var $input_data6 = ($scope, input_data) => $input_data_cells($scope, input_data?.cells);
+var marko_default8 = /* @__PURE__ */ _template("e0cEMqC", $template8, $walks8, 0, $input8);
 
 var ACCENTS = ["blue", "green", "red", "amber", "violet", "teal"];
 var FIRST = ACCENTS[0];
 var badgeClass = (accent) => `badge acc-${accent}`;
 
-var $template10 = () => _$frag(_$el("div", [["class", "cards"]]));
-var $walks10 = (
+var $template9 = () => _$frag(_$el("div", [["class", "cards"]]));
+var $walks9 = (
   /* get, over(1) */
   " b"
 );
 var $for_content__accent = /* @__PURE__ */ _for_closure(0, ($scope) => _attr_class($scope.c, badgeClass($scope._.f)), 6);
-var $for_content__setup8 = ($scope) => {
+var $for_content__setup7 = ($scope) => {
   $for_content__accent._($scope);
   _text($scope.d, $scope.M);
 };
@@ -1183,33 +1076,33 @@ var $for_content__$params8 = ($scope, $params2) => {
   _text($scope.b, $params2[0]?.text);
 };
 var $accent = /* @__PURE__ */ _let(5, $for_content__accent);
-function $setup8($scope) {
+function $setup7($scope) {
   $accent($scope, FIRST);
 }
 var $input_api__script2 = _script("Rovqe6R", ($scope) => $scope.d.step = (a) => {
   $accent($scope, a);
 });
-var $input_api9 = /* @__PURE__ */ _const(3, $input_api__script2);
-var $for10 = /* @__PURE__ */ _for_of(
+var $input_api8 = /* @__PURE__ */ _const(3, $input_api__script2);
+var $for9 = /* @__PURE__ */ _for_of(
   0,
   () => _$frag(_$el("div", [["class", "card"]], _$el("h3", [], document.createTextNode(" ")), _$el("p", [], document.createTextNode(" ")), _$el("span", [], document.createTextNode("#"), document.createComment("")))),
   /* next(2), get, out(1), next(1), get, out(1), get, next(1), over(1), replace, out(2) */
   "E lD l Db%",
-  $for_content__setup8,
+  $for_content__setup7,
   $for_content__$params8
 );
-var $input_data8 = ($scope, input_data) => $for10($scope, [input_data, "id"]);
-var $input10 = ($scope, input) => {
-  $input_api9($scope, input.api);
-  $input_data8($scope, input.data);
+var $input_data7 = ($scope, input_data) => $for9($scope, [input_data, "id"]);
+var $input9 = ($scope, input) => {
+  $input_api8($scope, input.api);
+  $input_data7($scope, input.data);
 };
-var marko_default10 = /* @__PURE__ */ _template("xekFHjb", $template10, $walks10, $setup8, $input10);
+var marko_default9 = /* @__PURE__ */ _template("xekFHjb", $template9, $walks9, $setup7, $input9);
 
 var fmtPrice2 = (p) => p.toFixed(2);
 var dir = (now, before) => now >= before ? "up" : "down";
 
-var $template11 = () => _$frag(_$el("table", [["class", "bt"]], _$el("tbody", [])));
-var $walks11 = (
+var $template10 = () => _$frag(_$el("table", [["class", "bt"]], _$el("tbody", [])));
+var $walks10 = (
   /* next(1), get, out(1) */
   "D l"
 );
@@ -1218,7 +1111,7 @@ var $for_content__$params9 = ($scope, $params2) => {
   _attr_class($scope.b, $params2[0]?.cls);
   _text($scope.c, fmtPrice2($params2[0]?.price));
 };
-var $for11 = /* @__PURE__ */ _for_of_unkeyed(
+var $for10 = /* @__PURE__ */ _for_of_unkeyed(
   0,
   () => _$frag(_$el("tr", [], _$el("td", [["class", "sym"]], document.createTextNode(" ")), _$el("td", [], document.createTextNode(" ")))),
   /* next(2), get, out(1), get, next(1), get, out(2) */
@@ -1240,103 +1133,23 @@ var $input_api__OR__rows__script = _script("BO2UKH5", ($scope) => $scope.e.step 
 });
 var $input_api__OR__rows = /* @__PURE__ */ _or(6, $input_api__OR__rows__script);
 var $rows2 = /* @__PURE__ */ _let(5, ($scope) => {
-  $for11($scope, [$scope.f]);
+  $for10($scope, [$scope.f]);
   $input_api__OR__rows($scope);
 });
-var $input_data9 = ($scope, input_data) => $rows2($scope, input_data.map((q) => ({
+var $input_data8 = ($scope, input_data) => $rows2($scope, input_data.map((q) => ({
   sym: q.sym,
   price: q.price,
   cls: "px"
 })));
-var $input_api10 = /* @__PURE__ */ _const(4, $input_api__OR__rows);
-var $input11 = ($scope, input) => {
-  $input_data9($scope, input.data);
-  $input_api10($scope, input.api);
+var $input_api9 = /* @__PURE__ */ _const(4, $input_api__OR__rows);
+var $input10 = ($scope, input) => {
+  $input_data8($scope, input.data);
+  $input_api9($scope, input.api);
 };
-var marko_default11 = /* @__PURE__ */ _template("mTef3jC", $template11, $walks11, 0, $input11);
+var marko_default10 = /* @__PURE__ */ _template("mTef3jC", $template10, $walks10, 0, $input10);
 
-var DONE = "done";
-var shows = (f, done) => f === 0 || (f === 1 ? !done : done);
-var left = (n) => `${n} görev kaldı`;
-
-var $template12 = () => _$frag(_$el("div", [["class", "td"]], _$el("ul", [["class", "td-list"]]), _$el("p", [["class", "td-left"]], document.createTextNode(" "))));
-var $walks12 = (
-  /* next(1), get, over(1), next(1), get, out(2) */
-  "D bD m"
-);
-var $for_content__items__OR__t_done = /* @__PURE__ */ _or(6, ($scope) => _attr_input_checked($scope, "b", $scope.f, $checkedChange($scope)));
-var $for_content__items = /* @__PURE__ */ _for_closure(0, $for_content__items__OR__t_done, 12);
-var $for_content__setup__script3 = _script("Ffc1uHQ", ($scope) => _attr_input_checked_script($scope, "b"));
-var $for_content__setup9 = ($scope) => {
-  $for_content__items._($scope);
-  $for_content__setup__script3($scope);
-};
-var $for_content__t_done = /* @__PURE__ */ _const(5, ($scope) => {
-  _attr_class($scope.a, $scope.f ? DONE : "");
-  $for_content__items__OR__t_done($scope);
-});
-var $for_content__$params10 = ($scope, $params2) => {
-  $for_content__t_done($scope, $params2[0]?.done);
-  _text($scope.c, $params2[0]?.text);
-};
-var $open = ($scope, open) => _text($scope.b, left(open));
-var $for12 = /* @__PURE__ */ _for_of(
-  0,
-  () => _$frag(_$el("li", [], _$el("input", [["type", "checkbox"]]), _$el("span", [], document.createTextNode(" ")))),
-  /* get, next(1), get, over(1), next(1), get, out(2) */
-  " D bD ",
-  $for_content__setup9,
-  $for_content__$params10
-);
-var $visible = ($scope, visible) => $for12($scope, [visible, "id"]);
-var $items__OR__f = /* @__PURE__ */ _or(9, ($scope) => $visible($scope, $scope.i === 0 ? $scope.g : $scope.g.filter((t) => shows($scope.i, t.done))));
-var $input_api__OR__items__script = _script("yEc_fIT", ($scope) => $scope.f.step = (a) => {
-  if (a.t === "toggle") $items($scope, $scope.g.map((t) => t.id === a.id ? {
-    ...t,
-    done: !t.done
-  } : t));
-  else if (a.t === "add") $items($scope, [...$scope.g, {
-    id: a.id,
-    text: a.text,
-    done: false
-  }]);
-  else if (a.t === "del") $items($scope, $scope.g.filter((t) => t.id !== a.id));
-  else if (a.t === "filter") $f2($scope, a.f);
-  else $items($scope, $scope.g.map((t) => t.id === a.id ? {
-    ...t,
-    text: a.text
-  } : t));
-});
-var $input_api__OR__items = /* @__PURE__ */ _or(7, $input_api__OR__items__script);
-var $items = /* @__PURE__ */ _let(6, ($scope) => {
-  $open($scope, $scope.g.filter((t) => !t.done).length);
-  $items__OR__f($scope);
-  $input_api__OR__items($scope);
-  $for_content__items($scope);
-});
-var $input_data10 = ($scope, input_data) => $items($scope, input_data.map((t) => ({
-  ...t
-})));
-var $f2 = /* @__PURE__ */ _let(8, $items__OR__f);
-function $setup9($scope) {
-  $f2($scope, 0);
-}
-var $input_api11 = /* @__PURE__ */ _const(5, $input_api__OR__items);
-var $input12 = ($scope, input) => {
-  $input_data10($scope, input.data);
-  $input_api11($scope, input.api);
-};
-var $checkedChange = ($scope) => function(v) {
-  $items($scope._, $scope._.g.map((x) => x.id === $scope.M ? {
-    ...x,
-    done: v
-  } : x));
-};
-_resumed.j1$Dk35 = $checkedChange;
-var marko_default12 = /* @__PURE__ */ _template("LmFCgoj", $template12, $walks12, $setup9, $input12);
-
-var $template13 = () => _$frag(_$el("div", [["class", "tree"]]));
-var $walks13 = (
+var $template11 = () => _$frag(_$el("div", [["class", "tree"]]));
+var $walks11 = (
   /* get, over(1) */
   " b"
 );
@@ -1396,24 +1209,24 @@ var $for_content__for7 = /* @__PURE__ */ _for_of(
   0,
   $for_content2__$params5
 );
-var $for_content__$params11 = ($scope, $params2) => {
+var $for_content__$params10 = ($scope, $params2) => {
   _text($scope.a, $params2[0]?.label);
   $for_content__for7($scope, [$params2[0]?.kids, "id"]);
 };
-var $for13 = /* @__PURE__ */ _for_of(
+var $for11 = /* @__PURE__ */ _for_of(
   0,
   () => _$frag(_$el("div", [["class", "n"]], _$el("span", [["class", "l"]], document.createTextNode(" ")), document.createComment(""))),
   /* next(2), get, out(1), replace, out(1) */
   "E l%",
   0,
-  $for_content__$params11
+  $for_content__$params10
 );
-var $data_roots = ($scope, data_roots) => $for13($scope, [data_roots, "id"]);
-var $input13 = ($scope, input) => {
-  $data4($scope, input.data);
+var $data_roots = ($scope, data_roots) => $for11($scope, [data_roots, "id"]);
+var $input11 = ($scope, input) => {
+  $data3($scope, input.data);
   $api3($scope, input.api);
 };
-var $data4 = ($scope, data) => {
+var $data3 = ($scope, data) => {
   $data_roots($scope, data?.roots);
   $data_values($scope, data?.values);
   $data_target($scope, data?.target);
@@ -1424,7 +1237,7 @@ var $data_target__closure = /* @__PURE__ */ _closure($for_content4__input_data_t
 var $data_target = /* @__PURE__ */ _const(6, $data_target__closure);
 var $api__closure = /* @__PURE__ */ _closure($for_content4__input_api);
 var $api3 = /* @__PURE__ */ _const(7, $api__closure);
-var marko_default13 = /* @__PURE__ */ _template("DAxKCI0", $template13, $walks13, 0, $input13);
+var marko_default11 = /* @__PURE__ */ _template("DAxKCI0", $template11, $walks11, 0, $input11);
 export {
   marko_default2 as counters,
   marko_default3 as deep,
@@ -1432,12 +1245,10 @@ export {
   marko_default4 as derived,
   marko_default5 as grid,
   marko_default6 as hover,
-  marko_default7 as rank,
   run,
-  marko_default8 as startup,
-  marko_default9 as store,
-  marko_default10 as theme,
-  marko_default11 as ticker,
-  marko_default12 as todo,
-  marko_default13 as tree
+  marko_default7 as startup,
+  marko_default8 as store,
+  marko_default9 as theme,
+  marko_default10 as ticker,
+  marko_default11 as tree
 };

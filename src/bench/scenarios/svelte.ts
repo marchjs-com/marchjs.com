@@ -12,8 +12,6 @@ import Hover from "./hover/svelte.gen.js"
 import Theme from "./theme/svelte.gen.js"
 import Derived from "./derived/svelte.gen.js"
 import Tree from "./tree/svelte.gen.js"
-import Rank from "./rank/svelte.gen.js"
-import Todo from "./todo/svelte.gen.js"
 import type { ScenarioApp } from "./core.ts"
 
 const app = (C: unknown) => (host: HTMLElement, data: unknown): ScenarioApp => {
@@ -21,4 +19,4 @@ const app = (C: unknown) => (host: HTMLElement, data: unknown): ScenarioApp => {
   flushSync()
   return { step: (p) => a.step(p), destroy: () => { void unmount(a as never) } }
 }
-export const scenarios = { ticker: app(Ticker), tree: app(Tree), derived: app(Derived), theme: app(Theme), hover: app(Hover), counters: app(Counters), store: app(Store), deep: app(Deep), grid: app(Grid), startup: app(Startup), rank: app(Rank), todo: app(Todo) }
+export const scenarios = { ticker: app(Ticker), tree: app(Tree), derived: app(Derived), theme: app(Theme), hover: app(Hover), counters: app(Counters), store: app(Store), deep: app(Deep), grid: app(Grid), startup: app(Startup) }

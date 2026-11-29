@@ -11,7 +11,5 @@ import { mount as store } from "./store/preact.ts"
 import { mount as deep } from "./deep/preact.ts"
 import { mount as grid } from "./grid/preact.ts"
 import { mount as startup } from "./startup/preact.ts"
-import { mount as rank } from "./rank/preact.ts"
-import { mount as todo } from "./todo/preact.ts"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }

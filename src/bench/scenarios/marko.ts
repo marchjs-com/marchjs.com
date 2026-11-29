@@ -14,4 +14,4 @@ const app = (id: string): ScenarioMount<never> => (host, data) => {
   return { step: (p) => { api.step(p); T.run() }, destroy: () => view.destroy() } satisfies ScenarioApp
 }
 
-export const scenarios = { ticker: app("ticker"), tree: app("tree"), derived: app("derived"), theme: app("theme"), hover: app("hover"), counters: app("counters"), store: app("store"), deep: app("deep"), grid: app("grid"), startup: app("startup"), rank: app("rank"), todo: app("todo") }
+export const scenarios = { ticker: app("ticker"), tree: app("tree"), derived: app("derived"), theme: app("theme"), hover: app("hover"), counters: app("counters"), store: app("store"), deep: app("deep"), grid: app("grid"), startup: app("startup") }

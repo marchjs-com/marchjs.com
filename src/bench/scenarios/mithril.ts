@@ -10,7 +10,5 @@ import { mount as store } from "./store/mithril.ts"
 import { mount as deep } from "./deep/mithril.ts"
 import { mount as grid } from "./grid/mithril.ts"
 import { mount as startup } from "./startup/mithril.ts"
-import { mount as rank } from "./rank/mithril.ts"
-import { mount as todo } from "./todo/mithril.ts"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }

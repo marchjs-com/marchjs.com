@@ -30,8 +30,6 @@ const CARD: Record<string, { summary: string; tilt: Tilt; why: string }> = {
   deep: { summary: "4 katlı bileşen ağacında en üstteki durum değişir; yalnız birkaç öğe etkilenir.", tilt: "pro", why: "Bileşen sınırı güncellemeyi büyütmez; yalnız değeri okuyan öğe değişir." },
   grid: { summary: "2.000 kayıtlık tabloda arama, süzgeç, sıralama ve seçim yapılır.", tilt: "con", why: "Satır başına seçim sinyalleri kurulum süresini ve belleği artırır." },
   startup: { summary: "Küçük bir uygulama sayfası her karede sıfırdan kurulur ve ilk etkileşimi alır.", tilt: "even", why: "Açılış işi kitaplıklar arasında gürültü içinde; asıl fark indirme boyutu." },
-  rank: { summary: "1.000 oyunculu canlı sıralama tablosunda her karede 20 oyuncu puan alır ve tablo yeniden sıralanır.", tilt: "pro", why: "Yalnız yeri değişen satırlar taşınır; puan ve vurgu yalnız değişen satırda yazılır." },
-  todo: { summary: "1.000 maddelik yapılacaklar listesinde işaretleme, ekleme, silme, yeniden adlandırma ve süzgeç.", tilt: "pro", why: "Bir madde işaretlenince yalnız o satır ve sayaç güncellenir; süzgeç yalnız görünürlüğü değişenleri ekler ya da çıkarır." },
 }
 const TILT: Record<Tilt, string> = { pro: "March lehine", con: "March aleyhine", even: "Dengeli" }
 

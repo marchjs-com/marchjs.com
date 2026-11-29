@@ -10,7 +10,5 @@ import { mount as store } from "./store/solid.gen.js"
 import { mount as deep } from "./deep/solid.gen.js"
 import { mount as grid } from "./grid/solid.gen.js"
 import { mount as startup } from "./startup/solid.gen.js"
-import { mount as rank } from "./rank/solid.gen.js"
-import { mount as todo } from "./todo/solid.gen.js"
 
-export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup, rank, todo }
+export const scenarios = { ticker, tree, derived, theme, hover, counters, store, deep, grid, startup }
