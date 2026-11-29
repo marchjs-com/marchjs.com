@@ -1,11 +1,11 @@
 // Benchmark runner (browser): mounts every library in its own host element on the stage, then runs the selected
-// operations library by library, March first (N measured rounds from the start, no warm-up, each sample timed from the
+// operations library by library, pure JavaScript first, then March (N measured rounds from the start, no warm-up, each sample timed from the
 // call to the next paint) and reports progress. A hidden tab pauses the run (a sample that saw the tab hidden is
 // measured again); before each sample it asks for garbage collection where the browser exposes it and waits for one
 // paint.
 import { OPS, TIMEOUT, rowSource, type BenchApp, type DomProbe, type Op, type RunResult } from "./core.ts"
 import { afterPaint, afterPaintFrom, afterTask } from "./paint.ts"
-import type { Lib } from "./libs.ts"
+import { runOrder, type Lib } from "./libs.ts"
 
 export interface Progress { lib: string; op: string; phase: "load" | "warm" | "run" | "cool" | "paused"; done: number; total: number }
 export interface RunOptions { libs: Lib[]; ops: Op[]; reps: number; warm?: number | undefined; stage: HTMLElement; onProgress?: (p: Progress) => void; onSample?: (lib: string, op: string, ms: number) => void; signal?: AbortSignal | undefined }
@@ -50,8 +50,9 @@ export async function runBench(o: RunOptions): Promise<RunResult> {
   /** Waits out a hidden tab (reported as paused). */
   const guard = async (lib: string, op: string) => { if (document.hidden) { report(lib, op, "paused"); await visible(); await sleep(300) } }
   // Order: every library is loaded and mounted first; then, for each operation, one library after another does all of
-  // its rounds (no warm-up rounds), March first. Running first can cost more (the page's own JIT and layout warm-up: the
-  // same March build once gave 73 ms on "create 1.000" first and 70 ms third): March takes that cost, not a rival.
+  // its rounds (no warm-up rounds): pure JavaScript first, then March, then the list. Running first can cost more (the
+  // page's own JIT and layout warm-up: the same March build once gave 73 ms on "create 1.000" first and 70 ms third):
+  // the yardstick takes that cost, not a library.
   // Only the measured library's host is shown, and it is emptied after each sample, so every sample sees the same stage.
   interface Mounted { lib: Lib; host: HTMLElement; app: BenchApp; dom: DomProbe; errs: Record<string, string> }
   const mounted: Mounted[] = []
@@ -140,8 +141,8 @@ export async function runBench(o: RunOptions): Promise<RunResult> {
       const lists = new Map(live.map((m) => [m, [] as number[]])), acts = new Map(live.map((m) => [m, [] as number[]]))
       const peaks = new Map(live.map((m) => [m, -1])), cpus = new Map(live.map((m) => [m, -1]))
       const fail = (m: Mounted, left: number) => { m.errs[op.id] = "Sonuç beklenen tabloyla eşleşmedi"; done += left; live = live.filter((x) => x !== m) }
-      // one library after another, each doing all of its rounds before the next starts; March runs first
-      const order = [...live.filter((m) => m.lib.id === "march"), ...live.filter((m) => m.lib.id !== "march")]
+      // one library after another, each doing all of its rounds before the next starts; pure JavaScript, then March
+      const order = runOrder(live, (m) => m.lib.id)
       for (const m of order) {
         rows = rowSource(1)
         // the expected most for this library's whole test of the operation; its samples' own time counts (not the

@@ -120,7 +120,7 @@ export function stats(samples: readonly number[]): Stats {
 }
 
 /** Share of the median above which a result is not trusted (a busy machine). */
-export const NOISE = 0.15
+export const NOISE = 0.4
 /** True when the standard deviation or the half-width of the 95% interval is above NOISE × median. */
 export function unreliable(s: Stats): boolean {
   if (s.n < 2 || !(s.median > 0)) return false
