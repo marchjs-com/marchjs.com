@@ -1,4 +1,7 @@
 // What late.tsx loads on first use: the panels and views of layout: "project" that are not on screen at the start.
+import { lib, type LateLib } from "./late-lib.ts"
+/** Hands the late panels the layout's functions they use (late-lib.ts). */
+export const useLib = (l: LateLib): void => { Object.assign(lib, l) }
 export { SearchPanel } from "./search.tsx"
 export { projectShell } from "./terminal.ts"
 export { createPackages } from "./packages-panel.tsx"

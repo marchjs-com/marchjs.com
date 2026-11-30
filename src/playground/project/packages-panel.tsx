@@ -8,8 +8,8 @@ import { IconButton, Button, Alert, Spinner, toast } from "march/ui"
 import { TextInput } from "march/forms"
 import { x as xIcon, refresh, plus } from "march/icons"
 import type { TypeScriptService, AppFile } from "march/app-ui"
-import { readLf, type Project } from "./model.ts"
-import { validName, resolveVersion, typesOf, sizesOf } from "./packages.ts"
+import type { Project } from "./model.ts"
+import { lib } from "./late-lib.ts"
 
 const MANIFEST = "/march.project.json"
 const kb = (n: number): string => (n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`)
@@ -26,7 +26,7 @@ export interface PackagesOptions {
 
 export function createPackages(o: PackagesOptions) {
   const deps = computed((): Readonly<Record<string, string>> => o.project()?.manifest()?.dependencies ?? {})
-  const sizes = computed(() => sizesOf(o.inputs()))
+  const sizes = computed(() => lib.sizesOf(o.inputs()))
   const busy = signal<string | null>(null)
   const error = signal("")
 
@@ -37,7 +37,7 @@ export function createPackages(o: PackagesOptions) {
     const b = p.buffers.get(MANIFEST)
     if (b && untrack(b.text) !== untrack(b.saved)) { error.set("march.project.json kaydedilmemiş: önce kaydedin ya da değişikliği geri alın."); return false }
     let m: Record<string, unknown>
-    try { m = JSON.parse((await readLf(p.fs, MANIFEST).catch(() => "")) || "{}") as Record<string, unknown> } catch { error.set("march.project.json okunamadı (geçersiz JSON)."); return false }
+    try { m = JSON.parse((await lib.readLf(p.fs, MANIFEST).catch(() => "")) || "{}") as Record<string, unknown> } catch { error.set("march.project.json okunamadı (geçersiz JSON)."); return false }
     const names = Object.keys(next).sort()
     if (names.length) m.dependencies = Object.fromEntries(names.map((n) => [n, next[n]!])); else delete m.dependencies
     const text = JSON.stringify(m, null, 2) + "\n"
@@ -53,10 +53,10 @@ export function createPackages(o: PackagesOptions) {
     const s = spec.trim()
     const at = s.lastIndexOf("@"), name = at > 0 ? s.slice(0, at) : s, range = at > 0 ? s.slice(at + 1) : "latest"
     error.set("")
-    if (!validName(name)) { error.set(`Geçersiz paket adı: ${name || "(boş)"}`); return error.peek() }
+    if (!lib.validName(name)) { error.set(`Geçersiz paket adı: ${name || "(boş)"}`); return error.peek() }
     busy.set(name)
     try {
-      const v = await resolveVersion(name, range || "latest")
+      const v = await lib.resolveVersion(name, range || "latest")
       if (await write({ ...untrack(deps), [name]: v })) toast(`${name}@${v} eklendi`, { kind: "success" })
     } catch (e) { error.set(String((e as Error)?.message ?? e)) }
     finally { busy.set(null) }
@@ -70,7 +70,7 @@ export function createPackages(o: PackagesOptions) {
   async function update(name: string): Promise<void> {
     busy.set(name); error.set("")
     try {
-      const v = await resolveVersion(name, "latest")
+      const v = await lib.resolveVersion(name, "latest")
       if (v === untrack(deps)[name]) toast(`${name} güncel (${v})`, { kind: "info" })
       else if (await write({ ...untrack(deps), [name]: v })) toast(`${name} → ${v}`, { kind: "success" })
     } catch (e) { error.set(String((e as Error)?.message ?? e)) }
@@ -92,7 +92,7 @@ export function createPackages(o: PackagesOptions) {
     for (const k of want) {
       const at = k.lastIndexOf("@"), name = k.slice(0, at), version = k.slice(at + 1)
       if (typed.has(k)) { if (typed.get(k) === NONE) untyped.push(name); continue }
-      const files = await typesOf(name, version).catch(() => ({}))
+      const files = await lib.typesOf(name, version).catch(() => ({}))
       if (!Object.keys(files).length) { typed.set(k, NONE); untyped.push(name); continue }
       const stops = Object.entries(files).map(([path, text]) => follow(svc, path, text))
       typed.set(k, () => stops.forEach((s) => s()))
