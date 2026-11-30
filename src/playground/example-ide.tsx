@@ -27,6 +27,10 @@ const catalog = (): Promise<MarchCatalog> => {
   return p
 }
 let seq = 0
+// one builder for every example on the page: esbuild starts once per page (a second start fails), and each example builds
+// its own entry, so the builds of two examples never cancel each other
+let lastError = ""
+const builder = createBuilder((text, tone) => { if (tone === "error") lastError = text.replace(/^\[[^\]]*\]\s*/, "") })
 
 /** `entry`: the file whose exported components the preview draws (default: the first one the builder takes). */
 export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: string; label: string }) {
@@ -34,8 +38,6 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const texts = new Map(props.files.map((f) => [f.name, signal(f.code)] as const))
   const entry = props.entry ?? props.files.find((f) => builds(f.name))?.name ?? ""
   const status = signal<{ text: string; error?: boolean } | null>({ text: "Derleniyor…" })
-  let lastError = ""
-  const builder = createBuilder((text, tone) => { if (tone === "error") lastError = text.replace(/^\[[^\]]*\]\s*/, "") })
   // the preview frame, in the preview pane's host once the pane is drawn
   const host = signal<HTMLElement | null>(null)
   let runtime: Promise<{ r: Runtime; root: HTMLElement }> | null = null
@@ -62,7 +64,8 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
     lastError = ""
     status.set({ text: "Derleniyor…" })
     const built = await builder.build(files, entry)
-    if (!built || !alive) return // a newer edit is on its way, or the example is gone
+    if (!alive) return // the example is gone
+    if (!built) { if (lastError) status.set({ text: lastError, error: true }); return } // a newer edit is on its way, or the tools failed
     if (!built.ok) { status.set({ text: lastError || "Derleme hatası", error: true }); return }
     const { r, root } = await loadRuntime(el)
     try { await r.run(built.code, root); status.set(null) }
