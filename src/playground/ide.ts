@@ -37,7 +37,7 @@ export const LAYOUTS: Record<string, () => Promise<{ default: IdeLayout }>> = {
 };
 
 
-// the built-in files: /playground with no path (and /test-bilesen) opens these
+// the built-in files: /playground with no path opens these
 export const DEFAULT_IDE: IdeJson = { layout: "component", sources: Object.entries({
   "Button.tsx": `export { Button } from "march/ui"
 `,

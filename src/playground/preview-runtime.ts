@@ -273,6 +273,12 @@ async function loadPacks(code: string): Promise<void> {
       return router.createRouter({ ...o, history: o.history ?? router.memoryHistory() });
     } };
   }
+  // march/fx (particles, confetti, spotlight) when the code imports it, and the motion transitions (transition:fly,
+  // <For animate>) when it uses them: both read on first use, so a preview without them loads neither
+  if (!MODULES["march/fx"] && /["']march\/fx["']/.test(code)) MODULES["march/fx"] = await import("march/fx");
+  // march/app-ui (AppUI, the dock and its presets) the same way: a big module, only for the code that uses it
+  if (!MODULES["march/app-ui"] && /["']march\/app-ui["']/.test(code)) MODULES["march/app-ui"] = await import("march/app-ui");
+  if (/transition|animate|flip/i.test(code)) await import("march/motion/install");
   await loadOwn(code);
   const ids = [...new Set([...code.matchAll(/from\s*["']march\/icons\/([a-z][a-z0-9-]*)["']/g)].map((m) => m[1]!))]
     .filter((id) => !(`march/icons/${id}` in MODULES) && !["packs", "catalog", "pack-paint"].includes(id));

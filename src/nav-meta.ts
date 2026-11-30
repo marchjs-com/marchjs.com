@@ -49,9 +49,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/sites": { desc: "Bileşenlerle kurulmuş tam uygulamalar: açılış sayfaları (yakında yönetim paneli, CRM, e-ticaret)", group: "Web tasarım araçları", icon: sparkles },
   "/language": { desc: "$ sinyaller, <For>, bind:, borular, sx, m: prop'ları, askılar", group: "İlk Adımlar", icon: code },
   "/flow": { desc: "Düğüm tabanlı akış: tuval, palet, çalıştır/duraklat/adım, zaman çizelgesi", group: "Karmaşık bileşenler", icon: activity },
-  "/test-bilesen": { desc: "Bileşen sayfası şablonu: sayfa ve altta önceki / sonraki", group: "Karmaşık bileşenler", icon: code },
   "/ide": { desc: "MarchIDE: bileşen çalışma alanı; önizleme, özellikler, dosyalar, konsol", group: "Karmaşık bileşenler", icon: code },
-  "/app-ui": { desc: "March IDE çekirdeği: yanaşan, daralan, sekmeli paneller ve hazır düzenler", group: "Karmaşık bileşenler", icon: code },
   "/ide-shell": { desc: "Panel yerleşimi, özellik düzenleyici, araç ve durum çubukları, mini editör", group: "Karmaşık bileşenler", icon: code },
   "/ide-live": { desc: "Mini editör: dosya ağacı, sekmeli editör, ayarlar, konsol, komut paleti", group: "Karmaşık bileşenler", icon: code },
 };

@@ -36,7 +36,6 @@ const BENCH_SMALL = Object.fromEntries(THIRD_PARTY.map((k) => [k, "a compared li
 const kb = (n) => n * 1024;
 const PAGE = "a section page: live demos of every component of its section on one page";
 const IDE = "MarchIDE's live workbench (/ide-live): editors, the compiler, preview and panels, a full tool on its own page";
-const APP_UI = "/app-ui: the AppUI kit's full app (editor, terminal, AI, debugger) drawn live on one page";
 const API_EX = "API reference examples, one part of ~1/15 of them (tools/api-examples.js): live code of every export in its range, loaded when a card of the range opens";
 const THEME_EDITOR = "a ThemeEditor tab (ColorPicker, the live preview with real components, saving): loaded when the editor opens it";
 const CARDS = "component cards of one showcase page (tools/gen-catalog.mjs): loaded with that page only";

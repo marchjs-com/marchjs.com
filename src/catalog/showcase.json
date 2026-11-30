@@ -10,7 +10,7 @@
  "actions/overflow-toolbar": {"page":"/ide"},
  "actions/scroll-to-top": {"page":"/buttons"},
  "actions/undo-redo": {"page":"/buttons"},
- "composite/app-ui": {"page":"/app-ui"},
+ "composite/app-ui": {"page":"/ide-shell"},
  "composite/bottom-nav": {"page":"/navigation"},
  "composite/chat-composer": {"page":"/social"},
  "composite/chat-thread": {"page":"/social"},

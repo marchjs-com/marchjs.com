@@ -3,8 +3,7 @@
 import type { Topic } from "./types.ts";
 
 export const TOPICS: readonly Topic[] = [
-  { slug: "live", title: "Canlı demo", desc: "Bu sayfadaki bileşenlerin hepsiyle kurulu küçük bir editör: dosya ağacı, sekmeli editörler, ayarlar…", group: "Kabuk" },
-  { slug: "app-ui", title: "march-app-ui", name: "AppUI", desc: "March IDE çekirdeği: üst çubuk, Yerleşim menüsü, yan ve alt yuvalar, çalışma alanı", group: "Karmaşık bileşenler" },
+  { slug: "app-ui", title: "Uygulama çalışma alanı", name: "AppUI", desc: "Panellerden kurulan çalışma alanı (MarchIDE de bununla kurulu): üst çubuk, Yerleşim menüsü, yan ve alt yuvalar", group: "Karmaşık bileşenler" },
   { slug: "dock-layout", title: "Kenetlenen paneller", name: "DockLayout", desc: "Sekmeyi bir grubun kenarına, ortasına ya da alanın kenarına bırak; kapatınca şeride daralır, açınca eski boyutuyla döner", group: "Karmaşık bileşenler" },
   { slug: "network-throttle", title: "Ağ hızı", name: "NetworkThrottle", desc: "Çevrimdışı, yavaş / hızlı 3G, 4G ya da kendi bant genişliğin ve gecikmen; hız göstergesi ve canlı istek şelalesi", group: "Karmaşık bileşenler" },
   { slug: "property-grid", title: "Özellik ızgarası", name: "PropertyGrid", desc: "Gruplu, aranabilir satırlar; her tür kendi form denetimiyle düzenlenir.", group: "Karmaşık bileşenler" },
