@@ -293,6 +293,7 @@ const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/forms", () => import("march/forms")],
   ["march/base", () => import("march/base")],
   ["march/lazy", () => import("march/lazy")],
+  ["march/sw", () => import("march/sw")],
 ];
 // the input mask subpaths, each read on its first import
 const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [

@@ -171,16 +171,7 @@ body:has(.sc-topic-pager) .sc-page-foot { display: none; }
 .sc-mq-text { flex: 1 1 auto; }
 .sc-mq-ticker { max-width: 26rem; padding: var(--m-space-2) var(--m-space-3); border-radius: var(--m-radius-2); background: var(--m-primary-soft); color: var(--m-primary-text); font-weight: 500; }
 
-/* speed page */
-.sc-speed-n { font-family: var(--m-font-display); font-weight: var(--m-display-weight); font-size: var(--m-text-2xl); font-variant-numeric: tabular-nums; }
-.sc-speed-scroll { max-height: 26rem; overflow: auto; border: 1px solid var(--m-border); border-radius: var(--m-radius-2); }
-.sc-speed-table { width: 100%; border-collapse: collapse; font-size: var(--m-text-sm); }
-.sc-speed-table th { position: sticky; top: 0; z-index: 1; background: var(--m-surface-2); text-align: start; font-weight: 600; }
-.sc-speed-table th, .sc-speed-table td { padding: .375rem .625rem; border-bottom: 1px solid var(--m-border-subtle); white-space: nowrap; }
-.sc-speed-file { display: flex; align-items: center; gap: var(--m-space-2); }
-.sc-speed-lazy { min-height: 14rem; display: grid; align-items: center; }
 .sc-num { text-align: end; font-variant-numeric: tabular-nums; }
-.sc-speed-table th.sc-num, .sc-speed-table td.sc-num { text-align: end; }
 
 /* resizable sidebar demo */
 .sc-resize-frame { display: flex; height: 30rem; overflow: hidden; border: 1px solid var(--m-border); border-radius: var(--m-radius-3); box-shadow: var(--m-shadow-2); }
