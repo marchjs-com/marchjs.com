@@ -41,8 +41,8 @@ export function MarchIcons() {
 }
 `
 const MARCH_SET_CSS = `.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--m-space-1); }
-.icon { display: flex; flex-direction: column; gap: 4px; block-size: auto; padding: var(--m-space-2); }
-.icon small { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--m-muted); font-size: var(--m-text-xs); }
+.icons .icon { display: flex; flex-direction: column; align-items: center; gap: 4px; block-size: auto; min-block-size: 4.5rem; padding: var(--m-space-2); }
+.icons .icon small { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--m-muted); font-size: var(--m-text-xs); }
 `
 const BY_NAME_TSX = `import { Button, Stack } from "march/ui"
 
