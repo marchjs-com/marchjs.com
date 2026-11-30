@@ -484,7 +484,17 @@ const ctx: ProjectContext = {
 }
 
 // ------------------------------------------------------------------------------------------------- panels
+/** The activity chosen last (the bar marks it while its panel shows). */
 const side = signal<string | null>("explorer")
+/** The dock's layout as a signal (set once the dock is there): what is visible is read from it, never kept apart. */
+const dockLayout = signal<unknown>(null)
+/** The panels on screen: the front tab of every group that is not collapsed (and not behind another group's maximize). */
+const visiblePanels = computed((): ReadonlySet<string> => {
+  const L = dockLayout() as { max?: string | null } | null
+  if (!L) return new Set()
+  const groups = groupsOf(L) as { id: string; panels: string[]; active?: string; collapsed?: boolean }[]
+  return new Set(groups.filter((g) => !g.collapsed && (!L.max || L.max === g.id) && g.active).map((g) => g.active!))
+})
 const SIDE_PANELS = ["explorer", "search", "outline"]
 const explorer = () => <Explorer follow={follow} setFollow={(v) => follow.set(v)} host={{
   project: () => project(), active: () => active(), open: (path, o) => void openFile(path, o ?? {}), problems: () => problemCounts(),
@@ -595,6 +605,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     dock = api
     effect(() => {
       const L = api.layout()
+      dockLayout.set(L)
       if (!L) return
       // the group that holds the files: its active tab is the file in front
       for (const g of (L as unknown as { root: unknown }).root ? groupsOf(L) : []) { const path = g.active ? pathOf(g.active) : null; if (path && g.panels.some((x) => pathOf(x))) { if (path !== untrack(active)) active.set(path); break } }
@@ -642,6 +653,9 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
     panels: () => ["explorer", "search", "outline", ...activities().map((a) => `act:${a.id}`)],
     openPanel: (id: string) => { dock?.open(id) },
+    /** Hides a panel the way its group's collapse button does; whether a panel is on screen (the dock's layout). */
+    collapsePanel: (id: string) => { dock?.collapse(id) },
+    visible: (id: string) => visiblePanels().has(id),
     /** Open tabs (paths, in order). */
     tabs: () => open().map((t) => t.path),
     /** A new file with unsaved text in an editor tab (what a user makes with "Yeni dosya" and typing). */
@@ -690,7 +704,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   hotkeys.bind("mod+shift+o", () => { void openSymbols() }, { inInputs: true, description: "Dosyadaki sembole git", group: "MarchIDE" })
   hotkeys.bind("mod+shift+s", () => { void saveAll() }, { inInputs: true, description: "Hepsini kaydet", group: "MarchIDE" })
   hotkeys.bind("mod+enter", () => { void buildNow(true) }, { inInputs: true, description: "Derle ve çalıştır", group: "MarchIDE" })
-  hotkeys.bind("mod+b", () => { dock?.open("explorer") }, { inInputs: true, description: "Gezgin", group: "MarchIDE" })
+  hotkeys.bind("mod+b", () => { toggleActivity("explorer") }, { inInputs: true, description: "Gezgini aç / kapat", group: "MarchIDE" })
   hotkeys.bind("mod+`", () => { dock?.open("terminal") }, { inInputs: true, description: "Terminal", group: "MarchIDE" })
 
   const activityItems = computed(() => [
@@ -700,6 +714,20 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     ...(activities().some((a) => a.id === "scm") ? [] : [{ id: "scm-soon", label: "Kaynak denetimi (git)", icon: <Icon of={gitBranch} />, onSelect: () => toast("Git (march/git) bu düzende Kaynak Denetimi olarak açılır; GitHub'dan klonla, değişiklikleri işle, gönder.") }]),
     { id: "outline", label: "Ana hat", icon: <Icon of={listIcon} /> },
   ])
+  // the bar marks what is on screen (the dock says): the activity chosen last while its panel shows, else the first one
+  // that shows, else none. A panel hidden any way (its group collapsed, closed, moved behind another tab) unmarks it
+  const viewIds = (): string[] => activityItems().filter((x) => !("onSelect" in x)).map((x) => x.id)
+  const activityShown = computed((): string | null => {
+    const vis = visiblePanels(), pref = side()
+    return pref && vis.has(pref) ? pref : viewIds().find((id) => vis.has(id)) ?? null
+  })
+  // a button opens its panel when it is hidden and hides it (its group collapses) when it shows
+  const toggleActivity = (id: string | null): void => {
+    const target = id ?? untrack(activityShown)
+    if (!target || !dock) return
+    if (untrack(visiblePanels).has(target)) { dock.collapse(target); if (untrack(side) === target) side.set(null) }
+    else { side.set(target); dock.open(target) }
+  }
   const status = computed((): StatusItem[] => {
     const p = project(), a = active(), errs = allProblems().filter((x) => x.error).length, warns = allProblems().length - errs
     return [
@@ -725,7 +753,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
         <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
         <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => host.reload()} />
       </>}
-      side={<ActivityBar items={activityItems} value={side} label="Etkinlikler" tooltips onChange={(id: string | null) => { side.set(id); if (id) dock?.open(id) }} />}
+      side={<ActivityBar items={activityItems} value={activityShown} label="Etkinlikler" tooltips onChange={toggleActivity} />}
       status={<StatusBar items={status} label="Durum" />}
       panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v3" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
       onClose={(id: string) => { const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
