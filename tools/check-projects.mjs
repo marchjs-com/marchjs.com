@@ -102,6 +102,30 @@ async function paletteIssues() {
 }
 /** Picking an outline item selects exactly its name in the editor, also in a CRLF file with Turkish letters and emoji
  *  before the symbols (the editor holds LF; every offset must be counted in that text). [] when all is well. */
+/** Import help with the project's own files: `from "./` lists its folders and files, a name another file exports is
+ *  offered with its import line, Ctrl+. on an unimported one adds it. [] when all is well. */
+async function importIssues() {
+  const lib = "/src/__check/lib.ts", f = "/src/__check-imports.ts", out = [];
+  await b.ev(`${C}.writeRaw(${JSON.stringify(lib)}, "export function checkHelperValue() { return 1 }\\n")`);
+  await b.ev(`${C}.writeRaw(${JSON.stringify(f)}, "")`); await sleep(1200);
+  const ask = async (text, caret) => {
+    for (let k = 0; k < 16; k++) { const r = await b.ev(`${C}.complete(${JSON.stringify(f)}, ${JSON.stringify(text)}, ${caret})`); if (r?.length) return r; await sleep(500); }
+    return [];
+  };
+  let text = 'import { x } from "./__check/"\n';
+  let items = await ask(text, text.indexOf("/\"") + 1);
+  if (!items.some((i) => /^lib/.test(i.label))) out.push(`imports: \`from "./__check/"\` did not list lib.ts (${items.map((i) => i.label).slice(0, 8).join(", ")})`);
+  text = "export const v = checkHelperVal";
+  items = await ask(text, text.length);
+  const it = items.find((i) => i.label === "checkHelperValue");
+  if (!it) out.push("imports: an export of another project file was not offered");
+  else if (it.head !== 'import { checkHelperValue } from "./__check/lib.ts"') out.push(`imports: the import line was ${JSON.stringify(it.head)}`);
+  text = "export const v = checkHelperValue()\n";
+  const fixes = (await b.ev(`${C}.fixes(${JSON.stringify(f)}, ${JSON.stringify(text)}, 17, 33)`)) ?? [];
+  if (!fixes.some((x) => /__check\/lib/.test(x))) out.push(`imports: Ctrl+. offered no import (${fixes.join(" | ")})`);
+  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await b.ev(`${C}.remove(${JSON.stringify(lib)})`); await sleep(300);
+  return out;
+}
 async function outlineIssues() {
   const f = "/src/__check-outline.tsx", out = [];
   const raw = ["// Türkçe: İşığı ılık öğün 😀 — şemsiye", "const BRAND = { name: \"HADİ\", mark: \"✨\" }", "export function SiteNav(props: { brand: typeof BRAND }) {", "  const ünlü = \"çğış\"", "  return props", "}", "export default function App() { return SiteNav({ brand: BRAND }) }", ""].join("\r\n");
@@ -196,7 +220,7 @@ for (const name of names) {
       if (ROOT[id] && !(await b.ev(`!!document.querySelector(${JSON.stringify(ROOT[id])})`))) why.push(`panel ${id}: nothing drawn`);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()), ...(await importIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
