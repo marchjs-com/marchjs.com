@@ -22,7 +22,7 @@ const argv = process.argv.slice(2);
 const base = flag(argv, "--base", null);
 const names = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--base");
 const PROJECTS = names.length ? names : ["landing-product"];
-const SIZES = [[1600, 900], [1280, 800], [900, 800]];
+const SIZES = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[1600, 900], [1280, 800], [900, 800]];
 const MAIN = "/src/main.tsx";
 const C = "globalThis.__marchProjectCheck";
 const b = await openHeadless({ csp: !base, ...(base ? { base } : {}) });
@@ -117,14 +117,14 @@ async function run(name, w, h) {
 
     step("edit");
     // a text written in the file (a Button's label): marked, short, no marked element inside it
-    const txt = await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && !e.querySelector("[data-m-src]") && /^[\p{L} ]{3,30}$/u.test(e.textContent.trim())`);
+    const txt = await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && !e.querySelector("[data-m-src]") && /^[\\p{L} ]{3,30}$/u.test(e.textContent.trim())`);
     if (!txt) why.push("edit: no plain text of src/main.tsx on the canvas");
     else {
       await click(...txt.at, 2);
       if (!(await wait(`!!document.querySelector(".m-dz.is-editing")`, 3))) why.push(`edit: a double click on ${json(txt.text)} (${txt.mark}) did not start editing`);
       else {
         await key("a", CTRL); await b.send("Input.insertText", { text: "Tasarım denemesi" }); await key("Enter");
-        if (!(await wait(`(${C}.text(${json(MAIN)}) ?? "").includes("Tasarım denemesi")`, 4))) why.push(`edit: the typed text did not reach ${MAIN}`);
+        if (!(await wait(`(${C}.text(${json(MAIN)}) ?? "").includes("Tasarım denemesi")`, 4))) why.push(`edit: the text typed over ${json(txt.text)} (${txt.mark}) did not reach ${MAIN} (line now: ${json((await b.ev(`${C}.text(${json(MAIN)})`))?.split("\n")[Number(txt.mark.split(":")[1]) - 1]?.trim().slice(0, 160))})`);
       }
     }
 
