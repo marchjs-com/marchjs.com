@@ -45,6 +45,7 @@
  "composite/theme-menu": {"page":"/themes"},
  "composite/tree-editor": {"page":"/editors"},
  "composite/wizard": {"page":"/forms"},
+ "composite/ui-designer": {"page":"/ide-shell"},
  "data/badge": {"page":"/data"},
  "data/bar-chart": {"page":"/charts"},
  "data/bar-list": {"page":"/charts"},

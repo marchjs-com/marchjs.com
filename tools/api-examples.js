@@ -43,6 +43,8 @@ export const PENDING = new Set([
   "march/router", "march/seo/hydrate", "march/ui", "march/led",
   // march-app-ui: the core is in, its pages come step by step
   "march/app-ui",
+  // the UI designer (its page is /ide-shell/ui-designer; MarchIDE's design view uses it): examples come next
+  "march/designer", "march/designer/core",
   // the data layer (IndexedDB), the vault and the AI client: their examples come next
   "march/db", "march/vault", "march/ai",
   // browser git: its examples follow the first release (they need a repository on march/fs)

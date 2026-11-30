@@ -13,7 +13,7 @@ import { IconButton, Button, Menu, Spinner, Alert, Empty, CodeView, Terminal, to
 import { AppUI, AppPreview, definePlugin, vaultPlugin, aiPlugin, type AiService, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
-import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
+import { Icon, globe, layers as layoutIcon, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
 import { relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
@@ -33,6 +33,7 @@ import { kindOf } from "../project/file-icons.ts"
 import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 import { installScm } from "../project/scm.tsx"
+import { installDesigner } from "../project/designer.tsx"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
 
@@ -101,6 +102,8 @@ const langFile = (code: string): Record<string, string> | null => langsSig()?.la
 const runErrors = createRunErrors({ map: () => lastMap, has: (f) => !!untrack(project)?.paths().some((e) => e.path === "/" + f), go: (f, line) => void openFile("/" + f, { line }) })
 const drawn = signal(false)
 let lastCode = ""
+/** The last bundle drawn (the design view's canvas runs the same). */
+const builtCode = signal("")
 const host = createPreviewHost({
   title: "Uygulama önizlemesi", allow: "microphone; camera; clipboard-write", idle: 0,
   onReady: (r) => r.onConsole(ideConsole.show),
@@ -118,6 +121,7 @@ const draw = async (code: string): Promise<void> => {
     const lang = untrack(previewLang)
     r.setLanguage(lang || null, lang ? untrack(() => langFile(lang)) : null)
     drawn.set(true)
+    builtCode.set(code)
     print(`[${stamp()}] Önizleme çizildi (${name}) · ${Math.round(performance.now() - t0)} ms`, "success")
   } catch (e) {
     runErrors.show(e)
@@ -681,6 +685,15 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
+  // "Tasarım modu" (march/designer's designModePlugin): the toolbar's design button / Ctrl+Shift+D opens it full width
+  // over the editor and the preview; its edits are typing in the .tsx buffer, so save, dirty and git work as before
+  const design = installDesigner({
+    project: () => project(), kit: () => (kitReady(), kit ?? null), dock: () => dock ?? null,
+    file: () => { bufVersion(); const a = active(), b = a ? project()?.buffers.get(a) : undefined; return b && /\.[jt]sx$/.test(b.path) ? fileOf(b) : null },
+    openFile: (path, o) => void openFile(path, o ?? {}), code: () => builtCode(), build: () => void buildNow(true),
+    fileFor: async (path) => { const p = untrack(project); if (!p) return null; const b = await p.open(path); return b.binary ? null : fileOf(b) },
+  })
+  onCleanup(design.dispose)
   // the preview follows the language picked (no build: the runtime writes the texts again in place)
   effect(() => { const lang = previewLang(), file = lang ? langFile(lang) : null; void host.pending()?.then((r) => r.setLanguage(lang || null, file)) })
   // the late panels (and with them the languages and their files) when the page has a free moment after opening
@@ -788,12 +801,13 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
         <span class="pj-project-menu"><Menu label="Proje" icon={packageBox} size="sm" items={projectMenu} /></span>
         <IconButton icon={save} size="sm" variant={() => (anyDirty() ? "primary" : "ghost")} disabled={() => !anyDirty()} label="Hepsini kaydet (Ctrl+Shift+S)" onClick={() => void saveAll()} />
         <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
+        <IconButton icon={layoutIcon} size="sm" variant={() => (design.active() ? "secondary" : "ghost")} pressed={() => design.active()} label={() => (design.active() ? "Tasarımdan çık: kod ve önizleme (Ctrl+Shift+D)" : "Tasarım modu: sayfayı sürükle bırak tasarla (Ctrl+Shift+D)")} onClick={() => design.toggle()} />
         <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => host.reload()} />
       </>}
       side={<ActivityBar items={activityItems} value={activityShown} label="Etkinlikler" tooltips onChange={toggleActivity} />}
       status={<StatusBar items={status} label="Durum" />}
       panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v3" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
-      onClose={(id: string) => { const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
+      onClose={(id: string) => { if (id === "design") { design.close(); return false } const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
       kit={(k: AppKit) => { kit = k; tsSvc = k.service<TypeScriptService>("typescript") ?? null; aiSvc = k.service<AiService>("ai") ?? null; kitReady.set(kitReady.peek() + 1) }} />
     {() => (open().length ? null : project() && !opening() ? <div class="pj-hint" role="note"><Icon of={fileText} /><span>Gezginden bir dosya seç ya da Ctrl+P ile ara</span></div> : null)}
   </div>

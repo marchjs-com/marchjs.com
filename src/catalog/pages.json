@@ -207,6 +207,7 @@
  "data/virtual-list": "/social/virtual-list",
  "layout/window": "/layout/window",
  "composite/wizard": "/forms/wizard",
+ "composite/ui-designer": "/ide-shell/ui-designer",
  "data/gauge": "/charts/gauge",
  "data/odometer": "/charts/odometer",
  "data/level-meter": "/charts/level-meter",

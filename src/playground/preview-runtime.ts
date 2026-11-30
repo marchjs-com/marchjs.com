@@ -323,6 +323,9 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone
+  if (!MODULES["march/designer"] && /["']march\/designer["']/.test(code)) MODULES["march/designer"] = await import("march/designer");
+  if (!MODULES["march/designer/core"] && /["']march\/designer\/core["']/.test(code)) MODULES["march/designer/core"] = await import("march/designer/core");
   // march/table too (Table, createTable, column: sorting, filters, selection, virtual rows)
   if (!MODULES["march/table"] && /["']march\/table["']/.test(code)) MODULES["march/table"] = await import("march/table");
   // march/schema too (schema(), field types, validation: a form from one definition)
@@ -415,15 +418,17 @@ export function resetConsole(): void { counts.clear(); timers.clear(); depth = 0
 // where each element is written (MarchIDE's build marks them: the compiler's sourceMarks): a component's usage line on
 // its root elements (m:src), over the line of its definition
 registerMProp("src", (el, v) => { if (v) el.setAttribute("data-m-src", String(v)); });
-/** The element the code wrote at a place of the preview (Alt+click): its file and line. */
+/** The element the code wrote at a place of the preview (Alt+click): its file and line (a mark is "file:line:col";
+ *  an older build's "file:line" reads too). */
 export function sourceAt(node: Node | null): { file: string; line: number } | null {
   const el = (node instanceof Element ? node : node?.parentElement)?.closest?.("[data-m-src]");
-  const m = el ? /^(.*):(\d+)$/.exec(el.getAttribute("data-m-src") ?? "") : null;
+  const m = el ? /^(.*?):(\d+)(?::\d+)?$/.exec(el.getAttribute("data-m-src") ?? "") : null;
   return m ? { file: m[1]!, line: Number(m[2]) } : null;
 }
 /** The elements the code wrote on a line of a file (the editor's caret line): to outline them. */
 export function elementsAt(root: Element, file: string, line: number): Element[] {
-  return [...root.querySelectorAll(`[data-m-src="${CSS.escape(`${file}:${line}`)}"]`)];
+  const at = `${file}:${line}`;
+  return [...root.querySelectorAll(`[data-m-src="${CSS.escape(at)}"], [data-m-src^="${CSS.escape(`${at}:`)}"]`)];
 }
 
 /** `import { a as b, c } from "march/x";` → `const { a: b, c } = __marchPreview["march/x"];` (and `* as x`). */
