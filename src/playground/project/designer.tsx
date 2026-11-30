@@ -164,6 +164,13 @@ function DesignTab(props: { file: AppFile; codeType: () => FileType | null; host
     untrack(() => { d.reveal.set(null); if (mode.peek() === "design") setMode("split"); props.host.openFile(f.path, { line: x.line }) })
   })
 
+  // the code editor's caret (its textarea) → the element written there, selected in the design
+  const caretToDesign = (e: Event): void => {
+    const t = e.target as HTMLTextAreaElement | null, d = untrack(designer), m = untrack(mods)
+    if (!d || !m || mode.peek() !== "split" || t?.tagName !== "TEXTAREA") return
+    const x = m.nodeAtOffset(untrack(d.doc), t.selectionStart ?? 0)
+    if (x && untrack(d.selected)[0] !== x) d.select(x)
+  }
   const code = untrack(() => props.codeType()?.mount(f) ?? <pre class="m-app-plain">{() => f.text()}</pre>)
   return <div class={() => `pj-design is-${mode()}`}>
     <div class="pj-design-bar" role="toolbar" aria-label="Görünüm">
@@ -172,7 +179,8 @@ function DesignTab(props: { file: AppFile; codeType: () => FileType | null; host
       {() => (designing() ? <span class="pj-design-hint">Sürükle bırak · çift tıkla metni düzenle · Del sil · Ctrl+D çoğalt · Ctrl+Z geri al</span> : null)}
     </div>
     <div class="pj-design-body">
-      <div class="pj-design-code">{code}</div>
+      {/* in "Yan yana" the caret selects: the element under the code editor's caret is selected on the canvas */}
+      <div class="pj-design-code" on:pointerup={caretToDesign} on:keyup={caretToDesign}>{code}</div>
       {() => {
         if (!designing()) return null
         const d = designer(), m = mods()
