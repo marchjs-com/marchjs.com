@@ -82,9 +82,11 @@ export async function extract() {
         // read as a tag), then the compiler collects its t`` texts and the read fields ({ label, title, hint… })
         const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.replace(/(?<![\w$.])t `/g, "t`"); // TypeScript writes t`…` as t `…`
         r = compile(js, { filename: file.replace(/\.ts$/, ".js"), i18n: true });
-        // fields the menu and the pages show from data that the compiler does not count as read ({ desc: "…" })
-        for (const m of js.matchAll(new RegExp(`\\b(?:${DATA_KEYS.join("|")})\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, "g"))) found.push(JSON.parse(`"${m[1]}"`));
       } else r = compile(source, { filename: file, i18n: true });
+      // fields the menu and the pages show from data that the compiler does not count as read ({ desc: "…" })
+      for (const m of source.matchAll(new RegExp(`\\b(?:${DATA_KEYS.join("|")})\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, "g"))) {
+        try { found.push(JSON.parse(`"${m[1]}"`)); } catch { /* not a plain string */ }
+      }
     } catch (e) { failed.push(`${rel}: ${e.message.split("\n")[0]}`); continue; }
     const section = sectionOf(rel.slice("src/".length), showcase);
     for (const k of [...r.texts, ...r.keys, ...found.filter((x) => /\p{L}/u.test(x))]) {

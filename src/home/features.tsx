@@ -3,7 +3,7 @@
 // and real components wired to each other) and the IDE in the browser (code types itself, the preview follows letter
 // by letter). Real components throughout; the numbers come from home-stats.gen.ts.
 import "./features.css";
-import { onCleanup } from "march";
+import { onCleanup, t } from "march";
 import { inView, reducedMotion } from "march/motion";
 import { every } from "./clock.ts";
 import { Link } from "march/router";
@@ -268,7 +268,7 @@ function Motion() {
         {EFFECTS.map((e, i) => <Chip size="sm" selected={() => $at === i} onClick={() => { $auto = false; play(i) }}>{e.name}</Chip>)}
       </div>
     </Reveal>
-    <Link href="/text-motion" class="sc-fast-link">{`${S.animations.text} efektin hepsi`}</Link>
+    <Link href="/text-motion" class="sc-fast-link">{t`${S.animations.text} efektin hepsi`}</Link>
   </section>
 }
 
