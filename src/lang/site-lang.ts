@@ -6,7 +6,7 @@
 // reads) and one file per section of the site. Only the active language's files are downloaded, each once. Turkish, the
 // language the texts are written in, also takes March's own Turkish pack (the components' texts).
 import { messages, locale, effect } from "march";
-import { loadLocale, startLocale } from "march/i18n";
+import { loadLocale, startLocale, setFallbackLocale } from "march/i18n";
 import { appUrl } from "march/base";
 import { DEFAULT_LANG, LANGS } from "./langs.ts";
 
@@ -39,6 +39,9 @@ async function first(code: string): Promise<Dict> {
 
 /** Start-up: registers every language's files and applies the visitor's language. Resolves once its texts are here. */
 export function startLang(): Promise<string> {
+  // a text missing from the active language shows as written, not in English: the site is written in Turkish and
+  // March's own texts in English, so neither is a fallback for the other ("und": undetermined, no messages)
+  setFallbackLocale("und");
   for (const code of LANGS) {
     loadLocale(code, code === "tr"
       ? async () => { const [lib, own] = await Promise.all([import("march/i18n/tr"), first(code)]); return { ...lib.default, ...own }; }
