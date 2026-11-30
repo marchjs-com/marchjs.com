@@ -33,15 +33,16 @@ export async function generate() {
   for (const c of list) for (const f of ["demo.tsx", "playground.ts"]) if (!existsSync(join(DIR, c.folder, f))) problems.push(`src/catalog/${c.folder}/${f} is missing: every March component has a card with a live demo and an Options panel`);
   for (const c of list) if (!pageOf(c)) problems.push(`src/catalog/showcase.json: "${c.folder}" has no page`);
   // every card has an Options panel (at least one option), and every option reaches the demo: a key the demo never
-  // reads is a control that changes nothing (props.values.key, an alias of props.values, or a destructured key)
+  // reads is a control that changes nothing (props.values.key, an alias of props.values or a getter of it read as
+  // v().key, or a destructured key)
   for (const c of list) {
     const specFile = join(DIR, c.folder, "playground.ts"), demoFile = join(DIR, c.folder, "demo.tsx");
     if (!existsSync(specFile) || !existsSync(demoFile)) continue;
     const spec = readFileSync(specFile, "utf8"), demo = readFileSync(demoFile, "utf8");
     if (!/\bkey:\s*"/.test(spec)) problems.push(`src/catalog/${c.folder}/playground.ts declares no option: the card's Options panel would be empty`);
-    const names = ["values", ...[...demo.matchAll(/(?:const|let|,)\s*(\w+)\s*=\s*(?:\{\s*\.\.\.)?props\.values(?![.\w])/g)].map((m) => m[1])].join("|");
+    const names = ["values", ...[...demo.matchAll(/(?:const|let|,)\s*(\w+)\s*=\s*(?:\(\)\s*=>\s*)?(?:\{\s*\.\.\.)?props\.values(?![.\w])/g)].map((m) => m[1])].join("|");
     for (const [, key] of spec.matchAll(/\bkey:\s*"([^"]+)"/g)) {
-      const read = new RegExp(`\\b(${names})\\.${key}\\b|\\b(${names})\\[["']${key}["']\\]|[{,]\\s*${key}\\s*[,}=:][^\\n]*=\\s*props\\.values`).test(demo);
+      const read = new RegExp(`\\b(${names})(?:\\(\\))?\\.${key}\\b|\\b(${names})(?:\\(\\))?\\[["']${key}["']\\]|[{,]\\s*${key}\\s*[,}=:][^\\n]*=\\s*props\\.values`).test(demo);
       if (!read) problems.push(`src/catalog/${c.folder}: the option "${key}" is never read by demo.tsx (it changes nothing)`);
     }
   }
