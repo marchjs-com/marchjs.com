@@ -585,6 +585,9 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     building: () => building(),
     buildOk: () => lastBuildOk(),
     runError: () => runError(),
+    /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
+    panels: () => ["explorer", "search", "outline", ...activities().map((a) => `act:${a.id}`)],
+    openPanel: (id: string) => { dock?.open(id) },
   }
   onCleanup(() => { delete (globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck })
 
