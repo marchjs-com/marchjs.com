@@ -551,18 +551,20 @@ const diffPanels = computed((): AppPanel[] => diffs().map((d) => ({ id: d.id, ti
 const allPanels = computed((): AppPanel[] => [...BASE.slice(0, 3), ...activityPanels(), ...tabPanels(), ...diffPanels(), ...BASE.slice(3)])
 
 // The default arrangement (also what "Reset layout" returns to): the Explorer / Search / Outline group at the left
-// (19 %), in the middle the editor tabs (75 %) over Output / Problems / Terminal / Source Control (25 %, Output in
+// (19 %; Source Control under it, 45 %), in the middle the editor tabs (75 %) over Output / Problems / Terminal (25 %, Output in
 // front), the app's preview alone at the right (40 %). The editors have no group of their own in the tree: the first
 // file opened goes above "output" (editorPlace), the next ones join it, so the middle column is right whatever opens.
-const BOTTOM = ["output", "problems", "terminal", "act:scm"]
+const BOTTOM = ["output", "problems", "terminal"]
 const SIDE = ["explorer", "search", "outline"]
+// the left column: the files, search and outline over Source Control (its own group; gone where no git activity runs)
+const LEFT = (w: number, o: { collapsed?: boolean } = {}) => [w, col([0.55, tabs(SIDE, o)], [0.45, tabs(["act:scm"], o)])] as [number, ReturnType<typeof col>]
 const PRESETS: Record<string, Preset> = {
   main: {
     title: "Proje",
-    tree: () => row([0.19, tabs(SIDE)], [0.41, tabs(BOTTOM, { active: "output" })], [0.4, tabs(["preview"])]),
+    tree: () => row(LEFT(0.19), [0.41, tabs(BOTTOM, { active: "output" })], [0.4, tabs(["preview"])]),
   },
-  code: { title: "Yalnız kod", tree: () => row([0.2, tabs(SIDE)], [0.8, tabs(BOTTOM, { active: "output" })]) },
-  preview: { title: "Önizleme büyük", tree: () => row([0.16, tabs(SIDE, { collapsed: true })], [0.34, tabs(BOTTOM, { active: "output" })], [0.5, tabs(["preview"])]) },
+  code: { title: "Yalnız kod", tree: () => row(LEFT(0.2), [0.8, tabs(BOTTOM, { active: "output" })]) },
+  preview: { title: "Önizleme büyük", tree: () => row(LEFT(0.16, { collapsed: true }), [0.34, tabs(BOTTOM, { active: "output" })], [0.5, tabs(["preview"])]) },
 }
 /** Where an editor tab goes the first time: beside the first editor already open, else above the Output group. */
 const editorPlace = (first: string | null): never => (first ? { near: first } : { near: "output", zone: "top", size: 0.75 }) as never
@@ -716,7 +718,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       </>}
       side={<ActivityBar items={activityItems} value={side} label="Etkinlikler" tooltips onChange={(id: string | null) => { side.set(id); if (id) dock?.open(id) }} />}
       status={<StatusBar items={status} label="Durum" />}
-      panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v2" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
+      panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v3" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
       onClose={(id: string) => { const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
       kit={(k: AppKit) => { kit = k; tsSvc = k.service<TypeScriptService>("typescript") ?? null; kitReady.set(kitReady.peek() + 1) }} />
     {() => (open().length ? null : project() && !opening() ? <div class="pj-hint" role="note"><Icon of={fileText} /><span>Gezginden bir dosya seç ya da Ctrl+P ile ara</span></div> : null)}

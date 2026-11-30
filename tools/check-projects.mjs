@@ -34,7 +34,10 @@ function layoutIssues(t, scm) {
   if (!cols || cols.length !== 3) return [`expected 3 columns, got ${JSON.stringify(t).slice(0, 200)}`];
   const [left, mid, right] = cols;
   if (!near(left.w, 0.19) || !near(mid.w, 0.41) || !near(right.w, 0.4)) out.push(`column widths ${left.w} / ${mid.w} / ${right.w} (want .19 / .41 / .40)`);
-  if (!same(left.n.tabs, ["explorer", "search", "outline"]) || left.n.active !== "explorer") out.push(`left group ${JSON.stringify(left.n)}`);
+  // the left column: Explorer | Search | Outline, with Source Control in a group of its own under it (55 / 45)
+  const side = scm ? left.n.col?.[0] : { w: 1, n: left.n }, git = scm ? left.n.col?.[1] : null;
+  if (!side || !same(side.n.tabs, ["explorer", "search", "outline"]) || side.n.active !== "explorer") out.push(`left group ${JSON.stringify(left.n)}`);
+  if (scm && (!git || !same(git.n.tabs, ["act:scm"]) || !near(side.w, 0.55) || !near(git.w, 0.45))) out.push(`left column: Source Control under the files (55 / 45): ${JSON.stringify(left.n)}`);
   if (!same(right.n.tabs, ["preview"])) out.push(`right group ${JSON.stringify(right.n)}`);
   const rows = mid.n.col;
   if (!rows || rows.length !== 2) out.push(`middle column should be editors over the output group: ${JSON.stringify(mid.n).slice(0, 200)}`);
@@ -42,7 +45,7 @@ function layoutIssues(t, scm) {
     const [top, bottom] = rows;
     if (!near(top.w, 0.75) || !near(bottom.w, 0.25)) out.push(`middle heights ${top.w} / ${bottom.w} (want .75 / .25)`);
     if (!top.n.tabs?.length || !top.n.tabs.every((x) => x.startsWith("f:"))) out.push(`editor group ${JSON.stringify(top.n)}`);
-    const want = ["output", "problems", "terminal", ...(scm ? ["act:scm"] : [])];
+    const want = ["output", "problems", "terminal"];
     if (!same(bottom.n.tabs, want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")}, output in front)`);
   }
   return out;
