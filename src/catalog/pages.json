@@ -122,6 +122,7 @@
  "media/overlay": "/overlay/overlay",
  "layout/overlay-scope": "/layout/overlay-scope",
  "navigation/page-dots": "/navigation/page-dots",
+ "navigation/language-picker": "/navigation/language-picker",
  "navigation/pagination": "/navigation/pagination",
  "layout/panel-header": "/layout/panel-header",
  "landing/parallax": "/web/parallax",

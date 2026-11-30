@@ -3,7 +3,7 @@
 import { signal, effect, untrack, onCleanup, locale, setLocale, messages, t } from "march";
 import { store, derive, history, on, persist, readonly, snapshot, storeLog, subscribe, type StoreEvent } from "march/store";
 import { mProps, registerMProp, withParts } from "march/props";
-import { dir, format, loadLocale, removeMessages, tKey, typed, unused } from "march/i18n";
+import { dir, format, loadLocale, removeMessages, tKey, typed, unused, LOCALE_KEY, knownLocales, languageName, matchLocale, saveLocale, savedLocale, startLocale } from "march/i18n";
 import {
   lazy, skeleton, chunksOf, loadDelay, loaderKey, prefetchCommon, preloadChunks, preloadFiles, runLoad, saveData,
   setLoadDelay, setLoadRunner, setPreloadManifest, whenIdle, beginLoad, loadsActive, onLoad, trackLoad, type LazyPlaceholder, type LazyWhen,
@@ -287,6 +287,65 @@ messages("en", kept)                                  // and back`,
             <Button variant="ghost" onClick={() => { const k = kept(); if (k) messages("x-hadi", k); kept.set(null) }}>Geri koy</Button>
           </Row>
           <Out label="çıkan" value={() => json(kept())} />
+        </div>
+      },
+    },
+    LOCALE_KEY: {
+      code: `localStorage.getItem(LOCALE_KEY)   // "march-locale": where LanguagePicker / startLocale remember the choice`,
+      run: () => <Out label="LOCALE_KEY" value={() => LOCALE_KEY} />,
+    },
+    knownLocales: {
+      code: `messages("tr", tr); loadLocale("de", () => import("./de.ts"))
+knownLocales()   // ["en", "tr", "de"]: the fallback, then every locale with messages or a lazy pack`,
+      run: () => {
+        const n = signal(0)
+        return <div class="sc-ex-app-stack">
+          <Row><Button onClick={() => { n.update((x) => x + 1); loadLocale(`x-demo-${n()}`, async () => ({})) }}>Bir dil paketi kaydet</Button></Row>
+          <Out label="knownLocales()" value={() => knownLocales().join(", ")} />
+        </div>
+      },
+    },
+    languageName: {
+      code: `languageName("tr")         // "Türkçe": in its own language
+languageName("tr", "en")   // "Turkish"
+languageName("ja")         // "日本語"`,
+      run: () => <div class="sc-ex-app-stack">
+        {["tr", "de", "ar", "ja", "pt-BR"].map((c) => <Out label={c} value={() => `${languageName(c)} · ${languageName(c, "tr")}`} />)}
+      </div>,
+    },
+    matchLocale: {
+      code: `matchLocale(navigator.languages, ["en", "tr", "de"])   // "tr-TR" → "tr", "en-US" → "en", none → null
+matchLocale(["en"], ["en-GB", "tr"])                     // "en-GB": another region of the same language`,
+      run: () => {
+        const wanted = signal("tr-TR, de")
+        return <div class="sc-ex-app-stack">
+          <TextInput value={wanted} aria-label="İstenen diller" />
+          <Out label='["en", "tr", "en-GB"] içinden' value={() => String(matchLocale(wanted().split(",").map((s) => s.trim()).filter(Boolean), ["en", "tr", "en-GB"]))} />
+        </div>
+      },
+    },
+    saveLocale: {
+      code: `saveLocale("tr")               // the next visit starts in Turkish (startLocale reads it)
+saveLocale("tr", "my-app-locale")   // a key of your own`,
+      run: () => {
+        const got = signal(savedLocale("api-ex-locale"))
+        return <Row><Button onClick={() => { saveLocale("de", "api-ex-locale"); got.set(savedLocale("api-ex-locale")) }}>saveLocale("de")</Button>
+          <Out label="savedLocale()" value={() => String(got())} /></Row>
+      },
+    },
+    savedLocale: {
+      code: `const last = savedLocale()   // "tr", or null on a first visit (or when storage is off)`,
+      run: () => <Out label="savedLocale()" value={() => String(savedLocale())} />,
+    },
+    startLocale: {
+      code: `messages("tr", tr); loadLocale("de", () => import("./de.ts"))
+await startLocale({ default: "en" })   // remembered → the browser's language → "en"; then render the app`,
+      run: () => {
+        const prev = untrack(locale), got = signal("—")
+        onCleanup(() => { if (untrack(locale) !== prev) void setLocale(prev) })
+        return <div class="sc-ex-app-stack">
+          <Row><Button onClick={() => startLocale({ available: ["en", "tr"], persist: false }).then((c) => got.set(c))}>startLocale()</Button>
+            <Out label="seçilen" value={got} /><Out label="navigator.languages" value={() => (navigator.languages ?? []).join(", ")} /></Row>
         </div>
       },
     },

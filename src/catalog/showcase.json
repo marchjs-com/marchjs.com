@@ -175,6 +175,7 @@
  "navigation/link-card": {"page":"/data"},
  "navigation/nav-menu": {"page":"/navigation"},
  "navigation/page-dots": {"page":"/navigation"},
+ "navigation/language-picker": {"page":"/navigation"},
  "navigation/pagination": {"page":"/navigation"},
  "navigation/period-nav": {"page":"/navigation"},
  "navigation/section-timeline": {"page":"/navigation"},

@@ -24,6 +24,8 @@ export const art: ArtSet = {
   "overflow-text": [["box", 14, 14, 122, 22, 7], ["ln", 22, 22.5, 80, { o: 0.7 }], ["dot", 109, 25, 1.8], ["dot", 115, 25, 1.8], ["dot", 121, 25, 1.8], ["box", 14, 44, 122, 22, 7], ["ln", 22, 52.5, 40, { o: 0.7, mv: { x: 24 } }], ["ln", 70, 52.5, 30, { mv: { x: 24 } }]],
   // One dot per page; the active one is long.
   "page-dots": [["dot", 39, 40, 5, { o: 0.3 }], ["fill", 51, 34, 34, 12, 6, { mv: { scale: 1.1 } }], ["dot", 97, 40, 5, { o: 0.3 }], ["dot", 113, 40, 5, { o: 0.3 }]],
+  // A globe button with a short code, and the open list of languages with the current one ticked.
+  "language-picker": [["box", 14, 8, 50, 22, 7], ["path", "M27 19a6 6 0 1 0 0.01 0M21 19h12M27 13c3 3 3 9 0 12M27 13c-3 3-3 9 0 12", { w: 1.4 }], ["ln", 38, 17.5, 18, { o: 0.75 }], ["box", 14, 36, 82, 38, 8], ["ln", 22, 44, 40, { o: 0.6 }], ["fill", 18, 52, 74, 10, 4, { o: 0.22, mv: { y: 8 } }], ["ln", 22, 64, 34, { o: 0.6 }], ["path", "m82 56 3 3 5-6", { w: 1.6 }]],
   // Previous and next around the period name, with a today pill.
   "period-nav": [["box", 10, 22, 28, 28, 8], ["path", "m27 30-6 6 6 6"], ["ln", 50, 33.5, 50, { o: 0.75 }], ["box", 112, 22, 28, 28, 8], ["path", "m123 30 6 6-6 6", { mv: { x: 3 } }], ["fill", 58, 56, 34, 11, 5.5, { o: 0.22 }]],
 };
