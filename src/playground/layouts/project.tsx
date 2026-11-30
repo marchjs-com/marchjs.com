@@ -600,17 +600,13 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   effect(() => { const p = project(); if (!p) return; p.manifest(); untrack(() => scheduleBuild(200)) })
   // an external change to a source file rebuilds (the disk, git, another tab)
   effect(() => { const c = project()?.lastExternal(); if (c && /\.(tsx?|jsx?|css|json)$/.test(c.path)) untrack(() => { print(`[${stamp()}] ↻ ${relative("/", c.path)} dışarıda değişti`, "info"); if (autoRun.peek()) scheduleBuild(250) }) })
-<<<<<<< HEAD
-  onCleanup(() => { clearTimeout(buildTimer); void runtime?.then(({ r }) => r.stop()) })
+  onCleanup(() => { clearTimeout(buildTimer); void host.pending()?.then((r) => r.stop()) })
   // Source Control (march/git): the "scm" activity, the explorer's git letters, the branch in the status bar
   onCleanup(installScm({
     project: () => project(), ctx, log: (text, tone) => print(`[${stamp()}] ${text}`, tone),
     use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
-=======
-  onCleanup(() => { clearTimeout(buildTimer); void host.pending()?.then((r) => r.stop()) })
->>>>>>> project-ide
   // the whole project for TypeScript: again after every change (a new project: the old one's files go first)
   let trackedFor: Project | null = null, trackTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => {
