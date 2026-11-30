@@ -17,6 +17,8 @@ import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list 
 import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
+import { createPackages } from "../project/packages-panel.tsx"
+import { sizesOf } from "../project/packages.ts"
 import { openBuildOutput } from "../output.tsx"
 import { createLanguages, type LangStore, type LangSet } from "../languages.tsx"
 import { aiSystem, aiReference } from "../ai-reference.ts"
@@ -127,7 +129,7 @@ const buildNow = async (typed = false): Promise<void> => {
     const files = await p.sources({ typed })
     if (!(entry in files)) { print(`[${stamp()}] ✖ Giriş dosyası yok: ${entry} (march.project.json › entry)`, "error"); lastBuildOk.set(false); return }
     lastInputs = { files, entry }
-    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release" })
+    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release", packages: untrack(packages.deps) })
     if (!r) return
     lastBuildOk.set(r.ok)
     if (r.ok) { lastMap = r.map; lastBuild.set(r); await draw(r.code) }
@@ -135,6 +137,8 @@ const buildNow = async (typed = false): Promise<void> => {
 }
 let buildTimer: ReturnType<typeof setTimeout> | undefined
 const scheduleBuild = (ms = 300): void => { clearTimeout(buildTimer); buildTimer = setTimeout(() => void buildNow(), ms) }
+// the project's third-party packages (march.project.json › dependencies): into the bundle, their types to the editor
+const packages = createPackages({ project: () => project(), inputs: () => lastBuild()?.inputs, ts: () => (kitReady(), tsSvc), changed: () => scheduleBuild(50) })
 
 // ------------------------------------------------------------------------------------------------- problems
 const problemsBy = signal<Record<string, readonly IdeProblem[]>>({})
@@ -571,7 +575,7 @@ let lastInputs: { files: Record<string, string>; entry: string } | null = null
 const showOutput = async (): Promise<void> => {
   if (!lastInputs) return
   const release = untrack(buildMode.mode) === "release"
-  const b = await builder.build(lastInputs.files, lastInputs.entry, { release })
+  const b = await builder.build(lastInputs.files, lastInputs.entry, { release, packages: untrack(packages.deps) })
   if (!b?.ok) return
   await openBuildOutput({ build: b, name: untrack(project)?.manifest()?.name ?? "project", entry: lastInputs.entry, js: builder.js, release, minify: builder.minify,
     languages: untrack(() => Object.fromEntries(Object.keys(languages.langs()).map((c) => [c, languages.langFile(c)]))) })
@@ -644,6 +648,8 @@ const BASE: AppPanel[] = [
   { id: "terminal", title: "Terminal", icon: terminalIcon, content: terminalPanel },
   // lang.json: the project's languages (the default texts of the last build, the languages in lang/, the AI's)
   { id: "langs", title: "Diller", icon: globe, place: { near: "output" } as never, content: () => languages.Panel() },
+  // march.project.json › dependencies: npm packages (ESM from jsDelivr, bundled into the app)
+  { id: "packages", title: "Paketler", icon: packageBox, place: { near: "output" } as never, content: () => packages.Panel() },
 ]
 const tabPanels = computed((): AppPanel[] => {
   const p = project()
@@ -750,7 +756,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     buildOk: () => lastBuildOk(),
     runError: () => runErrors.current()?.title ?? null,
     /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
-    panels: () => ["explorer", "search", "outline", "langs", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
+    panels: () => ["explorer", "search", "outline", "langs", "packages", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
     openPanel: (id: string) => { dock?.open(id) },
     /** Hides a panel the way its group's collapse button does; whether a panel is on screen (the dock's layout). */
     collapsePanel: (id: string) => { dock?.collapse(id) },
@@ -782,6 +788,14 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
       return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
     },
+    /** The project's packages (name → version); adding one as the panel's Ekle does (returns its error, "" when added); removing one. */
+    packages: () => ({ ...untrack(packages.deps) }),
+    addPackage: (spec: string) => packages.add(spec),
+    removePackage: (name: string) => packages.remove(name),
+    /** Whether the packages' types reached the TS service. */
+    packageTypes: () => packages.typesReady().then(() => true),
+    /** Builds a file of the project as the entry (with the packages): whether it built, the bytes each package put in. */
+    buildFile: async (path: string) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(packages.deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
     /** What completion offers at `caret` in `path` holding `text`: each item's label and the import line it adds. */
     complete: async (path: string, text: string, caret: number) => { const r = await tsSvc?.complete(path, { value: text, caret, before: text.slice(0, caret), forced: true, typed: "" } as never); return (r?.items ?? []).map((i) => ({ label: i.label, head: (i as { head?: string }).head ?? null })) },
     /** The Ctrl+. fixes for "cannot find name" between `from` and `to`: each fix's inserted text. */
