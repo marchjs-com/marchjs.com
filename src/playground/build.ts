@@ -7,7 +7,6 @@
 // files are not built twice (a tab shown again).
 import { signal } from "march";
 import { appUrl } from "march/base";
-import { packagesPlugin } from "./project/packages.ts";
 
 type Tone = "success" | "warn" | "error" | "info" | "muted";
 /** Where the build reports (the Console panel: a read-only Terminal). */
@@ -91,6 +90,10 @@ export function createBuilder(log: BuildLog) {
   async function build(files: Record<string, string>, entry: string, opts: { i18n?: boolean; release?: boolean; packages?: Readonly<Record<string, string>> } = {}): Promise<BuildResult | null> {
     const i18n = opts.i18n !== false, release = !!opts.release, key = keyOf(files, entry, release, opts.packages);
     const sources = files; // (the try block below names its output `files`)
+    // a project's npm packages (march.project.json › dependencies): their plugin comes with the project IDE's late
+    // panels, loaded only for a project that has packages (an example page never downloads it)
+    const deps = opts.packages ?? {};
+    const pkg = Object.keys(deps).length ? (await import("./project/late-panels.tsx")).packagesPlugin(deps, (path: string) => path in sources) : null;
     const n = bump(entry), stale = (): boolean => runs.get(entry) !== n;
     let t: { compile: MarchCompile; esbuild: Esbuild };
     try { t = await load(); } catch (err) { tools = null; say(`Derleme araçları yüklenemedi: ${String((err as Error)?.message ?? err)}`, "error"); return null; }
@@ -109,7 +112,7 @@ export function createBuilder(log: BuildLog) {
         b.onResolve({ filter: /.*/ }, (a: { path: string; importer?: string }) => ({ path: inFiles(a.path, a.importer ?? ""), namespace: "files" }));
         b.onLoad({ filter: /.*/, namespace: "files" }, (a) => {
           const source = files[a.path];
-          if (source === undefined) return { errors: [{ text: `Dosya yok: ${a.path}` }] };
+          if (source === undefined) return { errors: [{ text: /^[@\w][^:]*$/.test(a.path) && !a.path.includes(".") ? `Paket yok: "${a.path}". Projede Paketler panelinden ekleyin (march.project.json › dependencies).` : `Dosya yok: ${a.path}` }] };
           // a stylesheet becomes a module that adopts it (constructed sheets: no <style>, nothing for the CSP to refuse)
           if (/\.css$/.test(a.path)) return { contents: `const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(source)}); (globalThis.__marchSheets ??= []).push(s); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; export default s;`, loader: "js" };
           if (/\.json$/.test(a.path)) return { contents: source, loader: "json" };
@@ -129,7 +132,7 @@ export function createBuilder(log: BuildLog) {
       },
     };
     try {
-      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [packagesPlugin(opts.packages ?? {}, (path) => path in sources), memory], logLevel: "silent", outfile: "preview.js", metafile: true,
+      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [...(pkg ? [pkg] : []), memory], logLevel: "silent", outfile: "preview.js", metafile: true,
         ...(release ? { minify: true, legalComments: "none", sourcemap: false } : { sourcemap: "external" }) });
       const files = out.outputFiles ?? [], code = files.find((f) => !f.path.endsWith(".map"))?.text ?? "", map = files.find((f) => f.path.endsWith(".map"))?.text;
       const inputs: Record<string, number> = {};

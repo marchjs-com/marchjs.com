@@ -17,7 +17,6 @@ import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list 
 import { relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
-import { sizesOf } from "../project/packages.ts"
 import { openBuildOutput } from "../output.tsx"
 import { createLanguages, type LangStore, type LangSet } from "../languages.tsx"
 import { aiSystem, aiReference } from "../ai-reference.ts"
@@ -692,7 +691,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       dock: () => dock as never, visible: visiblePanels, tabs: open, bump: () => bufVersion.set(bufVersion.peek() + 1), closeTab,
       themes: () => colorThemes().map((t) => t.id), setTheme: (id) => previewTheme.set(id), frame: () => host.frame() ?? null,
       outline, active, goTo: (path, range) => goTo.set({ ...goTo.peek(), [path]: range }), panelId, deps, packages,
-      buildFile: async (path) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
+      buildFile: async (path) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(deps) }); return r ? { ok: r.ok, packages: Object.fromEntries((await late()).sizesOf(r.inputs)) } : null },
       ts: () => tsSvc as never,
     }), { ready: () => !!project() && !opening() }), () => { hooks = false }) }
     return false
