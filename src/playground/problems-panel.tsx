@@ -9,12 +9,7 @@ import "./problems-panel.css";
 /** A problem as the panel lists it: its file, its place in the text, line and column, what it says. */
 export interface IdeProblem { file: string; from: number; to: number; line: number; col: number; message: string; error: boolean; code?: number }
 
-/** The line and column (1-based) of an offset in a text. */
-export function lineColOf(text: string, at: number): { line: number; col: number } {
-  let line = 1, start = 0
-  for (let i = text.indexOf("\n"); i >= 0 && i < at; i = text.indexOf("\n", i + 1)) { line++; start = i + 1 }
-  return { line, col: at - start + 1 }
-}
+export { lineColOf } from "./line-col.ts";
 /** The problems as text (one per line: `file:line:col  hata|uyarı  message`), for the clipboard. */
 export const problemsText = (list: readonly IdeProblem[]): string =>
   list.map((p) => `${p.file}:${p.line}:${p.col}  ${p.error ? "hata" : "uyarı"}${p.code ? ` TS${p.code}` : ""}  ${p.message}`).join("\n")

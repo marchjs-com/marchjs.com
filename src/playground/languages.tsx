@@ -60,7 +60,7 @@ export interface Languages {
  * them), `title` is shown over the panel, `print` writes to the Console, `ai` is the user's AI service (for "AI ile
  * dil ekle").
  */
-export function createLanguages(o: { store: LangStore; texts: () => readonly string[]; key: () => string; title: () => string; print: (text: string, tone?: "success" | "error" | "warn" | "info" | "muted") => void; ai: () => AiService | null }): Languages {
+export function createLanguages(o: { store: LangStore; texts: () => readonly string[]; key: () => string; title: () => string; print: (text: string, tone?: "success" | "error" | "warn" | "info" | "muted") => void; ai: () => AiService | null; previewLang?: ReturnType<typeof signal<string>> }): Languages {
   const set = signal<LangSet>({});
   const reload = async (): Promise<void> => { set.set(await o.store.read()); };
   // another key (another file's build, another project): its own languages
@@ -71,7 +71,7 @@ export function createLanguages(o: { store: LangStore; texts: () => readonly str
   /** A language's translations with `next` laid over them: a text no longer in the code keeps its translation. */
   const merge = (code: string, next: Record<string, string>): LangSet => ({ ...untrack(langs), [code]: { ...(untrack(langs)[code] ?? {}), ...next } });
   const langFile = (code: string): Record<string, string> => { const own = langs()[code] ?? {}; return Object.fromEntries(Object.entries(langJson()).map(([k, v]) => [k, own[k] ?? v])); };
-  const shown = signal(""), previewLang = signal("");
+  const shown = signal(""), previewLang = o.previewLang ?? signal("");
   // the first language shown: the browser's when there is a file for it ("de-at" → de-at, else de), else the code's own;
   // a language picked by hand stays while the key is the same
   let autoLang = "", langFor = "";
