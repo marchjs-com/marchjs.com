@@ -26,7 +26,7 @@ export function MarchIcons() {
       <Segmented bind:value={$size} aria-label="Boyut" options={[{ value: "md", label: "16" }, { value: "lg", label: "20" }, { value: "xl", label: "24" }]} />
     </Stack>
     <div class={"icons size-" + $size}>{() => shown().map(([name, d]) =>
-      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast("import { " + name + " } from \\"march/icons\\"")}>{name}</Button>)}
+      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast('import { ' + name + ' } from "march/icons"')}>{name}</Button>)}
     </div>
   </Stack>
 }
@@ -88,7 +88,7 @@ export function IconPacks() {
     <Segmented bind:value={$pack} aria-label="Paket" options={Object.entries(PACKS).map(([id, p]) => ({ value: id, label: p.name }))} />
     <TextInput bind:value={$q} placeholder={all().length + " ikonda ara"} aria-label="Pakette ara" />
     <div class="icons size-lg">{() => shown().map(([name, d]) =>
-      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast("import { " + name + " } from \\"march/icons/" + $pack + "\\"")}>{name}</Button>)}
+      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast('import { ' + name + ' } from "march/icons/' + $pack + '"')}>{name}</Button>)}
     </div>
   </Stack>
 }
