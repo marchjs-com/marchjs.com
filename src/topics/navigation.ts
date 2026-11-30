@@ -16,5 +16,6 @@ export const TOPICS: readonly Topic[] = [
   { slug: "thread-nav", title: "İplik gezinme", name: "ThreadNav", desc: "Bölümler iplikte boncuk; kapsülde kategoriler, alt iplikte sayfalar, damla bulunduğun yerde.", group: "Sayfa içi" },
   { slug: "section-timeline", title: "Bölüm zaman çizelgesi", name: "SectionTimeline", desc: "Bölüm başına bir nokta, okunan renkli; Dock gibi büyür, basınca kayar, adresi izler.", group: "Sayfa içi" },
   { slug: "page-dots", title: "Sayfa noktaları", name: "PageDots", desc: "Sayfa başına bir nokta, etkin olan uzun ve renkli; tıklanır ya da yalnız konumu gösterir.", group: "Sayfa içi" },
+  { slug: "language-picker", title: "Dil seçici", name: "LanguagePicker", desc: "Uygulamanın dilleri kendi adlarıyla; seçimi uygular ve hatırlar, ilk ziyarette tarayıcının dilini seçer.", group: "Menüler" },
   { slug: "period-nav", title: "Dönem gezinme", name: "PeriodNav", desc: "Önceki, bugün, sonraki; istenirse okların arasında dönemin adı.", group: "Sayfa içi" },
 ];
