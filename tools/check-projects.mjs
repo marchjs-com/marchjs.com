@@ -2,7 +2,9 @@
 // Every March Project of the examples (their root ide.json's "projects/<name>" entries) opened in MarchIDE's layout
 // "project" in a headless browser, on the built site (dist/) served with its CSP. A project passes when it opens, its
 // app builds and is drawn in the preview without a run error, and, with every code file opened (each opened file is
-// type checked), the Problems list is empty. A fresh project must start with 0 problems.
+// type checked), the Problems list is empty, and every side panel (Explorer, Search, Outline, Source Control and any
+// other registered activity) opens without a console error or an uncaught exception. A fresh project must start with
+// 0 problems.
 //   node tools/check-projects.mjs                       every project
 //   node tools/check-projects.mjs landing-product      those projects
 // Browser: $BROWSER_PATH, else Edge / Chrome in the usual places (tools/lib/headless.mjs).
@@ -27,6 +29,7 @@ const failed = [];
 const t0 = performance.now();
 for (const name of names) {
   const route = `/ide/projects/${name}`, t1 = performance.now(), why = [];
+  const errsFrom = b.errs.length;
   await b.send("Page.navigate", { url: `${b.base}/?m-path=${encodeURIComponent(route)}` });
   if (!(await wait(`${C}?.ready()`, 40))) why.push("the project did not open");
   else {
@@ -39,6 +42,13 @@ for (const name of names) {
     await sleep(3000);
     const probs = (await b.ev(`${C}.problems()`)) ?? [];
     if (probs.length) why.push(`${probs.length} problems: ${probs.slice(0, 6).join(" | ")}`);
+    // every side panel once (an activity such as Source Control loads its module when it is first shown)
+    const panels = (await b.ev(`${C}.panels()`)) ?? [];
+    for (const id of panels) {
+      await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
+    }
+    const errs = b.errs.slice(errsFrom).filter(Boolean);
+    if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
   }
   if (why.length) {
