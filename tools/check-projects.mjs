@@ -47,8 +47,42 @@ function layoutIssues(t, scm) {
     if (!near(top.w, 0.75) || !near(bottom.w, 0.25)) out.push(`middle heights ${top.w} / ${bottom.w} (want .75 / .25)`);
     if (!top.n.tabs?.length || !top.n.tabs.every((x) => x.startsWith("f:"))) out.push(`editor group ${JSON.stringify(top.n)}`);
     const want = ["output", "problems", "terminal"];
-    if (!same(bottom.n.tabs, want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")}, output in front)`);
+    // the bottom group starts with these (Diller, AI, the key vault follow them)
+    if (!same(bottom.n.tabs?.slice(0, want.length), want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")} first, output in front)`);
   }
+  return out;
+}
+/** The activity bar's buttons follow the dock: a panel hidden through its group unmarks its button; pressing the
+ *  button shows the panel and marks it; pressing it again hides it. Source Control when it runs, else Search. */
+async function consoleIssues() {
+  const out = [];
+  await b.ev(`${C}.openPanel("output")`); await sleep(600);
+  for (const [what, sel] of [["the Debug / Release switch", ".sc-console-tools .sc-build-mode"], ["Son derlemeyi göster", ".sc-console-tools .sc-console-out"]]) if (!(await b.ev(`!!document.querySelector(${JSON.stringify(sel)})`))) out.push(`Çıktı: no ${what}`);
+  const globe = `[...document.querySelectorAll(".sc-console-tools button")].find((x) => /dilleri|Derleme çıktısına/.test(x.getAttribute("aria-label") ?? ""))`;
+  if (!(await b.ev(`(() => { const g = ${globe}; g?.click(); return !!g })()`))) out.push("Çıktı: no languages button");
+  else { await sleep(600); if (!(await b.ev(`!!document.querySelector(".sc-console-langs .sc-lang")`))) out.push("Çıktı: the languages button did not show the languages"); await b.ev(`${globe}?.click()`); }
+  return out;
+}
+async function activityIssues() {
+  const out = [], panels = (await b.ev(`${C}.panels()`)) ?? [];
+  const id = panels.includes("act:scm") ? "act:scm" : "search";
+  const marked = () => b.ev(`document.querySelector('.m-ab [data-view="${id}"]')?.getAttribute("aria-selected") === "true"`);
+  const press = () => b.ev(`(() => { const x = document.querySelector('.m-ab [data-view="${id}"]'); x?.click(); return !!x })()`);
+  const shown = () => b.ev(`${C}.visible(${JSON.stringify(id)})`);
+  await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(500);
+  if (!(await press())) return [`activity bar: no button for ${id}`];
+  await sleep(500);
+  // the press on a shown panel hid it; show it again, then hide it through its group as a user would
+  if (!(await shown())) { await press(); await sleep(500); }
+  if (!(await shown()) || !(await marked())) out.push(`activity bar: pressing ${id} should show it and mark the button (shown ${await shown()}, marked ${await marked()})`);
+  await b.ev(`${C}.collapsePanel(${JSON.stringify(id)})`); await sleep(500);
+  if (await shown()) out.push(`activity bar: ${id} still shows after its group collapsed`);
+  if (await marked()) out.push(`activity bar: ${id}'s button stays marked after its panel was hidden`);
+  await press(); await sleep(500);
+  if (!(await shown()) || !(await marked())) out.push(`activity bar: pressing ${id} did not show and mark it`);
+  await press(); await sleep(500);
+  if (await shown()) out.push(`activity bar: pressing ${id} again did not hide it`);
+  await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(300);
   return out;
 }
 /** Ctrl+K opens the site's command palette from the code editor and from inside the preview frame (the frame's keys
@@ -68,6 +102,30 @@ async function paletteIssues() {
 }
 /** Picking an outline item selects exactly its name in the editor, also in a CRLF file with Turkish letters and emoji
  *  before the symbols (the editor holds LF; every offset must be counted in that text). [] when all is well. */
+/** Import help with the project's own files: `from "./` lists its folders and files, a name another file exports is
+ *  offered with its import line, Ctrl+. on an unimported one adds it. [] when all is well. */
+async function importIssues() {
+  const lib = "/src/__check/lib.ts", f = "/src/__check-imports.ts", out = [];
+  await b.ev(`${C}.writeRaw(${JSON.stringify(lib)}, "export function checkHelperValue() { return 1 }\\n")`);
+  await b.ev(`${C}.writeRaw(${JSON.stringify(f)}, "")`); await sleep(1200);
+  const ask = async (text, caret) => {
+    for (let k = 0; k < 16; k++) { const r = await b.ev(`${C}.complete(${JSON.stringify(f)}, ${JSON.stringify(text)}, ${caret})`); if (r?.length) return r; await sleep(500); }
+    return [];
+  };
+  let text = 'import { x } from "./__check/"\n';
+  let items = await ask(text, text.indexOf("/\"") + 1);
+  if (!items.some((i) => /^lib/.test(i.label))) out.push(`imports: \`from "./__check/"\` did not list lib.ts (${items.map((i) => i.label).slice(0, 8).join(", ")})`);
+  text = "export const v = checkHelperVal";
+  items = await ask(text, text.length);
+  const it = items.find((i) => i.label === "checkHelperValue");
+  if (!it) out.push("imports: an export of another project file was not offered");
+  else if (it.head !== 'import { checkHelperValue } from "./__check/lib.ts"') out.push(`imports: the import line was ${JSON.stringify(it.head)}`);
+  text = "export const v = checkHelperValue()\n";
+  const fixes = (await b.ev(`${C}.fixes(${JSON.stringify(f)}, ${JSON.stringify(text)}, 17, 33)`)) ?? [];
+  if (!fixes.some((x) => /__check\/lib/.test(x))) out.push(`imports: Ctrl+. offered no import (${fixes.join(" | ")})`);
+  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await b.ev(`${C}.remove(${JSON.stringify(lib)})`); await sleep(300);
+  return out;
+}
 async function outlineIssues() {
   const f = "/src/__check-outline.tsx", out = [];
   const raw = ["// Türkçe: İşığı ılık öğün 😀 — şemsiye", "const BRAND = { name: \"HADİ\", mark: \"✨\" }", "export function SiteNav(props: { brand: typeof BRAND }) {", "  const ünlü = \"çğış\"", "  return props", "}", "export default function App() { return SiteNav({ brand: BRAND }) }", ""].join("\r\n");
@@ -155,11 +213,14 @@ for (const name of names) {
     if (probs.length) why.push(`${probs.length} problems: ${probs.slice(0, 6).join(" | ")}`);
     // every side panel once (an activity such as Source Control loads its module when it is first shown)
     const panels = (await b.ev(`${C}.panels()`)) ?? [];
+    // what each of the newer panels draws (its own root): an empty tab is a failure too
+    const ROOT = { langs: ".sc-lang", ai: ".m-ai" };
     for (const id of panels) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
+      if (ROOT[id] && !(await b.ev(`!!document.querySelector(${JSON.stringify(ROOT[id])})`))) why.push(`panel ${id}: nothing drawn`);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()), ...(await importIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);

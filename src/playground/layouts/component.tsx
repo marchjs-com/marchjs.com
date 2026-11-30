@@ -35,9 +35,10 @@ import { BundlePanel, marchImports, type ExportSizes, type MarchImport } from ".
 import { ReactivityPanel, parseProbeName, type ReactRow } from "../reactivity-panel.tsx";
 import type { Probe, TestResult } from "../preview-runtime.ts";
 import { TestsPanel, isTestFile, type TestRun } from "../tests-panel.tsx";
-import { createPreviewHost, createTestRuntime, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Runtime, type Tone as IdeTone } from "../preview-host.tsx";
-import { aiIndex, aiDetails, marchNamesIn } from "../ai-reference.ts";
+import { createPreviewHost, createTestRuntime, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Runtime, type Tone as IdeTone } from "../preview-host.tsx";
+import { aiSystem, aiReference } from "../ai-reference.ts";
 import { hotkeys } from "march/managers";
+import { createLanguages, localLangStore, langName, LANG_CODE } from "../languages.tsx";
 
 
 // the workspace's files (from its ide.json, kept for this visit): every file's text, made before anything reads them
@@ -1106,11 +1107,9 @@ const workspaceId = signal("")
 // Debug (the default): the build says where each thing is written (data-m-src, signal names, a source map) for the
 // tools: Alt+click, the inspector, error places. Release: nothing of the files' names or places, minified, no debugger
 const BUILD_MODE_KEY = "sc.playground.buildMode"
-const buildMode = signal<"debug" | "release">((() => { try { return localStorage.getItem(BUILD_MODE_KEY) === "release" ? "release" : "debug" } catch { return "debug" } })())
+const buildModeStore = buildModeSignal(BUILD_MODE_KEY), buildMode = buildModeStore.mode
 const setBuildMode = (m: "debug" | "release"): void => {
-  if (m === untrack(buildMode)) return
-  buildMode.set(m)
-  try { localStorage.setItem(BUILD_MODE_KEY, m) } catch { /* private mode */ }
+  if (!buildModeStore.set(m)) return
   print(`[${stamp()}] ${m === "release" ? "📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş. Alt+tık, Tepki adları ve hata satırları çalışmaz." : "🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için)."}`, "info")
   scheduleBuild(0)
 }
@@ -1145,13 +1144,8 @@ const showOutput = async (): Promise<boolean> => {
 }
 // the Console shows one build: its output, and (the globe) its languages: the texts it found and their translations
 const consoleLangs = signal(false)
-const consolePanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? langPanel() : null), tools: <>
-    <Segmented size="sm" class="sc-build-mode" aria-label="Derleme türü" value={buildMode()} onChange={(v: unknown) => setBuildMode(v === "release" ? "release" : "debug")}
-      options={[{ value: "debug", label: "Debug", hint: "Kaynak yerleri ve adlar derlemede: Alt+tık, Tepki, hata satırları" }, { value: "release", label: "Release", hint: "Dosya adı, kaynak yeri, hata ayıklama bilgisi yok; küçültülmüş" }]} />
-    <IconButton icon={globe} size="sm" variant="raised" pressed={consoleLangs()} disabled={!lastBuild()}
-      label={consoleLangs() ? "Derleme çıktısına dön" : "Son derlemenin dilleri"} onClick={() => consoleLangs.set(!consoleLangs())} />
-    <Button size="xs" variant="secondary" icon={history} class="sc-console-out" disabled={() => !lastBuild()} onClick={() => void showOutput()}>Son derlemeyi göster</Button>
-  </> })
+const consolePanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? langPanel() : null),
+  tools: <ConsoleTools mode={buildMode} setMode={setBuildMode} langs={consoleLangs} toggleLangs={() => consoleLangs.set(!consoleLangs.peek())} hasBuild={() => !!lastBuild()} showOutput={() => void showOutput()} /> })
 // Terminal: the playground's command line (no shell: March is built here in the browser and exported, never
 // installed from npm). Its commands work on the component in work (props, events, the preview's language and theme,
 // a build, an accessibility check, the size of the build); a line that names no command is JavaScript, run in the
@@ -1411,153 +1405,15 @@ const focusTerminal = (): void => { const at = document.activeElement; if (at &&
 const terminalPanel = () => <Terminal ref={(api: TerminalApi) => { termApi = api }} scheme="dark" height="100%" prompt="› " persist="sc.playground" label="Playground terminali" class="sc-console"
   commands={COMMANDS} fallback={evalLine} labels={{ command: "Komut ya da JavaScript" }}
   welcome={["[info] help: komutlar · Tab: tamamla · ↑ ↓: geçmiş", "[info] Komut olmayan satır JavaScript olarak önizlemede çalışır: count.set(3), $el, $props"]} />
-// lang.json: the texts the last build found (JSX text, titles, labels…), as a locale file lists them
-// lang.json: the default language is the code's own texts (each key is its own text); a language added with + starts
-// as a copy of it under its code and is translated here; the preview's language tool lists them all
-// the texts of the last build (not a test file's: those builds do not count), and the languages of that build: kept per
-// workspace and built file, so another tab's build shows its own (a file's languages follow it, not one shared list)
-const langJson = () => Object.fromEntries((lastBuild()?.texts ?? []).map((k) => [k, k]))
-const LANGS_KEY = "sc.playground.langs.v2"
-type LangSet = Record<string, Record<string, string>>
-const readLangStore = (): Record<string, LangSet> => { try { return JSON.parse(localStorage.getItem(LANGS_KEY) ?? "{}") as Record<string, LangSet> } catch { return {} } }
-const langStore = signal<Record<string, LangSet>>(readLangStore())
-/** The build the languages belong to: "<workspace>|<file>". */
-const buildKey = (): string => `${workspaceId()}|${builtFile()}`
-const langs = computed((): LangSet => langStore()[buildKey()] ?? {})
-/** A language's translations with `next` laid over them: a text no longer in the code keeps its translation (it comes
- *  back with the text), so editing or a new build never loses one. */
-const mergeLang = (code: string, next: Record<string, string>): LangSet => ({ ...untrack(langs), [code]: { ...(untrack(langs)[code] ?? {}), ...next } })
-const saveLangs = (v: LangSet): void => {
-  const all = { ...untrack(langStore) }, k = untrack(buildKey)
-  if (Object.keys(v).length) all[k] = v; else delete all[k]
-  langStore.set(all)
-  try { localStorage.setItem(LANGS_KEY, JSON.stringify(all)) } catch { /* private mode */ }
-}
-/** A language's file: every key of the code, its own translations kept (a new text starts as itself). */
-const langFile = (code: string): Record<string, string> => { const own = langs()[code] ?? {}; return Object.fromEntries(Object.entries(langJson()).map(([k, v]) => [k, own[k] ?? v])) }
-const langShown = signal("")
-const previewLang = signal("")
-// the first language shown: the browser's when this build has a file for it ("de-at" → de-at, else de), else the code's
-// own. A language picked by hand stays while the build is the same; another build (another tab) starts over.
-const BROWSER_LANG = (globalThis.navigator?.language ?? "").toLowerCase()
-let autoLang = "", langFor = ""
-effect(() => {
-  const l = langs(), key = buildKey()
-  untrack(() => {
-    if (key === langFor && previewLang() !== autoLang) return
-    langFor = key
-    const base = BROWSER_LANG.split("-")[0] ?? ""
-    autoLang = l[BROWSER_LANG] ? BROWSER_LANG : base && l[base] ? base : ""
-    previewLang.set(autoLang)
-  })
-})
-/** A language's name in itself ("English", "Türkçe"); the code when the browser does not know it. */
-const langName = (code: string): string => { try { const n = new Intl.DisplayNames([code], { type: "language" }).of(code); return n && n !== code ? n.charAt(0).toLocaleUpperCase(code) + n.slice(1) : code } catch { return code } }
-const languageList = () => [{ value: "", label: "Varsayılan Dil" }, ...Object.keys(langs()).sort().map((c) => ({ value: c, label: `${langName(c)}: ${c}` }))]
-let addCode = ""
-const LANG_CODE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/
-const addLang = (given = addCode): void => {
-  const code = given.trim().toLowerCase()
-  if (!LANG_CODE.test(code)) { toast("Dil kodu: tr, en, de, pt-br gibi"); return }
-  if (langs()[code]) { langShown.set(code); return }
-  saveLangs({ ...langs(), [code]: langFile(langShown()) })
-  langShown.set(code)
-  print(`[${stamp()}] + ${langName(code)}: ${code} eklendi (kopyalanan: ${langShown() ? langShown() : "Varsayılan Dil"})`, "success")
-}
-// languages made by the AI: the user lists them ("en, de, Japonca…"), each one is the default texts translated by the
-// user's own AI (its default provider and model), one request per language; the keys and {0} placeholders are kept
+// lang.json: the shared languages (languages.tsx): the texts of the last build (not a test file's) and the languages
+// added to them, kept per workspace and built file in this browser (another tab's build shows its own)
 let aiSvc: AiService | null = null
-let aiLangText = ""
-const aiLangBusy = signal("")
-const parseJsonReply = (text: string): unknown => {
-  const m = /```(?:json)?\s*([\s\S]*?)```/.exec(text), body = (m ? m[1]! : text).trim()
-  const a = body.indexOf("{"), b = body.lastIndexOf("}")
-  return JSON.parse(a >= 0 && b > a ? body.slice(a, b + 1) : body)
-}
-const addLangsWithAi = async (given = aiLangText): Promise<void> => {
-  const asked = given.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)
-  if (!asked.length) { toast("Hangi diller? Kodlarını ya da adlarını yaz: en, de, Japonca…"); return }
-  if (!aiSvc) { toast("AI eklentisi yok"); return }
-  const cur = await aiSvc.current().catch(() => "locked" as const)
-  if (cur === "locked" || cur === "none") { toast(cur === "locked" ? "Önce AI anahtarları sekmesinde kasayı aç" : "Önce bir AI anahtarı ekle"); aiSvc.openKeys(); return }
-  const source = langJson(), keys = Object.keys(source)
-  if (!keys.length) { toast("Çevrilecek metin yok: önce kodu derle"); return }
-  let made = 0
-  for (const [i, want] of asked.entries()) {
-    aiLangBusy.set(`${want} (${i + 1}/${asked.length}) · ${cur.name}`)
-    try {
-      const r = await aiSvc.chat({
-        maxTokens: 16_000, temperature: 0.2,
-        system: "You translate the user interface texts of an app. Reply with only one JSON object, nothing else.",
-        messages: [{ role: "user", content: `Translate the values of this JSON (the texts of an app's interface) into: ${want}.
-Reply with only a JSON object: {"code": "<the BCP 47 code of that language, lowercase, e.g. en, de, pt-br>", "texts": {<the same keys>: <the translated text>}}.
-Keep every key exactly as it is. Keep {0}, {1}… placeholders, HTML-like tags and emoji as they are. Short, natural interface wording.
-
-${JSON.stringify(source, null, 1)}` }],
-      })
-      const out = parseJsonReply(r.text) as { code?: string; texts?: Record<string, unknown> }
-      const code = String(out.code ?? "").trim().toLowerCase()
-      if (!LANG_CODE.test(code) || !out.texts || typeof out.texts !== "object") throw new Error("yanıt beklenen biçimde değil")
-      // every key of the code: a text the AI left out keeps the default
-      const file = Object.fromEntries(keys.map((k) => [k, typeof out.texts![k] === "string" && (out.texts![k] as string).trim() ? out.texts![k] as string : source[k]!]))
-      const missing = keys.filter((k) => file[k] === source[k] && typeof out.texts![k] !== "string").length
-      saveLangs(mergeLang(code, file))
-      langShown.set(code)
-      made++
-      print(`[${stamp()}] ✨ ${langName(code)}: ${code} AI ile oluşturuldu (${keys.length - missing}/${keys.length} metin · ↑${r.usage.input} ↓${r.usage.output} token)`, "success")
-    } catch (e) {
-      print(`[${stamp()}] ✖ ${want}: AI ile oluşturulamadı: ${String((e as Error)?.message ?? e)}`, "error")
-    }
-  }
-  aiLangBusy.set("")
-  toast(made ? `${made} dil AI ile oluşturuldu` : "Dil oluşturulamadı: ayrıntı Konsol'da")
-}
-/** Remove an added language (the default stays); the preview falls back to the default when it showed it. */
-const removeLang = (code: string): void => {
-  const { [code]: _gone, ...rest } = langs()
-  saveLangs(rest)
-  if (langShown() === code) langShown.set("")
-  if (previewLang() === code) previewLang.set("")
-  print(`[${stamp()}] − ${code}.json silindi`, "warn")
-}
-// the note over the languages: what lang.json is and how to try it (closed once, kept closed)
-const LANG_NOTE_KEY = "sc.playground.langNote"
-const langNote = signal((() => { try { return localStorage.getItem(LANG_NOTE_KEY) !== "off" } catch { return true } })())
-const closeLangNote = (): void => { langNote.set(false); try { localStorage.setItem(LANG_NOTE_KEY, "off") } catch { /* private mode */ } }
-const langPanel = () => <div class="sc-lang">
-  <p class="sc-lang-of">{() => (builtFile() ? <><b>{builtFile()}</b> derlemesinin dilleri · {Object.keys(langJson()).length} metin</> : "Henüz derleme yok")}</p>
-  {() => (langNote() ? <Alert tone="info" class="sc-lang-note" dismissable onDismiss={closeLangNote} dismissLabel="Bilgiyi kapat">
-    March, koddaki bütün metinleri kendisi bulur ve dil dosyasına çıkarır. Yeni bir dil eklemek için <b>+</b> düğmesine basın; çeviriyi denemek için önizlemedeki dil kutusundan dili değiştirin.
-  </Alert> : null)}
-  <div class="sc-lang-bar">
-    <div class="sc-lang-tabs" role="tablist" aria-label="Diller">
-      {() => languageList().map((l) => <span class="sc-lang-tab" aria-current={() => (langShown() === l.value ? "true" : null)}>
-        <button type="button" role="tab" class="sc-lang-tab-name" aria-selected={() => String(langShown() === l.value)} on:click={() => langShown.set(l.value)}>{l.label}</button>
-        {l.value ? <IconButton class="sc-lang-tab-x" size="xs" icon={xIcon} label={`${l.label} dilini sil`} on:click={() => removeLang(l.value)} /> : null}
-      </span>)}
-    </div>
-    <Dropdown icon={plus} label="Dil ekle" size="sm" variant="ghost" placement="bottom-end" panelClass="sc-lang-new">
-      {(close: () => void) => <div class="sc-lang-new-body">
-        <span class="sc-lang-new-hint">{() => `${langShown() ? `${langName(langShown())}: ${langShown()}` : "Varsayılan Dil"} kopyalanır`}</span>
-        <div class="sc-lang-new-row">
-          <TextInput aria-label="Yeni dilin kodu" placeholder="tr, en, de…" onChange={(v: string) => { addCode = v }} onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") { addLang(); close() } }} />
-          <Button size="sm" variant="primary" on:click={() => { addLang(); close() }}>Ekle</Button>
-        </div>
-        <div class="sc-lang-new-ai">
-          <span class="sc-lang-new-hint">AI ile dil ekle: istediğin dilleri yaz, her biri varsayılan metinlerden çevrilir (kendi AI anahtarınla)</span>
-          <div class="sc-lang-new-row">
-            <TextInput aria-label="AI ile oluşturulacak diller" placeholder="en, de, fr, Japonca…" onChange={(v: string) => { aiLangText = v }} onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") { close(); void addLangsWithAi() } }} />
-            <Button size="sm" variant="primary" icon={sparkles} disabled={() => !!aiLangBusy()} on:click={() => { close(); void addLangsWithAi() }}>Oluştur</Button>
-          </div>
-        </div>
-      </div>}
-    </Dropdown>
-  </div>
-  {() => (aiLangBusy() ? <p class="sc-lang-busy" role="status"><Spinner size="sm" /> AI çeviriyor: {aiLangBusy()}</p> : null)}
-  {() => { const code = langShown(); return untrack(() => (code
-    ? <JsonEditor value={langFile(code)} onChange={(v: unknown) => { if (v && typeof v === "object") saveLangs(mergeLang(code, v as Record<string, string>)) }} aria-label={`${code}.json`} />
-    : <JsonView value={langJson} open={2} label="Varsayılan metinler" />)) }}
-</div>
+const LANGS_KEY = "sc.playground.langs.v2"
+const buildKey = (): string => `${workspaceId()}|${builtFile()}`
+const languages = createLanguages({ store: localLangStore(LANGS_KEY, buildKey), texts: () => lastBuild()?.texts ?? [], key: buildKey, title: () => builtFile(),
+  print: (text, tone) => print(`[${stamp()}] ${text}`, tone), ai: () => aiSvc })
+const { langs, langFile, previewLang, languageList, removeLang, addLang } = languages
+const langPanel = (): unknown => languages.Panel()
 
 // the preview (AppPreview): its toolbar sets the preview's own theme, accent and light / dark; each successful build's
 // PreviewControl is drawn by the preview runtime in a frame of its own (playground/preview.html: an iframe with its own
@@ -1894,18 +1750,9 @@ const saveAndBuild = (path?: string): void => {
 // here to the provider with the user's key; the chat knows the open file, its problems and the last run error
 // the model reads March's own guide for AI assistants (AI_INSTRUCTIONS.md, ~25k tokens; the providers cache it, so a
 // later message pays about a tenth for it) and then the IDE's rules
-const AI_IDE = `You are the assistant inside MarchIDE, the browser IDE of March (MarchJS). The guide and the API index above are the contract (a message brings the full entries of the March names it uses): write March code exactly as it says (no React, no hooks, no useState / useEffect, no className; signals, March JSX, march/ui components), and prefer what it lists under Do / Don't and Common mistakes.
-The files of the workspace are .tsx; the preview runs them with March. Tests use march/testing (test, expect, renderTest).
-When you change a file, reply with the WHOLE file in one fenced code block (\`\`\`tsx), then a short list of what changed. Keep answers short and concrete.`
-const AI_SYSTEM = async (): Promise<string> => {
-  const [guide, idx] = await Promise.all([
-    fetch(appUrl("playground/ai-instructions.md")).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
-    aiIndex().catch(() => ""),
-  ])
-  return [guide, idx, AI_IDE].filter(Boolean).join("\n\n---\n\n")
-}
-/** The full docs of the March names a message uses (the open file's, the selection's, the question's). */
-const aiReference = async (text: string): Promise<string> => aiDetails(await marchNamesIn(text))
+// the model reads March's guide for AI assistants and the API index (ai-reference.ts › aiSystem), then this workspace's
+// rules: one component's files
+const AI_SYSTEM = aiSystem("The files of the workspace are .tsx; the preview runs them with March. Tests use march/testing (test, expect, renderTest).\nWhen you change a file, reply with the WHOLE file in one fenced code block (```tsx), then a short list of what changed. Keep answers short and concrete.")
 const aiContext = () => {
   const file = active(), code = files.get(file)?.peek()
   const ta = document.activeElement
