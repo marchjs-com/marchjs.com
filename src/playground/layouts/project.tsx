@@ -621,6 +621,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     project: () => project(), kit: () => (kitReady(), kit ?? null), dock: () => dock ?? null,
     file: () => { bufVersion(); const a = active(), b = a ? project()?.buffers.get(a) : undefined; return b && /\.[jt]sx$/.test(b.path) ? fileOf(b) : null },
     openFile: (path, o) => void openFile(path, o ?? {}), code: () => builtCode(), build: () => void buildNow(true),
+    fileFor: async (path) => { const p = untrack(project); if (!p) return null; const b = await p.open(path); return b.binary ? null : fileOf(b) },
   })
   onCleanup(design.dispose)
   // the outline (panel, Ctrl+Shift+O): read again when the file in front changes, a moment after typing stops (the offsets follow the text)

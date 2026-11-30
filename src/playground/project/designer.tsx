@@ -31,6 +31,8 @@ export interface DesignHost {
   dock: () => DockApi | null;
   /** The .tsx file in front, as the editor holds it (its typed text), or null. */
   file: () => AppFile | null;
+  /** A project file as the editors hold it (its buffer opened, no tab): the data files a page is drawn from. */
+  fileFor: (path: string) => Promise<AppFile | null>;
   /** Opens a file (the bar's file picker; "show in code" with a line). */
   openFile: (path: string, o?: { line?: number }) => void;
   /** The last bundle drawn in the preview (the canvas runs the same). */
@@ -156,6 +158,14 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
   const page = (): Element => { if (!attached) { attached = true; canvasHost.attach(box); queueMicrotask(() => void draw()) } return box }
   const stopDraw = effect(() => { host.code(); untrack(() => void draw()) })
   const shown = signal(false)
+  // the project's code files (src/data/*.ts, other components): a nav link or a pricing row drawn from their arrays
+  // is edited there; their buffers are opened (no tabs) when design mode first opens, again when files come and go
+  const dataFiles = signal<readonly AppFile[]>([])
+  const loadData = async (): Promise<void> => {
+    const paths = (untrack(host.project)?.paths() ?? []).filter((e) => !e.dir && /\.(ts|tsx|js|jsx)$/.test(e.path) && !/(^|\/)(node_modules|\.git)\//.test(e.path) && !/\.(test|spec)\.[jt]sx?$/.test(e.path)).map((e) => e.path).slice(0, 200)
+    const list = (await Promise.all(paths.map((p) => host.fileFor(p).catch(() => null)))).filter((f): f is AppFile => !!f)
+    dataFiles.set(list)
+  }
   type Svc = { open(): void; close(): void; toggle(): void }
   const svc = (): Svc | undefined => untrack(host.kit)?.service<Svc>("design")
   let loading: Promise<void> | null = null
@@ -165,6 +175,7 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
     kit.add(m.designModePlugin({
       title: "Tasarım modu",
       file: host.file,
+      dataFiles: () => dataFiles(),
       files: () => (host.project()?.paths() ?? []).filter((e) => !e.dir && /\.[jt]sx$/.test(e.path)).map((e) => e.path),
       pick: (path) => host.openFile(path),
       page,
@@ -183,6 +194,7 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
   }, (e: unknown) => { loading = null; toast(`Tasarım modu yüklenemedi: ${String((e as Error)?.message ?? e)}`, { kind: "danger" }) }))
   const open = (): void => {
     if (!untrack(host.file)) toast("Önce tasarlanacak bir .tsx dosyası aç (ör. src/main.tsx)")
+    void loadData()
     void ensure().then(() => setTimeout(() => svc()?.open(), 0))
   }
   const close = (): void => { svc()?.close() }
