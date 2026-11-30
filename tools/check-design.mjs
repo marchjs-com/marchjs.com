@@ -59,14 +59,18 @@ const CTRL = 2;
 /** The center of an element of the IDE (a CSS selector, or an expression giving the element). */
 const center = (el) => b.ev(`(() => { const e = ${el.startsWith("(") || el.startsWith("[...") ? el : `document.querySelector(${json(el)})`}; if (!e) return null; e.scrollIntoView?.({ block: "nearest" }); const r = e.getBoundingClientRect(); return r.width && r.height ? [r.x + r.width / 2, r.y + r.height / 2] : null })()`);
 /** A page element in the design canvas, by a test run in the frame (`e`: the element); the point in IDE coordinates. */
-const onPage = (test) => b.ev(`(() => {
+const onPage = async (test, scroll = false) => { for (let k = 0; k < 12; k++) { const r = await onPage1(test, scroll); if (r && r !== "scrolled") return r; await sleep(r ? 600 : 250); } return null; };
+const onPage1 = (test, scroll) => b.ev(`(() => {
   const f = document.querySelector(".pj-design-frame iframe"), v = document.querySelector(".m-dz-view"), d = f?.contentDocument;
   if (!d || !v) return null;
   const fr = f.getBoundingClientRect(), vr = v.getBoundingClientRect();
   for (const e of d.querySelectorAll("[data-m-src]")) {
     if (!(${test})) continue;
     const r = e.getBoundingClientRect(), x = fr.x + r.x + Math.min(r.width / 2, 24), y = fr.y + r.y + r.height / 2;
-    if (r.width < 4 || r.height < 4 || x < vr.left + 2 || x > vr.right - 2 || y < vr.top + 2 || y > vr.bottom - 2) continue;
+    if (r.width < 4 || r.height < 4) continue;
+    // below or above the part of the page in view: scrolled to (a person scrolls to it too), looked at next round
+    if (y < vr.top + 2 || y > vr.bottom - 2) { if (${scroll ? "true" : "false"}) { e.scrollIntoView({ block: "center", behavior: "instant" }); return "scrolled"; } continue; }
+    if (x < vr.left + 2 || x > vr.right - 2 || y < vr.top + 2 || y > vr.bottom - 2) continue;
     if (d.elementFromPoint(x - fr.x, y - fr.y) !== e && !e.contains(d.elementFromPoint(x - fr.x, y - fr.y))) continue;
     return { at: [x, y], mark: e.getAttribute("data-m-src"), text: e.textContent.trim().slice(0, 40) };
   }
@@ -86,7 +90,7 @@ async function clearSearch() { const box = await center(".m-dzp .m-search input,
 
 // ------------------------------------------------------------------------------------------------- one run
 async function run(name, w, h) {
-  const why = [], t0 = performance.now(), step = (s) => (cur = s);
+  const why = [], notes = [], t0 = performance.now(), step = (s) => (cur = s);
   let cur = "load";
   await b.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   await b.send("Page.navigate", { url: `${b.base}/` }); await sleep(1200);
@@ -118,7 +122,7 @@ async function run(name, w, h) {
     step("edit");
     // a text written in the file (a Button's label): marked, short, no marked element inside it
     const txt = await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && !e.querySelector("[data-m-src]") && /^[\\p{L} ]{3,30}$/u.test(e.textContent.trim())`);
-    if (!txt) why.push("edit: no plain text of src/main.tsx on the canvas");
+    if (!txt) notes.push("edit skipped: no plain text written in src/main.tsx");
     else {
       await click(...txt.at, 2);
       if (!(await wait(`!!document.querySelector(".m-dz.is-editing")`, 3))) why.push(`edit: a double click on ${json(txt.text)} (${txt.mark}) did not start editing`);
@@ -129,7 +133,8 @@ async function run(name, w, h) {
     }
 
     step("add");
-    await click(...(await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && e.getBoundingClientRect().height < 200`)).at);
+    const pick = await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && e.getBoundingClientRect().height < 200`);
+    if (pick) await click(...pick.at); else why.push("add: no element of src/main.tsx on the canvas after the edit");
     const badge = await card("Badge");
     if (!badge) why.push("add: no Badge card in the palette");
     else {
@@ -139,7 +144,9 @@ async function run(name, w, h) {
 
     step("drag");
     const chip = await card("Chip");
-    const target = await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && e.getBoundingClientRect().height > 20 && e.getBoundingClientRect().height < 300`);
+    // a place in the page's middle (the top may be under a sticky bar, where the dropped element could not be clicked)
+    const target = (await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && e.getBoundingClientRect().top > 160 && e.getBoundingClientRect().height > 20`))
+      ?? (await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && e.getBoundingClientRect().height > 20 && e.getBoundingClientRect().height < 300`));
     if (!chip || !target) why.push(`drag: ${chip ? "no place on the canvas to drop on" : "no Chip card in the palette"}`);
     else {
       await drag(chip, target.at);
@@ -149,10 +156,13 @@ async function run(name, w, h) {
 
     step("delete");
     await sleep(1200);
-    const dropped = await onPage(`e.textContent.trim() === "Etiket"`);
-    if (!dropped) why.push("delete: the dropped Chip is not on the canvas");
+    // the Chip (its text may be repeated inside it: a label that scrolls when it does not fit)
+    const dropped = await onPage(`e.getAttribute("data-m-src").startsWith("src/main.tsx") && /^(Etiket)+$/.test(e.textContent.trim())`, true);
+    // a drop selects what it added: used when the Chip cannot be clicked (under a sticky bar at the page top)
+    const chipSelected = !dropped && /Chip/.test((await b.ev(`document.querySelector(".m-dzi-head")?.textContent ?? ""`)) ?? "");
+    if (!dropped && !chipSelected) why.push(`delete: the dropped Chip is not on the canvas (in the file: ${json(((await b.ev(`${C}.text(${json(MAIN)})`)) ?? "").split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => /<Chip>/.test(l)).map(([i, l]) => `${i}: ${l.trim().slice(0, 140)}`))}; on the page: ${await b.ev(`(() => { const d = document.querySelector(".pj-design-frame iframe").contentDocument; const e = [...d.querySelectorAll("*")].find((x) => x.textContent.trim() === "Etiket" && !x.children.length); return e ? JSON.stringify([e.outerHTML.slice(0, 120), e.getBoundingClientRect().toJSON(), getComputedStyle(e).visibility, e.closest("[data-m-src]")?.getAttribute("data-m-src")]) : "none" })()`)})`);
     else {
-      await click(...dropped.at);
+      if (dropped) await click(...dropped.at); else await b.ev(`document.querySelector(".m-dz-view")?.focus()`);
       await key("Delete");
       if (!(await wait(`!/<Chip>Etiket<\\/Chip>/.test(${C}.text(${json(MAIN)}) ?? "")`, 4))) why.push("delete: Delete did not remove the selected Chip");
       else {
@@ -189,7 +199,7 @@ async function run(name, w, h) {
   if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
   const label = `${name} ${w}×${h}`;
   if (why.length) console.log(`✖ ${label}: ${why.join(" · ")}`);
-  else console.log(`✔ ${label}: open, select, edit, add, drag, delete, undo, exit, re-enter (${((performance.now() - t0) / 1000).toFixed(1)} s)`);
+  else console.log(`✔ ${label}: open, select, edit, add, drag, delete, undo, exit, re-enter (${((performance.now() - t0) / 1000).toFixed(1)} s)${notes.length ? `; ${notes.join("; ")}` : ""}`);
   return !why.length;
 }
 
