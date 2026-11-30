@@ -62,7 +62,7 @@ export function installScm(host: ScmHost): () => void {
     badge: () => repo()?.changes().length || undefined,
     render: (ctx) => {
       const ui = signal<((p: Record<string, unknown>) => unknown) | null>(null), proxy = signal<string | undefined>(undefined)
-      void Promise.all([loadGit(), import("march/components/composite/source-control")]).then(([g, m]) => { proxy.set(g.GITHUB_PROXY); ui.set(() => m.SourceControl as never) })
+      void Promise.all([loadGit(), import("march/components/composite/source-control")]).then(([g, m]) => { proxy.set(g.GITHUB_PROXY); ui.set(m.SourceControl as never) /* the component itself: set() stores what it is given */ })
       return <div class="pj-scm">{() => {
         const SC = ui()
         if (!SC) return <div class="pj-empty">Git yükleniyor…</div>
