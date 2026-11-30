@@ -7,7 +7,7 @@
 // project's files, Ctrl+P (files), Ctrl+Shift+F (search and replace), Ctrl+Shift+O (symbols), the status bar, and the
 // project menu (open a folder, import / export a zip, new project, recent projects, share).
 import "./project.css"
-import { h, signal, computed, effect, untrack, batch, onCleanup } from "march"
+import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot } from "march"
 import { appUrl } from "march/base"
 import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, type TerminalApi, type MenuItem } from "march/ui"
 import { AppUI, AppPreview, definePlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
@@ -197,7 +197,8 @@ const closeTab = async (path: string): Promise<boolean> => {
   }
   open.set(open.peek().filter((t) => t.path !== path))
   if (untrack(active) === path) active.set(open.peek().at(-1)?.path ?? null)
-  setProblems(path, [], "")
+  // a file TypeScript follows in the background keeps its problems in the list (only the editor's own go)
+  if (!tracked.has(path)) setProblems(path, [], "")
   return true
 }
 const togglePin = (path: string): void => { open.set(open.peek().map((t) => (t.path === path ? (t.pinned ? { path } : { path, pinned: true }) : t)).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned))) }
@@ -239,6 +240,38 @@ function EditorHost(props: { path: string }) {
     }}</div>
   </div>
 }
+
+// ------------------------------------------------------------------------------------------------- the whole project for TypeScript
+// Every code file of the project is followed by the TypeScript service, not only the open ones: an import of a file
+// that changed (on disk, by search and replace, by git) is checked against its current text, and the Problems list
+// covers the whole project. An open file's text is the editor's; a closed one's is read again when the project
+// changes. Big projects: the first 400 code files.
+const tracked = new Map<string, { disk: Signal<string>; stop(): void }>()
+type Signal<T> = ReturnType<typeof signal<T>>
+const CODE = /\.[cm]?[jt]sx?$/
+async function syncTracked(p: Project): Promise<void> {
+  const svc = tsSvc
+  if (!svc) return
+  const want = untrack(p.paths).filter((e) => !e.dir && CODE.test(e.path) && !/\.d\.ts$/.test(e.path)).slice(0, 400).map((e) => e.path)
+  const keep = new Set(want)
+  for (const [path, t] of tracked) if (!keep.has(path)) { t.stop(); tracked.delete(path); setProblems(path, [], "") }
+  for (const path of want) {
+    const b = p.buffers.get(path)
+    const disk = b ? untrack(b.saved) : await readText(p.fs, path).catch(() => "")
+    if (untrack(project) !== p) return
+    const known = tracked.get(path)
+    if (known) { if (untrack(known.disk) !== disk) known.disk.set(disk); continue }
+    const d = signal(disk)
+    const text = (): string => { bufVersion(); const buf = p.buffers.get(path); return buf ? buf.text() : d() }
+    createRoot((dispose) => {
+      const h = svc.track({ path, text })
+      // its problems while no editor shows it (an open editor reports its own)
+      effect(() => { const list = h.problems(); if (!open().some((t) => t.path === path)) untrack(() => setProblems(path, list, text())) })
+      tracked.set(path, { disk: d, stop: () => { h.stop(); dispose() } })
+    })
+  }
+}
+const untrackAll = (): void => { for (const [path, t] of tracked) { t.stop(); setProblems(path, [], "") } tracked.clear() }
 
 // ------------------------------------------------------------------------------------------------- diffs (for git)
 const diffs = signal<{ id: string; title: string; left: string; right: string; onSave?: (t: string) => void }[]>([])
@@ -573,6 +606,19 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   // an external change to a source file rebuilds (the disk, git, another tab)
   effect(() => { const c = project()?.lastExternal(); if (c && /\.(tsx?|jsx?|css|json)$/.test(c.path)) untrack(() => { print(`[${stamp()}] ↻ ${relative("/", c.path)} dışarıda değişti`, "info"); if (autoRun.peek()) scheduleBuild(250) }) })
   onCleanup(() => { clearTimeout(buildTimer); void runtime?.then(({ r }) => r.stop()) })
+  // the whole project for TypeScript: again after every change (a new project: the old one's files go first)
+  let trackedFor: Project | null = null, trackTimer: ReturnType<typeof setTimeout> | undefined
+  effect(() => {
+    kitReady()
+    const p = project()
+    if (!p) return
+    p.version()
+    untrack(() => {
+      if (trackedFor !== p) { untrackAll(); trackedFor = p }
+      clearTimeout(trackTimer); trackTimer = setTimeout(() => void syncTracked(p), 300)
+    })
+  })
+  onCleanup(() => { clearTimeout(trackTimer); untrackAll() })
   // what tools/check-projects.mjs reads in a headless browser: the project's code files, opening one (its type check
   // starts), the problems, whether the app was drawn and its run error. Read only; nothing here changes the project.
   ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = {
