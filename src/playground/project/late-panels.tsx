@@ -5,4 +5,4 @@ export const useLib = (l: LateLib): void => { Object.assign(lib, l) }
 export { SearchPanel } from "./search.tsx"
 export { projectShell } from "./terminal.ts"
 export { createPackages } from "./packages-panel.tsx"
-export { ImageView, MediaView, PdfView, MarkdownView, HexView } from "./viewers.tsx"
+export { DiffView, ConflictBar, exportZip, share, checkHooks } from "./late-tools.tsx"

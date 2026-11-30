@@ -4,10 +4,9 @@
 // (codeEditorPlugin); these match first by priority.
 import { h } from "march"
 import { definePlugin, type AppFile } from "march/app-ui"
-import { lateView, type Late } from "./late.tsx"
+import * as views from "./viewers.tsx"
 
-/** A view of the late module, drawn once it is there. */
-const show = (pick: (m: Late) => unknown, props: object): unknown => lateView((m) => h(pick(m) as never, props as never))()
+const show = (pick: (m: typeof views) => unknown, props: object): unknown => h(pick(views) as never, props as never)
 
 export const IMAGE = /\.(png|jpe?g|gif|webp|avif|ico|bmp|svg)$/i
 const VIDEO = /\.(mp4|webm|mov|ogv)$/i

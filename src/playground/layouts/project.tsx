@@ -9,7 +9,7 @@
 import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot } from "march"
 import { appUrl } from "march/base"
-import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
+import { IconButton, Button, Menu, Spinner, Alert, Empty, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
 import { AppUI, AppPreview, definePlugin, vaultPlugin, aiPlugin, type AiService, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
@@ -247,26 +247,11 @@ const saveAll = async (): Promise<void> => { const p = untrack(project); if (!p)
 const anyDirty = computed(() => { bufVersion(); return (project()?.dirty().length ?? 0) > 0 })
 
 /** The conflict bar over an editor: the file changed elsewhere while it had edits here. */
-function ConflictBar(props: { b: Buffer }) {
-  const b = props.b
-  return () => {
-    const c = b.conflict()
-    if (!c) return null
-    return <div class="pj-conflict" role="alert">
-      <Icon of={alertTriangle} />
-      <span>{c.theirs === null ? "Bu dosya başka yerde silindi." : "Bu dosya başka yerde (diskte, başka sekmede) değişti; sende de kaydedilmemiş değişiklik var."}</span>
-      <span class="pj-fill" />
-      {c.theirs !== null ? <Button size="sm" variant="ghost" onClick={() => openDiff({ title: `${basename(b.path)}: diskteki ↔ seninki`, left: { path: b.path, text: c.theirs! }, right: { path: b.path, text: untrack(b.text) } })}>Karşılaştır</Button> : null}
-      <Button size="sm" variant="ghost" onClick={() => void untrack(project)!.takeTheirs(b.path)}>{c.theirs === null ? "Kapat" : "Diskteki sürümü al"}</Button>
-      <Button size="sm" variant="primary" onClick={() => void untrack(project)!.save(b.path, true).then(() => toast("Senin sürümün yazıldı"))}>Benimkini yaz</Button>
-    </div>
-  }
-}
 /** An editor tab's content: the conflict bar and the file type that opens it (the code editor, a viewer). */
 function EditorHost(props: { path: string }) {
   const p = untrack(project)!, b = p.buffers.get(props.path)!, f = fileOf(b)
   return <div class="pj-editor">
-    <ConflictBar b={b} />
+    {() => (b.conflict() ? lateView((m) => h(m.ConflictBar, { b, project, openDiff, icon: alertTriangle }))() : null)}
     <div class="pj-editor-body">{() => {
       kitReady(); kit?.fileTypes()
       const type = b.binary && !/\.(svg)$/i.test(props.path) ? kit?.typeOf(props.path) : kit?.typeOf(props.path)
@@ -313,27 +298,6 @@ const openDiff: ProjectContext["openDiff"] = (o) => {
   const id = `d:${Date.now().toString(36)}`
   diffs.set([...diffs.peek(), { id, title: o.title, left: o.left.text, right: o.right.text, ...(o.onSave ? { onSave: o.onSave } : {}) }])
   queueMicrotask(() => dock?.open(id))
-}
-/** A line diff (LCS on lines; big files fall back to a plain before / after). */
-function lineDiff(a: string, b: string): { kind: " " | "-" | "+"; text: string }[] {
-  const A = a.split("\n"), B = b.split("\n")
-  if (A.length * B.length > 4_000_000) return [...A.map((text) => ({ kind: "-" as const, text })), ...B.map((text) => ({ kind: "+" as const, text }))]
-  const n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1))
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i]![j] = A[i] === B[j] ? L[i + 1]![j + 1]! + 1 : Math.max(L[i + 1]![j]!, L[i]![j + 1]!)
-  const out: { kind: " " | "-" | "+"; text: string }[] = []
-  let i = 0, j = 0
-  while (i < n && j < m) { if (A[i] === B[j]) { out.push({ kind: " ", text: A[i]! }); i++; j++ } else if (L[i + 1]![j]! >= L[i]![j + 1]!) out.push({ kind: "-", text: A[i++]! }); else out.push({ kind: "+", text: B[j++]! }) }
-  while (i < n) out.push({ kind: "-", text: A[i++]! })
-  while (j < m) out.push({ kind: "+", text: B[j++]! })
-  return out
-}
-function DiffView(props: { left: string; right: string }) {
-  const rows = lineDiff(props.left, props.right)
-  const added = rows.filter((r) => r.kind === "+").length, removed = rows.filter((r) => r.kind === "-").length
-  return <div class="pj-diff">
-    <div class="pj-viewer-bar"><Badge tone="success">{`+${added}`}</Badge><Badge tone="danger">{`−${removed}`}</Badge></div>
-    <div class="pj-diff-body" role="table" aria-label="Fark">{rows.map((r) => <div class={`pj-diff-row is-${r.kind === "+" ? "add" : r.kind === "-" ? "del" : "same"}`} role="row"><span class="pj-diff-mark" aria-hidden="true">{r.kind}</span><code>{r.text || " "}</code></div>)}</div>
-  </div>
 }
 
 // ------------------------------------------------------------------------------------------------- search, quick open, outline
@@ -460,28 +424,9 @@ const newProject = async (): Promise<void> => {
   if (!name || !(await leaveOk())) return
   await useProject({ kind: "new", name: name.trim(), files: starter(name.trim()) }, name)
 }
-const exportZip = async (): Promise<void> => {
-  const p = untrack(project); if (!p) return
-  const data = await p.exportZip()
-  const a = document.createElement("a")
-  a.href = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/zip" }))
-  a.download = `${untrack(p.manifest)?.name ?? "project"}.zip`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-  toast(`${a.download} indirildi (${(data.length / 1024).toFixed(1)} KB)`)
-}
-const share = async (): Promise<void> => {
-  const p = untrack(project); if (!p) return
-  if (p.origin === "example") {
-    const url = new URL(globalThis.location.href); url.search = ""; url.hash = ""
-    await navigator.clipboard?.writeText(url.href)
-    toast("Bağlantı kopyalandı: açan kişi örneğin kendi kopyasını alır")
-    return
-  }
-  // other projects travel as a zip: a link would need a server to hold the files
-  const ok = await confirm({ title: "Projeyi paylaş", message: "Bu proje yalnız senin tarayıcında ya da bilgisayarında. Paylaşmak için zip olarak indir ya da Kaynak Denetimi'nden GitHub'a gönder.", ok: "Zip olarak indir" })
-  if (ok) await exportZip()
-}
+// the zip download and the share action come with the late panels (late-tools.tsx)
+const exportZip = async (): Promise<void> => { const p = untrack(project); if (p) await (await late()).exportZip(p) }
+const share = async (): Promise<void> => { const p = untrack(project); if (p) await (await late()).share(p) }
 const projectMenu = (): MenuItem[] => {
   const recents = readRecents().filter((r) => r.kind !== "example" && r.key !== untrack(project)?.key)
   return [
@@ -675,7 +620,7 @@ const tabPanels = computed((): AppPanel[] => {
   })
 })
 const activityPanels = computed((): AppPanel[] => activities().map((a) => ({ id: `act:${a.id}`, title: a.label, icon: a.icon as never, badge: () => { const n = a.badge?.(); return typeof n === "number" ? n || null : null }, content: () => untrack(() => a.render(ctx)) })))
-const diffPanels = computed((): AppPanel[] => diffs().map((d) => ({ id: d.id, title: d.title, icon: history, closable: true, content: () => <DiffView left={d.left} right={d.right} /> })))
+const diffPanels = computed((): AppPanel[] => diffs().map((d) => ({ id: d.id, title: d.title, icon: history, closable: true, content: lateView((m) => h(m.DiffView, { left: d.left, right: d.right })) })))
 const allPanels = computed((): AppPanel[] => [...BASE.slice(0, 3), ...activityPanels(), ...tabPanels(), ...diffPanels(), ...BASE.slice(3)])
 
 // The default arrangement (also what "Reset layout" returns to): the Explorer / Search / Outline group at the left
@@ -754,63 +699,23 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   onCleanup(() => { clearTimeout(trackTimer); untrackAll() })
   // what tools/check-projects.mjs reads in a headless browser: the project's code files, opening one (its type check
   // starts), the problems, whether the app was drawn and its run error. Read only; nothing here changes the project.
-  ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = {
-    ready: () => !!project() && !opening(),
-    files: () => (project()?.paths() ?? []).filter((e) => !e.dir && /\.[jt]sx?$/.test(e.path)).map((e) => e.path),
-    open: (path: string) => void openFile(path),
-    problems: () => allProblems().map((p) => `${relative("/", p.file)}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`),
-    drawn: () => drawn(),
-    building: () => building(),
-    buildOk: () => lastBuildOk(),
-    runError: () => runErrors.current()?.title ?? null,
-    /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
-    panels: () => ["explorer", "search", "outline", "langs", "packages", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
-    openPanel: (id: string) => { dock?.open(id) },
-    /** Hides a panel the way its group's collapse button does; whether a panel is on screen (the dock's layout). */
-    collapsePanel: (id: string) => { dock?.collapse(id) },
-    visible: (id: string) => visiblePanels().has(id),
-    /** Open tabs (paths, in order). */
-    tabs: () => open().map((t) => t.path),
-    /** A new file with unsaved text in an editor tab (what a user makes with "Yeni dosya" and typing). */
-    newDirty: async (path: string, text: string) => { const p = untrack(project)!; await p.fs.writeFile(path, ""); await openFile(path); p.buffers.get(path)!.text.set(text); bufVersion.set(bufVersion.peek() + 1) },
-    /** Closes a tab the way its close mark does (a dirty one asks first). */
-    close: (path: string) => { void closeTab(path) },
-    /** A file's saved text. */
-    saved: (path: string) => untrack(project)?.buffers.get(path)?.saved.peek() ?? null,
-    /** The preview toolbar's themes (ids), and choosing one as its picker does. */
-    themes: () => colorThemes().map((t) => t.id),
-    setTheme: (id: string) => previewTheme.set(id),
-    /** A CSS variable as the app in the preview frame sees it (on its <html>). */
-    frameVar: (name: string) => { const d = host.frame()?.contentDocument; return d ? getComputedStyle(d.documentElement).getPropertyValue(name).trim() : null },
-    /** Removes a file (the check's own, afterwards). */
-    remove: (path: string) => untrack(project)?.fs.rm(path),
-    /** Writes a file as it is on disk (a CRLF file, say). */
-    writeRaw: (path: string, text: string) => untrack(project)?.fs.writeFile(path, text),
-    /** The outline of the file in front: each symbol's name and the range a pick selects. */
-    outlineItems: () => outline().map((x) => ({ name: x.name, ...x.range })),
-    /** Picks an outline item as its row's click does. */
-    pickOutline: (i: number) => { const x = outline()[i], p = active(); if (x && p) { goTo.set({ ...goTo.peek(), [p]: x.range }); dock?.open(panelId(p)) } },
-    /** The text selected in the editor of the file in front. */
-    selection: () => {
-      const b = untrack(project)?.buffers.get(untrack(active) ?? "")
-      const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
-      return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
-    },
-    /** The project's packages (name → version); adding one as the panel's Ekle does (returns its error, "" when added); removing one. */
-    packages: () => ({ ...untrack(deps) }),
-    addPackage: async (spec: string) => (await packages()).add(spec),
-    removePackage: async (name: string) => (await packages()).remove(name),
-    /** Whether the packages' types reached the TS service. */
-    packageTypes: async () => { await (await packages()).typesReady(); return true },
-    /** Builds a file of the project as the entry (with the packages): whether it built, the bytes each package put in. */
-    buildFile: async (path: string) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
-    /** What completion offers at `caret` in `path` holding `text`: each item's label and the import line it adds. */
-    complete: async (path: string, text: string, caret: number) => { const r = await tsSvc?.complete(path, { value: text, caret, before: text.slice(0, caret), forced: true, typed: "" } as never); return (r?.items ?? []).map((i) => ({ label: i.label, head: (i as { head?: string }).head ?? null })) },
-    /** The Ctrl+. fixes for "cannot find name" between `from` and `to`: each fix's inserted text. */
-    fixes: async (path: string, text: string, from: number, to: number) => ((await tsSvc?.fixes(path, text, from, to, [2304])) ?? []).map((x) => x.edits.map((e) => e.text).join("")),
-    /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
-    layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
+  // what tools/check-projects.mjs reads in a headless browser (late-tools.tsx › checkHooks): its first ready() loads
+  // them with the late panels, so a visitor's page never downloads them
+  const check: Record<string, unknown> & { ready: () => boolean } = { ready: () => false }
+  let hooks = false
+  check.ready = () => {
+    if (!hooks) { hooks = true; void late().then((m) => Object.assign(check, m.checkHooks({
+      project, opening, openFile: (path) => openFile(path), problems: allProblems, relative, drawn, building, buildOk: lastBuildOk, runError: () => runErrors.current()?.title ?? null,
+      panels: () => ["explorer", "search", "outline", "langs", "packages", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
+      dock: () => dock as never, visible: visiblePanels, tabs: open, bump: () => bufVersion.set(bufVersion.peek() + 1), closeTab,
+      themes: () => colorThemes().map((t) => t.id), setTheme: (id) => previewTheme.set(id), frame: () => host.frame() ?? null,
+      outline, active, goTo: (path, range) => goTo.set({ ...goTo.peek(), [path]: range }), panelId, deps, packages,
+      buildFile: async (path) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
+      ts: () => tsSvc as never,
+    }), { ready: () => !!project() && !opening() }), () => { hooks = false }) }
+    return false
   }
+  ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = check
   onCleanup(() => { delete (globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck })
 
   const PLUGINS = [
