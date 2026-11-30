@@ -1,0 +1,13 @@
+/* A panel with its code beside it (code-panel.tsx): the title and explanation across, the live result on the left, its
+   code in colour on the right; one column on narrow screens. */
+.cp-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--m-space-4); align-items: start; padding-block: var(--m-space-6); border-block-end: 1px solid var(--m-border); scroll-margin-block-start: 5rem; }
+.cp-panel:last-child { border-block-end: 0; }
+.cp-head { grid-column: 1 / -1; display: grid; gap: var(--m-space-2); max-inline-size: 60rem; }
+.cp-head h2 { margin: 0; font-family: var(--m-font-display); font-weight: var(--m-display-weight); font-size: var(--m-text-2xl); letter-spacing: -.02em; }
+.cp-head p { margin: 0; color: var(--m-muted); line-height: 1.6; }
+.cp-head code { font-size: .9em; color: var(--m-text); }
+.cp-live { min-inline-size: 0; padding: var(--m-space-4); border: 1px solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-bg); }
+.cp-code { display: grid; gap: var(--m-space-2); min-inline-size: 0; }
+.cp-code .m-code { margin: 0; }
+.cp-panel.is-text .cp-live { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .cp-panel { grid-template-columns: minmax(0, 1fr); } }

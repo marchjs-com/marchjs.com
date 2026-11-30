@@ -1,17 +1,7 @@
 /* /themes/tokens: one page for the design tokens. Each panel is the live result and, beside it, its code; the code panels
-   show these rules verbatim (tokens.tsx › TOKEN_CODE, checked by tools/check-token-code.mjs), so keep each block between
+   show these rules verbatim (cut by tools/gen-page-code.mjs into tokens.code.gen.ts), so keep each block between
    its marker comments exactly as the page shows it. */
-.tk-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--m-space-4); align-items: start; padding-block: var(--m-space-6); border-block-end: 1px solid var(--m-border); scroll-margin-block-start: 5rem; }
-.tk-panel:last-child { border-block-end: 0; }
-.tk-head { grid-column: 1 / -1; display: grid; gap: var(--m-space-2); max-inline-size: 60rem; }
-.tk-head h2 { margin: 0; font-family: var(--m-font-display); font-weight: var(--m-display-weight); font-size: var(--m-text-2xl); letter-spacing: -.02em; }
-.tk-head p { margin: 0; color: var(--m-muted); line-height: 1.6; }
-.tk-head code { font-size: .9em; color: var(--m-text); }
-.tk-live { min-inline-size: 0; padding: var(--m-space-4); border: 1px solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-bg); }
-.tk-code { display: grid; gap: var(--m-space-2); min-inline-size: 0; }
-.tk-code .m-code { margin: 0; }
 .tk-jump { display: flex; flex-wrap: wrap; gap: var(--m-space-2); margin-block-end: var(--m-space-2); }
-@media (max-width: 1100px) { .tk-panel { grid-template-columns: minmax(0, 1fr); } }
 
 /* brand */
 .tk-brands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-3); }

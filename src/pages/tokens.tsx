@@ -1,10 +1,11 @@
 // /themes/tokens: March's design tokens on one page (brand colours, colour tokens, the categorical palette, the type
 // scale, radius and elevation). Each panel is the live result with its code right beside it; that code is cut from this
-// file and tokens.css by tools/gen-token-code.mjs (the // <code:id> marks), so it is always the code that draws the panel.
+// file and tokens.css by tools/gen-page-code.mjs (the // <code:id> marks), so it is always the code that draws the panel.
 import "./tokens.css";
-import { CodeView, Chip } from "march/ui";
+import { Chip } from "march/ui";
+import { CodePanel } from "../code-panel.tsx";
 import { Link } from "march/router";
-import { TOKEN_CODE } from "./tokens-code.gen.ts";
+import { CODE } from "./tokens.code.gen.ts";
 // <code:palette>
 import { AvatarGroup } from "march/ui";
 // </code:palette>
@@ -80,17 +81,10 @@ export function RadiusElevation() {
 }
 // </code:elevation>
 
-/** One panel: the title and a detailed explanation, the live result, and right beside it its TSX and CSS in colour. */
+/** One panel: its TSX and CSS beside the live result. */
 function TokenPanel(props: { id: string; code: string; title: string; children: unknown; text: unknown }) {
-  const code = TOKEN_CODE[props.code]!
-  return <section class="tk-panel" id={props.id}>
-    <header class="tk-head"><h2>{props.title}</h2>{props.text}</header>
-    <div class="tk-live">{props.children}</div>
-    <div class="tk-code">
-      <CodeView code={code.tsx} lang="tsx" copy label={`${props.title}: TSX`} />
-      <CodeView code={code.css} lang="css" copy label={`${props.title}: CSS`} />
-    </div>
-  </section>
+  const code = CODE[props.code]!
+  return <CodePanel id={props.id} title={props.title} text={props.text} blocks={[{ code: code.tsx, lang: "tsx", label: "TSX" }, { code: code.css, lang: "css", label: "CSS" }]}>{props.children}</CodePanel>
 }
 
 /** The panels: their anchor (the old /themes/<slug> pages open at theirs) and title. */
