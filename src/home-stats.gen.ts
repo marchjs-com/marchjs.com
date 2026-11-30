@@ -85,7 +85,7 @@ export const HOME_STATS = {
   },
   "managers": 30,
   "themes": 16,
-  "tests": 1985,
+  "tests": 1989,
   "testFiles": 388,
   "budget": {
     "entry": 15360,

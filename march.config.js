@@ -169,6 +169,11 @@ export default {
   // passes let the planner split and re-check them.
   chunks: { minSize: 10 * 1024, fail: false, maxBuilds: 5, commonRoom: 6 * 1024, allow: {
     ...CHART_DEMOS,
+    // lazy catalog modules of components with their own entry (no demo group): folded, they rode in the menu's and
+    // every page's shared navigation chunk (nav-meta) at start-up
+    "src/catalog/composite/source-control/demo.tsx": "SourceControl card's demo (3.6 KB): loaded when its card opens, not in the shared navigation chunk",
+    "src/catalog/composite/flow-palette/playground.ts": "FlowPalette card's Options panel: loaded when its card opens, not in the shared navigation chunk",
+    "src/catalog/composite/flow-canvas/playground.ts": "FlowCanvas card's Options panel: loaded when its card opens, not in the shared navigation chunk",
     ...BENCH_SMALL,
     "src/web/product.tsx": "Web siteleri sample page: loaded only when /sites/product opens it, never with the blocks page",
     "src/web/product-more.tsx": "lower half of the product sample: loaded when it comes near the viewport",

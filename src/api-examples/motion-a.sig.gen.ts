@@ -6,7 +6,7 @@ const sig: Record<string, Record<string, string>> = {
   "DRIVER": "const DRIVER: unique symbol",
   "Effect": "class Effect",
   "MORPH_ICONS": "const MORPH_ICONS",
-  "MOTION_DEFAULTS": "const DEFAULTS: MotionSettings",
+  "MOTION_DEFAULTS": "const DEFAULTS: Readonly<MotionSettings>",
   "PAGE_VARIANTS": "const PAGE_VARIANTS: readonly PageVariant[]",
   "PRESETS": "const PRESETS",
   "Playback": "class Playback",

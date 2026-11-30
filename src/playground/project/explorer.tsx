@@ -13,7 +13,8 @@ import { Icon, plus, sparkles, folder as folderIcon, refresh, chevronsUpDown, up
 import { join, dirname, basename, extname, normalize, relative, walk, copy as fsCopy, zipFs, toZip, isInside, type FileSystem } from "march/fs"
 import type { MenuItem } from "march/ui"
 import { kindOf, FOLDER } from "./file-icons.ts"
-import { QuickPick } from "../quick-pick.tsx"
+// the quick pick comes with the late panels (late.tsx), drawn only while "Türden yeni dosya" is open
+import { lateView } from "./late.tsx"
 import { scm, type GitFileStatus } from "./types.ts"
 import type { Project } from "./model.ts"
 
@@ -373,8 +374,8 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     on:dragover={(e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); (e.currentTarget as HTMLElement).classList.add("is-drop") } }}
     on:dragleave={(e: DragEvent) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) (e.currentTarget as HTMLElement).classList.remove("is-drop") }}
     on:drop={(e: DragEvent) => { if (!e.dataTransfer?.types.includes("Files")) return; e.preventDefault(); (e.currentTarget as HTMLElement).classList.remove("is-drop"); void dropFromComputer(e) }}>
-    <QuickPick open={() => pickType()} onClose={() => pickType.set(false)} title="Türden yeni dosya" placeholder="Tema, animasyon, akış, çeviri, altyazı, LED…" items={typeItems} empty="Kayıtlı dosya türü yok."
-      onPick={(name: string) => { pickType.set(false); startNew("file", name) }} />
+    {() => (pickType() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => pickType()} onClose={() => pickType.set(false)} title="Türden yeni dosya" placeholder="Tema, animasyon, akış, çeviri, altyazı, LED…" items={typeItems} empty="Kayıtlı dosya türü yok."
+      onPick={(name: string) => { pickType.set(false); startNew("file", name) }} /> })() : null)}
     <div class="pj-ex-head">
       <span class="pj-ex-title">{() => host.project()?.title() ?? "Proje"}</span>
       {() => (busy() ? <Spinner size="sm" label={busy()} /> : null)}
