@@ -14,7 +14,7 @@ import { AppUI, AppPreview, definePlugin, vaultPlugin, aiPlugin, type AiService,
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
 import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
-import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
+import { relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
 import { sizesOf } from "../project/packages.ts"
@@ -401,15 +401,8 @@ const leaveOk = async (): Promise<boolean> => {
   return true
 }
 /** Open a folder on the user's computer: our own explanation first, then the browser's permission. */
-const openLocal = async (): Promise<void> => {
-  if (!canPickFolder()) { toastError("Bu tarayıcı bilgisayarındaki klasörleri açamıyor (Chrome, Edge ya da Opera gerekir). Zip olarak içe aktarabilirsin."); return }
-  const go = await confirm({ title: "Bilgisayarındaki bir klasörü aç", message: "Tarayıcı bir klasör seçmeni ve MarchIDE'nin o klasörü okuyup yazmasına izin vermeni isteyecek. Yalnız seçtiğin klasöre erişilir; dosyalar hiçbir yere gönderilmez. Başka bir programda yaptığın değişiklikler burada görünür.", ok: "Klasör seç" })
-  if (!go || !(await leaveOk())) return
-  try {
-    const handle = await pickFolder({ id: "march-project", mode: "readwrite" })
-    await useProject({ kind: "local", key: `local:${handle.name}-${Date.now().toString(36)}`, handle }, handle.name)
-  } catch (e) { if ((e as { name?: string })?.name !== "AbortError") toastError(`Klasör açılamadı: ${String((e as Error)?.message ?? e)}`) }
-}
+// opening a folder of the computer comes with the late panels (late-tools.tsx)
+const openLocal = async (): Promise<void> => (await late()).openLocal({ leaveOk, use: useProject, error: toastError })
 const importZip = (): void => {
   const input = document.createElement("input")
   input.type = "file"; input.accept = ".zip,application/zip"
@@ -493,13 +486,8 @@ const explorer = () => <Explorer follow={follow} setFollow={(v) => follow.set(v)
   removed: (paths) => { for (const t of open.peek()) if (paths.some((d) => isInside(t.path, d))) { const p = untrack(project); p?.buffers.delete(t.path); files.delete(t.path) } open.set(open.peek().filter((t) => !paths.some((d) => isInside(t.path, d)))) },
   searchIn: (dir) => { searchScope.set(dir); dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) },
 }} />
-const outlinePanel = () => {
-  return <div class="pj-outline">{() => (outline().length
-    ? <ul role="tree" aria-label="Ana hat">{outline().map((x) => <li role="treeitem"><button type="button" class="pj-outline-row" on:click={() => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: x.range }); dock?.open(panelId(p)) } }}>
-        <span class="pj-outline-indent" ref={(el: HTMLElement) => el.style.setProperty("inline-size", `${x.depth * 12}px`)} /><span class={`pj-outline-kind is-${x.kind.replace(/\s/g, "-")}`}>{(KIND_TR[x.kind] ?? x.kind).slice(0, 1).toUpperCase()}</span><span>{x.name}</span><span class="m-muted">{x.line}</span>
-      </button></li>)}</ul>
-    : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
-}
+// the outline panel's list comes with the late panels (late-tools.tsx)
+const outlinePanel = lateView((m) => h(m.OutlinePanel as never, { items: outline, kinds: KIND_TR, Empty, pick: (range: { from: number; to: number }) => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: range }); dock?.open(panelId(p)) } } } as never))
 const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system")
 const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={languages.previewLang} languages={() => languages.languageList()}
   tools={<>

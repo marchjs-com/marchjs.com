@@ -4,8 +4,8 @@
 import { untrack } from "march"
 import { Button, Badge, toast, confirm } from "march/ui"
 import { Icon } from "march/icons"
-import { basename } from "march/fs"
-import type { Project, Buffer } from "./model.ts"
+import { basename, pickFolder, canPickFolder } from "march/fs"
+import type { Project, Buffer, ProjectOrigin } from "./model.ts"
 import type { ProjectContext } from "./types.ts"
 
 /** A line diff (LCS on lines; big files fall back to a plain before / after). */
@@ -45,6 +45,27 @@ export function ConflictBar(props: { b: Buffer; project: () => Project | null; o
       <Button size="sm" variant="primary" onClick={() => void untrack(props.project)!.save(b.path, true).then(() => toast("Senin sürümün yazıldı"))}>Benimkini yaz</Button>
     </div>
   }
+}
+
+/** Opens a folder of the computer as the project (File System Access; asks first). */
+export async function openLocal(o: { leaveOk: () => Promise<boolean>; use: (origin: ProjectOrigin, label: string) => Promise<void>; error: (msg: string) => void }): Promise<void> {
+  if (!canPickFolder()) { o.error("Bu tarayıcı bilgisayarındaki klasörleri açamıyor (Chrome, Edge ya da Opera gerekir). Zip olarak içe aktarabilirsin."); return }
+  const go = await confirm({ title: "Bilgisayarındaki bir klasörü aç", message: "Tarayıcı bir klasör seçmeni ve MarchIDE'nin o klasörü okuyup yazmasına izin vermeni isteyecek. Yalnız seçtiğin klasöre erişilir; dosyalar hiçbir yere gönderilmez. Başka bir programda yaptığın değişiklikler burada görünür.", ok: "Klasör seç" })
+  if (!go || !(await o.leaveOk())) return
+  try {
+    const handle = await pickFolder({ id: "march-project", mode: "readwrite" })
+    await o.use({ kind: "local", key: `local:${handle.name}-${Date.now().toString(36)}`, handle }, handle.name)
+  } catch (e) { if ((e as { name?: string })?.name !== "AbortError") o.error(`Klasör açılamadı: ${String((e as Error)?.message ?? e)}`) }
+}
+
+/** The outline panel: the symbols of the file in front; a row's click selects its name in the editor. */
+export function OutlinePanel(props: { items: () => readonly { name: string; kind: string; depth: number; line: number; range: { from: number; to: number } }[]; kinds: Record<string, string>; Empty: (p: { size: string; title: string; children?: unknown }) => unknown; pick: (range: { from: number; to: number }) => void }) {
+  const Empty = props.Empty, KIND_TR = props.kinds
+  return <div class="pj-outline">{() => (props.items().length
+    ? <ul role="tree" aria-label="Ana hat">{props.items().map((x) => <li role="treeitem"><button type="button" class="pj-outline-row" on:click={() => props.pick(x.range)}>
+        <span class="pj-outline-indent" ref={(el: HTMLElement) => el.style.setProperty("inline-size", `${x.depth * 12}px`)} /><span class={`pj-outline-kind is-${x.kind.replace(/\s/g, "-")}`}>{(KIND_TR[x.kind] ?? x.kind).slice(0, 1).toUpperCase()}</span><span>{x.name}</span><span class="m-muted">{x.line}</span>
+      </button></li>)}</ul>
+    : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
 }
 
 /** Downloads the project as a zip. */
