@@ -187,7 +187,7 @@ export function SharedElement() {
   let $duration = 500
   let $ease = "spring"
   let $who = "a"
-  const $person = PEOPLE.find((p) => p.id === $who)!
+  const $person = PEOPLE.find((p) => p.id === $who)!;
   const thumbs = new Map<string, HTMLElement>()
   let big: HTMLElement | undefined
 
