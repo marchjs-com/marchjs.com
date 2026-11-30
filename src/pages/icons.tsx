@@ -1,242 +1,141 @@
-// Icons: the March set, open-source icon packs (march/icons/<pack>), icons by name, stroke / fill / RTL.
-// The March gallery reads the catalog (one separate module); pack galleries fetch JSON (dist/icon-packs) only when a
-// pack is opened, so no icon data rides along with this page or the start-up.
+// Icons: the March set, icons by name, stroke / fill / RTL and the open-source packs (march/icons/<pack>), each in
+// MarchIDE's example layout (the preview and the code that draws it). Pack icons load in the preview when its code
+// imports them, so no icon data rides along with this page or the start-up.
 import { ICONS } from "march/icons/catalog";
-import { Icon, type IconDef } from "march/icons";
-import { registerIconPack, icon, Icon as NamedIcon } from "march/icons/packs";
-import { arrowLeft as lucideArrow, undo2 } from "march/icons/lucide";
-import { arrowLeft as tablerArrow } from "march/icons/tabler";
-import { arrowLeft as heroArrow } from "march/icons/heroicons";
-import { arrowLeft as phosphorArrow } from "march/icons/phosphor";
-import { arrowBack } from "march/icons/material-symbols";
-import { arrowLeftLine } from "march/icons/remix";
-import { arrowLeft as bootstrapArrow } from "march/icons/bootstrap";
-import { arrowLeft as featherArrow } from "march/icons/feather";
-import { SearchBox, toast, Segmented, RadioGroup, TextInput } from "march/ui";
-import { onCleanup, effect } from "march";
-// the window of core/virtual.ts (windowRange), inlined: importing that module from this page changes which pages share
-// it, and the build's chunk packer then regroups unrelated pages under the 10 KB floor
-const windowRange = ({ count, scrollTop = 0, height, rowHeight, overscan = 6 }: { count: number; scrollTop?: number; height: number; rowHeight: number; overscan?: number }) => { const first = Math.min(count, Math.floor(Math.max(0, scrollTop) / rowHeight)); const start = Math.max(0, first - overscan); const end = Math.min(count, first + Math.ceil(height / rowHeight) + 1 + overscan); return { start, end } };
-import { Demo, Section } from "../demo.tsx";
-import { loadIndex, loadNames, loadPack, toDef, importLine, type PackInfo, type PackData } from "../icon-packs.ts";
+import type { IconDef } from "march/icons";
+import { Section } from "../demo.tsx";
+import { CodePanel } from "../code-panel.tsx";
+import { ExampleIde } from "../playground/example-ide.tsx";
 
 const ALL = Object.entries(ICONS) as [string, IconDef][];
-type Size = "md" | "lg" | "xl";
-const SIZES = [{ value: "md", label: "16" }, { value: "lg", label: "20" }, { value: "xl", label: "24" }];
 
-function copy(text: string, what: string): void {
-  void navigator.clipboard?.writeText(text);
-  toast(`${what} kopyalandı`, { kind: "success" });
-}
+const MARCH_SET_TSX = `import * as icons from "march/icons"
+import type { IconDef } from "march/icons"
+import { Button, Segmented, Stack, TextInput, toast } from "march/ui"
 
-// the showcase's packs answer <Icon name="pack:…"> from the same gallery data (an app registers march/icons/<pack>/pack)
-let registered = false;
-function registerGalleryPacks(list: PackInfo[]): void {
-  if (registered) return;
-  registered = true;
-  for (const p of list) if (p.id !== "march") registerIconPack({
-    id: p.id, name: p.name, license: p.license, viewBox: p.vb, mode: p.mode, count: p.count,
-    resolve: (n) => loadPack(p.id).then((d) => { const r = d.icons.find((x) => x[0] === n); return r ? toDef(d, r[0], r[2], r[3], r[4]) : undefined }),
-  });
-}
+// every March icon: the module's exports that are icon definitions (a name and its paths)
+const ALL = Object.entries(icons).filter(([, v]) => !!v && typeof v === "object" && "d" in v) as [string, IconDef][]
 
-/**
- * Virtual icon grid: only the rows in view (+ overscan) exist; the rest is the scroll height. Columns follow the width.
- * cell(i) draws item i; the grid asks again when count changes.
- */
-function IconGrid(props: { count: () => number; cell: (i: number) => unknown; label: string; empty: string }) {
-  const ROW = 92, MIN = 104;
-  let $top = 0
-  let $height = 420
-  let $cols = 6
-  let ro: ResizeObserver | null = null
-  onCleanup(() => ro?.disconnect())
-  const rows = () => Math.ceil(props.count() / $cols)
-  const win = () => windowRange({ count: rows(), scrollTop: $top, height: $height, rowHeight: ROW, overscan: 3 })
-  const fit = (el: HTMLElement) => { $cols = Math.max(2, Math.floor(el.clientWidth / MIN)); $height = el.clientHeight || 420 }
-  return <div class="sc-igrid" role="list" aria-label={props.label} tabindex="0"
-    ref={(el: HTMLElement) => { queueMicrotask(() => fit(el)); if (typeof ResizeObserver === "function") { ro = new ResizeObserver(() => fit(el)); ro.observe(el) } }}
-    on:scroll={(e: Event) => { $top = (e.currentTarget as HTMLElement).scrollTop }}>
-    {() => props.count() === 0 ? <p class="sc-igrid-empty">{props.empty}</p> : null}
-    <div class="sc-igrid-space" style={() => ({ "block-size": `${rows() * ROW}px` })}>
-      {() => {
-        const w = win(), cols = $cols, out: unknown[] = []
-        for (let r = w.start; r < w.end; r++) {
-          const cells: unknown[] = []
-          for (let c = 0; c < cols; c++) { const i = r * cols + c; if (i < props.count()) cells.push(props.cell(i)) }
-          out.push(<div class="sc-igrid-row" role="presentation" style={{ "inset-block-start": `${r * ROW}px`, "grid-template-columns": `repeat(${cols}, minmax(0, 1fr))` }}>{cells}</div>)
-        }
-        return out
-      }}
-    </div>
-  </div>
-}
-
-function MarchSet() {
+export function MarchIcons() {
   let $q = ""
   let $size = "lg"
-  const list = () => ALL.filter(([name, d]) => !$q || name.toLowerCase().includes($q.toLowerCase()) || d.name.includes($q.toLowerCase()))
-  return <Demo wide title="İkon seti" desc="Ara, boyut seç, ikona tıkla: içe aktarma satırı seçili boyutla kopyalanır."
-    code={`import { Icon, users, search } from "march/icons"
-
-<Icon of={users} size="lg" />
-<Button icon={search}>Ara</Button>   // every icon prop takes an icon`}>
-    <div class="sc-row sc-row-between sc-options">
-      <SearchBox bind:value={$q} placeholder="İkon ara (ör. user, chart)" shortcut />
-      <Segmented bind:value={$size} aria-label="Boyut" options={SIZES} />
+  const shown = () => ALL.filter(([name]) => name.toLowerCase().includes($q.toLowerCase())).slice(0, 48)
+  return <Stack gap={3}>
+    <Stack direction="row" gap={2} align="center" wrap>
+      <TextInput bind:value={$q} placeholder={ALL.length + " ikonda ara"} aria-label="İkon ara" />
+      <Segmented bind:value={$size} aria-label="Boyut" options={[{ value: "md", label: "16" }, { value: "lg", label: "20" }, { value: "xl", label: "24" }]} />
+    </Stack>
+    <div class={"icons size-" + $size}>{() => shown().map(([name, d]) =>
+      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast('import { ' + name + ' } from "march/icons"')}>{name}</Button>)}
     </div>
-    <div class="sc-icons">
-      <For each={list()} key={([n]: [string, IconDef]) => n}>{(e: () => [string, IconDef]) =>
-        <button type="button" class="sc-icon" title={e()[0]} on:click={() => copy(importLine("march", e()[0], $size), `${e()[0]} (size="${$size}")`)}>
-          <Icon of={e()[1]} size={$size as Size} />
-          <span>{e()[0]}</span>
-        </button>}
-      </For>
-    </div>
-  </Demo>
+  </Stack>
 }
+`
+const MARCH_SET_CSS = `.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--m-space-1); }
+/* a cell: the icon over its name, the name cut with … when long */
+.icons .icon { flex-direction: column; justify-content: center; gap: 6px; block-size: auto; min-inline-size: 0; padding: var(--m-space-3) var(--m-space-1);
+  color: var(--m-muted); font-size: var(--m-text-xs); font-weight: 400; white-space: nowrap; overflow: hidden; }
+.icons .icon:hover { color: var(--m-text); }
+.icons .icon > :last-child { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
+.icons .icon svg { color: var(--m-text); }
+.size-md .icon svg { inline-size: 16px; block-size: 16px; }
+.size-lg .icon svg { inline-size: 20px; block-size: 20px; }
+.size-xl .icon svg { inline-size: 24px; block-size: 24px; }
+`
+const BY_NAME_TSX = `import { Button, Stack } from "march/ui"
 
-function PackGallery() {
-  let $packs: PackInfo[] = []
+// "pack:name" picks an icon from a pack by its name: the compiler turns it into an import from march/icons/<pack>,
+// so only that icon goes into the bundle. A name without a prefix is a March icon.
+export function ByName() {
+  return <Stack direction="row" gap={2} wrap>
+    <Button icon="lucide:rocket" variant="primary">Başlat</Button>
+    <Button icon="tabler:chart-bar" variant="secondary">Rapor</Button>
+    <Button icon="phosphor:planet" variant="secondary">Keşfet</Button>
+    <Button icon="material-symbols:bolt" variant="ghost">Hızlı</Button>
+    <Button icon="heroicons:heart" variant="ghost">Beğen</Button>
+    <Button icon="user" variant="ghost">Profil</Button>
+  </Stack>
+}
+`
+const PACKS_TSX = `import * as lucide from "march/icons/lucide"
+import * as tabler from "march/icons/tabler"
+import * as phosphor from "march/icons/phosphor"
+import * as heroicons from "march/icons/heroicons"
+import * as material from "march/icons/material-symbols"
+import * as remix from "march/icons/remix"
+import type { IconDef } from "march/icons"
+import { Button, Segmented, Stack, TextInput, toast } from "march/ui"
+
+// a pack is a module of its own: each icon one export, only the ones a page imports go into its bundle
+interface Pack { name: string; icons: Record<string, unknown> }
+const PACKS: Record<string, Pack> = {
+  lucide: { name: "Lucide", icons: lucide },
+  tabler: { name: "Tabler", icons: tabler },
+  phosphor: { name: "Phosphor", icons: phosphor },
+  heroicons: { name: "Heroicons", icons: heroicons },
+  "material-symbols": { name: "Material", icons: material },
+  remix: { name: "Remix", icons: remix },
+}
+const iconsOf = (id: string): [string, IconDef][] =>
+  Object.entries(PACKS[id]!.icons).filter(([, v]) => !!v && typeof v === "object" && "d" in v) as [string, IconDef][]
+
+export function IconPacks() {
   let $pack = "lucide"
   let $q = ""
-  let $size = "lg"
-  let $data: Record<string, PackData> = {}
-  let $names: Record<string, string[]> | null = null
-  let $failed = false
-  void loadIndex().then((l) => { $packs = l; registerGalleryPacks(l) }, () => { $failed = true })
-  const want = (id: string) => { if (!$data[id]) void loadPack(id).then((d) => { $data = { ...$data, [id]: d } }, () => { $failed = true }) }
-  // search runs over every pack's names (one small file); a pack's drawings load when one of its icons is in view
-  const searching = () => $q.trim().length > 0 || $pack === "all"
-  const needNames = () => { if (searching() && !$names) void loadNames().then((n) => { $names = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v.split(" ")])) }) }
-  const hits = (): [string, number][] => {
-    needNames()
-    const q = $q.trim().toLowerCase()
-    if (!searching()) { want($pack); return Array.from({ length: $packs.find((p) => p.id === $pack)?.count ?? 0 }, (_, i) => [$pack, i]) }
-    const names = $names
-    if (!names) return []
-    const out: [string, number][] = []
-    for (const [id, list] of Object.entries(names)) {
-      if ($pack !== "all" && id !== $pack) continue
-      list.forEach((n, i) => { if (!q || n.includes(q)) out.push([id, i]) })
-    }
-    return out
-  }
-  let $list: [string, number][] = []
-  effect(() => { $list = hits() })
-  const info = () => $packs.find((p) => p.id === $pack)
-  const sample = (p: PackInfo) => <span class="sc-pack-prev">{p.samples.map((s) => <Icon of={toDef(p, s[0], s[1], s[2], s[3])} size="lg" />)}</span>
-  const total = () => $packs.reduce((s, x) => s + x.count, 0).toLocaleString("tr-TR")
-  // a visual picker: each pack as a card with three of its icons, its icon count and license
-  const options = () => [
-    { value: "all", label: "Tümü", hint: `${total()} ikon`, icon: <span class="sc-pack-prev">{$packs.slice(1, 4).map((p) => p.samples[0] ? <Icon of={toDef(p, ...p.samples[0])} size="lg" /> : null)}</span> },
-    ...$packs.map((p) => ({ value: p.id, label: p.name, hint: `${p.count.toLocaleString("tr-TR")} ikon · ${p.license}`, icon: sample(p) })),
-  ]
-  const cell = (i: number) => {
-    const [id, n] = $list[i]!
-    const d = $data[id]
-    if (!d) { want(id); return <span class="sc-igrid-cell is-loading" role="listitem" aria-hidden="true" /> }
-    const r = d.icons[n]
-    if (!r) return null
-    return <button type="button" class="sc-igrid-cell" role="listitem" title={`${id}:${r[0]}`}
-      on:click={() => copy(importLine(id, r[1], $size), `${r[1]} (${id}, size="${$size}")`)}>
-      <Icon of={toDef(d, r[0], r[2], r[3], r[4])} size={$size as Size} />
-      <span>{r[0]}</span>
-      {$pack === "all" ? <small>{id}</small> : null}
-    </button>
-  }
-  return <Demo wide title="İkon paketleri" desc="Açık kaynak ikon setleri: paket seç, tüm paketlerde ara, ikona tıkla; doğru içe aktarma satırı kopyalanır. Izgara sanal: binlerce ikonun yalnız görünenleri çizilir."
-    code={`// one icon, one export: only what you import is bundled
-import { Icon } from "march/icons"
-import { rocket } from "march/icons/lucide"
-import { chartBar } from "march/icons/tabler"
-
-<Icon of={rocket} size="lg" />
-<Button icon={chartBar}>Rapor</Button>
-
-// add another set (downloaded from its official package, license included)
-// march icons add phosphor remix`}>
-    <div class="sc-options sc-pack-pick">
-      {() => $packs.length
-        ? <RadioGroup variant="card" inline bind:value={$pack} aria-label="Paket" options={options()} />
-        : <p class="sc-igrid-empty">{$failed ? "Paket listesi yüklenemedi." : "Paketler yükleniyor…"}</p>}
+  const all = () => iconsOf($pack)
+  const shown = () => all().filter(([name]) => name.toLowerCase().includes($q.toLowerCase())).slice(0, 48)
+  return <Stack gap={3}>
+    <Segmented bind:value={$pack} aria-label="Paket" options={Object.entries(PACKS).map(([id, p]) => ({ value: id, label: p.name }))} />
+    <TextInput bind:value={$q} placeholder={all().length + " ikonda ara"} aria-label="Pakette ara" />
+    <div class="icons size-lg">{() => shown().map(([name, d]) =>
+      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast('import { ' + name + ' } from "march/icons/' + $pack + '"')}>{name}</Button>)}
     </div>
-    <div class="sc-row sc-row-between sc-options">
-      <SearchBox bind:value={$q} placeholder={$pack === "all" ? "Tüm paketlerde ara (ör. arrow)" : "Pakette ara"} />
-      <Segmented bind:value={$size} aria-label="Boyut" options={SIZES} />
-    </div>
-    <div class="sc-pack-info" aria-live="polite">
-      {() => {
-        const p = info()
-        if ($pack === "all" || !p) return <span>{`${total()} ikon, ${$packs.length} paket`}{$q ? ` · ${$list.length.toLocaleString("tr-TR")} sonuç` : ""}</span>
-        return [
-          <strong>{p.name}</strong>,
-          <span class="sc-pack-lic">{p.license}</span>,
-          <span>{`${p.count.toLocaleString("tr-TR")} ikon`}</span>,
-          <span>{p.mode === "stroke" ? `çizgi (${p.sw ?? 1.75} px)` : "dolgu"}</span>,
-          p.version ? <span>{`v${p.version}`}</span> : null,
-          $q ? <span>{`${$list.length.toLocaleString("tr-TR")} sonuç`}</span> : null,
-          <a href={p.home} target="_blank" rel="noopener">{p.home.replace(/^https:\/\//, "")}</a>,
-        ]
-      }}
-    </div>
-    <IconGrid count={() => $list.length} cell={cell} label="İkonlar" empty={$failed ? "Yüklenemedi." : $names || !searching() ? "Sonuç yok." : "Aranıyor…"} />
-    <p class="sc-pack-note">Her paket kendi lisans metniyle gelir (<code>march/icons/&lt;paket&gt;/LICENSE</code>). Marka ikonları (Simple Icons) markalarının sahiplerine aittir.</p>
-  </Demo>
+  </Stack>
 }
+`
+const RTL_TSX = `import { Icon, type IconDef } from "march/icons"
+import { arrowLeft as lucide, undo2 } from "march/icons/lucide"
+import { arrowLeft as tabler } from "march/icons/tabler"
+import { arrowLeft as heroicons } from "march/icons/heroicons"
+import { arrowLeft as phosphor } from "march/icons/phosphor"
+import { arrowBack } from "march/icons/material-symbols"
+import { arrowLeftLine } from "march/icons/remix"
+import { Stack } from "march/ui"
 
-function ByName() {
-  let $ref = "lucide:rocket"
-  const shown = ["user", "lucide:rocket", "tabler:chart-bar", "phosphor:planet", "material-symbols:bolt", "simple-icons:github"]
-  void loadIndex().then(registerGalleryPacks, () => {})
-  return <Demo wide title="İsimle ikon" desc="Paketi kaydet, ikonu adıyla çağır: önek paketi seçer, öneksiz ad March setidir. Paket ilk kullanımda tembel yüklenir."
-    code={`import { registerIconPack, icon, Icon } from "march/icons/packs"
-import lucide from "march/icons/lucide/pack"
-import tabler from "march/icons/tabler/pack"
+// each pack draws on its own grid, stroke width or fill; colour comes from currentColor, size from size
+const SET: [string, IconDef][] = [
+  ["Lucide", lucide], ["Tabler", tabler], ["Heroicons", heroicons], ["Phosphor", phosphor],
+  ["Material", arrowBack], ["Remix", arrowLeftLine], ["Lucide undo", undo2],
+]
 
-registerIconPack(lucide)
-registerIconPack(tabler)
-
-<Icon name="lucide:rocket" size="xl" />
-<Icon name="user" />                 // no prefix: the March set
-<Button icon={icon("tabler:chart-bar")}>Rapor</Button>  // any icon prop; reactive, empty until the pack loads
-
-// your own set: { id, name, license, resolve(name) → IconDef | Promise }
-registerIconPack({ id: "hadi", name: "HADİ", license: "MIT", resolve: (n) => hadiIcons[n] })`}>
-    <div class="sc-byname">
-      {shown.map((n) => <button type="button" class="sc-byname-item" on:click={() => { $ref = n }} title={n}><NamedIcon name={n} size="xl" /><code>{n}</code></button>)}
-    </div>
-    <TextInput bind:value={$ref} aria-label="İkon adı" placeholder="paket:ad" />
-    <div class="sc-byname-live" aria-live="polite">
-      <NamedIcon name={$ref} size="xl" label={$ref} />
-      <span>{() => icon($ref).d.length ? `<Icon name="${$ref}" />` : "Bu adla ikon yok (ya da paket yükleniyor)."}</span>
-    </div>
-  </Demo>
+export function StrokeFillRtl() {
+  return <Stack gap={3}>
+    {(["ltr", "rtl"] as const).map((dir) => <div class="row" dir={dir}>
+      <strong>{dir === "ltr" ? "Soldan sağa" : "Sağdan sola"}</strong>
+      {SET.map(([name, d]) => <span class="cell"><Icon of={d} size="xl" label={name} /><small>{name}</small></span>)}
+    </div>)}
+  </Stack>
 }
-
-function StrokeFillRtl() {
-  const set: [string, IconDef][] = [["Lucide", lucideArrow], ["Tabler", tablerArrow], ["Heroicons", heroArrow], ["Feather", featherArrow],
-    ["Phosphor", phosphorArrow], ["Material Symbols", arrowBack], ["Remix", arrowLeftLine], ["Bootstrap", bootstrapArrow], ["Lucide undo", undo2]]
-  return <Demo wide title="Çizgi, dolgu ve sağdan sola" desc="Her paket kendi ızgarası, çizgi kalınlığı ya da dolgusuyla çizilir; renk currentColor, boyut size'dan gelir. Yön bildiren ikonlar (ok, geri, geri al) sağdan sola metinde kendiliğinden aynalanır."
-    code={`import { Icon } from "march/icons"
-import { arrowLeft } from "march/icons/lucide"      // stroke, 24 grid, 2 px
-import { arrowBack } from "march/icons/material-symbols" // fill, 960 grid
-
-<Icon of={arrowLeft} />   // in <div dir="rtl"> it points the other way
-<Icon of={arrowBack} />`}>
-    {(["ltr", "rtl"] as const).map((dir) =>
-      <div class="sc-dir-row" dir={dir}>
-        <span class="sc-dir-tag">{dir === "ltr" ? "Soldan sağa" : "Sağdan sola"}</span>
-        {set.map(([name, d]) => <span class="sc-dir-cell" title={name}><Icon of={d} size="xl" label={name} /><small>{name}</small></span>)}
-      </div>)}
-  </Demo>
-}
+`
+const RTL_CSS = `.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-3); padding: var(--m-space-3); border: 1px solid var(--m-border); border-radius: var(--m-radius-3); }
+.row strong { min-inline-size: 7rem; font-size: var(--m-text-sm); }
+.cell { display: grid; justify-items: center; gap: 4px; }
+.cell small { color: var(--m-muted); font-size: var(--m-text-xs); }
+`
 
 export default function Icons() {
   return <Section kicker="Temel" title="İkonlar" lead={`${ALL.length} özgün ikon ve isteğe bağlı açık kaynak ikon paketleri (Lucide, Tabler, Heroicons, Phosphor, Feather, Material Symbols, Remix, Bootstrap, Simple Icons). Her ikon ayrı dışa aktarım: yalnız kullanılan pakete girer. SVG createElementNS ile üretilir (innerHTML yok), rengi ve boyutu metinden alır.`}>
-    <MarchSet />
-    <PackGallery />
-    <ByName />
-    <StrokeFillRtl />
+    <CodePanel id="march-seti" step={1} title="March'ın ikonları" text={<p>March kendi ikon setiyle gelir; her ikon <code>march/icons</code>'tan ayrı bir dışa aktarımdır, yalnız kullandığın ikon pakete girer. <code>&lt;Icon of=…&gt;</code> ikonu çizer: renk metinden (<code>currentColor</code>), boyut <code>size</code>'dan gelir; SVG <code>createElementNS</code> ile üretilir, <code>innerHTML</code> yok. Ara, boyut seç, ikona tıkla: içe aktarma satırı görünür.</p>}>
+      <ExampleIde label="March ikonları" files={[{ name: "MarchIcons.tsx", code: MARCH_SET_TSX }, { name: "icons.css", code: MARCH_SET_CSS }]} />
+    </CodePanel>
+    <CodePanel id="isimle" step={2} title="Adıyla ikon: paket:ad" text={<p>Bir ikon prop'una <code>"paket:ad"</code> yazmak yeter: <code>icon="lucide:rocket"</code>. Derleyici bunu <code>march/icons/lucide</code>'dan bir içe aktarmaya çevirir, böylece pakete yalnız o ikon girer. Öneksiz bir ad (<code>"user"</code>) March'ın kendi ikonudur. Adı çalışma anında gelen ikonlar için <code>registerIconPack</code> ile bir paket kaydedilir ve <code>icon("paket:ad")</code> kullanılır.</p>}>
+      <ExampleIde label="Adıyla ikon" files={[{ name: "ByName.tsx", code: BY_NAME_TSX }]} />
+    </CodePanel>
+    <CodePanel id="cizgi-dolgu" step={3} title="Çizgi, dolgu ve sağdan sola" text={<p>Her paket kendi ızgarası, çizgi kalınlığı ya da dolgusuyla çizilir. Yön bildiren ikonlar (ok, geri, geri al) sağdan sola metinde kendiliğinden aynalanır: aynı kod, <code>dir="rtl"</code> içinde ters yönü gösterir.</p>}>
+      <ExampleIde label="Çizgi, dolgu ve sağdan sola" files={[{ name: "StrokeFillRtl.tsx", code: RTL_TSX }, { name: "row.css", code: RTL_CSS }]} />
+    </CodePanel>
+    <CodePanel id="paketler" step={4} title="Açık kaynak ikon paketleri" text={<p>Lucide, Tabler, Phosphor, Heroicons, Material Symbols, Remix ve daha fazlası: her paket <code>march/icons/&lt;paket&gt;</code> altında ayrı bir modüldür, her ikonu ayrı bir dışa aktarımdır. Pakete yalnız kullandığın ikonlar girer. Paket seç, ara, ikona tıkla: içe aktarma satırı görünür.</p>}>
+      <div class="cp-tall"><ExampleIde label="İkon paketleri" files={[{ name: "IconPacks.tsx", code: PACKS_TSX }, { name: "icons.css", code: MARCH_SET_CSS }]} /></div>
+    </CodePanel>
   </Section>
 }

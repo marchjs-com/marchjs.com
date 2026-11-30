@@ -7,6 +7,7 @@ export interface PageInfo { path: string; title: string; /** The page this one i
 export const PAGES: PageInfo[] = [
   { path: "/", title: "Merhaba" },
   { path: "/start", title: "İlk Adımlar" },
+  { path: "/language", title: "March dili" },
   { path: "/api", title: "API" },
   { path: "/themes", title: "Temalar ve tokenlar" },
   { path: "/icons", title: "İkonlar" },
@@ -31,9 +32,8 @@ export const PAGES: PageInfo[] = [
   { path: "/navigation", title: "Gezinme" },
   { path: "/social", title: "Sosyal" },
   { path: "/overlay", title: "Overlay" },
-  { path: "/language", title: "March dili" },
   { path: "/managers", title: "Yöneticiler" },
-  { path: "/web", title: "Bileşenler" },
+  { path: "/web", title: "Web bileşenleri" },
   { path: "/sites", title: "Örnek uygulamalar" },
   { path: "/managers-data", title: "Yöneticiler: veri ve durum" },
   { path: "/managers-ops", title: "Yöneticiler: bayrak, günlük, performans" },
@@ -41,9 +41,7 @@ export const PAGES: PageInfo[] = [
   { path: "/managers-a11y", title: "Yöneticiler: erişilebilirlik" },
   { path: "/managers-env", title: "Ortam yöneticileri" },
   { path: "/flow", title: "Akış editörü" },
-  { path: "/app-ui", title: "march-app-ui" },
   { path: "/ide", title: "MarchIDE" },
-  { path: "/test-bilesen", title: "Test Bileşen" },
   { path: "/ide-shell", title: "IDE kabuğu" },
   { path: "/ide-live", title: "IDE kabuğu: canlı demo" },
 ];

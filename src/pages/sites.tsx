@@ -38,6 +38,8 @@ const PARTS: Record<string, { file: string; blocks: string[] }> = {
 }
 const SAMPLES = TOPICS.filter((t) => LOAD[t.slug]).map((t) => ({ view: t.slug, title: t.title, ...PARTS[t.slug]! }))
 type Sample = typeof SAMPLES[number]
+// /sites lists the kinds of sample apps as its cards (each opens its apps: /sites/landing)
+const KIND_CARDS = SITE_KINDS.map((k) => ({ slug: k.slug, title: k.title, desc: k.desc, group: "Türler" }))
 const SOURCE = "https://github.com/marchjs-com/march/blob/main/examples/showcase/src/web/"
 // desktop: the full frame; the others: a real device body (DevicePreview) with touch
 const DEVICES = [{ id: "desktop", label: "Masaüstü" }, { id: "iphone-15", label: "iPhone" }, { id: "pixel-8", label: "Pixel" }, { id: "ipad", label: "iPad" }] as const
@@ -124,7 +126,7 @@ export default function SitesPage(props: { params?: { rest?: string } }) {
       const kind = SITE_KINDS.find((k) => k.slug === view())
       return kind
         ? <Hub section="/sites" topics={TOPICS} kicker="Örnek uygulamalar" title={kind.title} lead={`${kind.desc} Her biri kendi penceresinde açılır: cihaz, tema ve yazı yönü yalnız önizlemede değişir; hangi bileşenlerden oluştuğu ve kaynağı üst çubukta.`} render={{}} />
-        : <Hub section="/sites" kicker="Web tasarım araçları" title="Örnek uygulamalar" lead="Yalnız web sitesi bileşenleriyle kurulmuş tam uygulamalar, türlerine göre. Şimdilik açılış sayfaları; yönetim paneli, CRM ve e-ticaret sırada." render={{}} params={props.params} />
+        : <Hub section="/sites" topics={KIND_CARDS} kicker="Web tasarım araçları" title="Örnek uygulamalar" lead="Yalnız web sitesi bileşenleriyle kurulmuş tam uygulamalar, türlerine göre. Şimdilik açılış sayfaları; yönetim paneli, CRM ve e-ticaret sırada." render={{}} params={props.params} />
     }
     const S = LOAD[sample.view] as () => unknown
     // inside the preview iframe (?bare=1): the site alone, with the theme and direction the preview bar picked

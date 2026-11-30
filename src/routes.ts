@@ -43,7 +43,6 @@ export const ROUTES = {
   "/navigation/router/about": { load: () => import("./router-demo/about.tsx"), layouts: [SHELL, ROUTER_DEMO], title: ROUTER_TITLE },
   "/navigation/router/item/:id": { load: () => import("./router-demo/item.tsx"), layouts: [SHELL], title: ROUTER_TITLE },
   // the component page template, showing MarchIDE (/ide) in its middle
-  "/test-bilesen": { load: LOADERS["/test-bilesen"], layouts: [SHELL, COMPONENT_PAGE, MARCH_IDE], title: "Test Bileşen" },
 };
 export const OUTLETS = { aside: { "/item/:id": () => import("./router-demo/item.tsx") } };
 

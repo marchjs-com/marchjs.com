@@ -2,8 +2,6 @@ import type { ArtSet } from "./types.ts";
 
 /** Drawings for the IDE shell section (topics.ts › "/ide-shell"). */
 export const art: ArtSet = {
-  // A small editor: activity bar, file tree, tabbed code, status line.
-  "live": [["box", 10, 6, 130, 68, 7], ["dot", 17, 16, 2.500], ["dot", 17, 26, 2.500, { o: 0.4 }], ["dot", 17, 36, 2.500, { o: 0.4 }], ["path", "M24 7v58", { o: 0.4 }], ["ln", 29, 14, 20], ["ln", 33, 23, 16], ["path", "M56 7v58", { o: 0.4 }], ["fill", 60, 10, 24, 8, 3, { o: 0.3 }], ["ln", 88, 11.500, 18, { o: 0.2 }], ["ln", 62, 26, 40, { o: 0.6 }], ["ln", 68, 35, 54], ["ln", 62, 44, 20], ["fill", 86, 42.500, 2, 8, 1, { mv: { opacity: 0 } }], ["path", "M11 65h128", { o: 0.4 }]],
   // Split panels; a dragged tab drops on a highlighted edge zone.
   "network-throttle": [["path", "M20 62a40 40 0 0 1 80 0", { w: 6, o: 0.25 }], ["path", "M20 62a40 40 0 0 1 58-35", { w: 6 }], ["path", "M60 62l20-26", { w: 2.5, mv: { rotate: 25 } }], ["fill", 112, 20, 30, 5, 2], ["fill", 112, 32, 22, 5, 2, { o: 0.6 }], ["fill", 112, 44, 34, 5, 2, { o: 0.4 }]],
   "app-ui": [["fill", 10, 6, 130, 8, 3, { o: 0.25 }], ["box", 10, 18, 10, 54, 3], ["box", 24, 18, 44, 54, 5], ["ln", 30, 23, 16, { o: 0.7 }], ["box", 72, 18, 68, 30, 5], ["ln", 78, 23, 18, { o: 0.5 }], ["box", 72, 52, 68, 20, 5], ["fill", 116, 8, 22, 4, 2, { o: 0.6 }]],

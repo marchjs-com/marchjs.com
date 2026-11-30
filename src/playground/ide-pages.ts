@@ -21,11 +21,11 @@ export const IDE_PAGES: Record<string, string> = Object.fromEntries(TOPICS.flatM
   const f = folderOf(hub, slug); return f ? [[`${hub}/${slug}`, `components/${f}`]] : [];
 }));
 
-/** Whether a path is a MarchIDE page (/ide, /ide/<path>, a page of IDE_PAGES, /test-bilesen). */
-export const isIdePage = (path: string): boolean => path === "/ide" || path.startsWith("/ide/") || path in IDE_PAGES || path === "/test-bilesen";
+/** Whether a path is a MarchIDE page (/ide, /ide/<path>, a page of IDE_PAGES). */
+export const isIdePage = (path: string): boolean => path === "/ide" || path.startsWith("/ide/") || path in IDE_PAGES;
 
 /** The ide.json a path opens: "components/button" for /buttons/button or /ide/components/button, "" for the
- * built-in files (/ide, /test-bilesen). */
+ * built-in files (/ide). */
 export function ideOf(path: string): string {
   if (path === "/ide" || path.startsWith("/ide/")) return path.slice("/ide".length).split("/").filter(Boolean).join("/");
   return IDE_PAGES[path] ?? "";

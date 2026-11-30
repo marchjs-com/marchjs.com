@@ -1,13 +1,14 @@
-/* A panel with its code beside it (code-panel.tsx): the title and explanation across, the live result on the left, its
-   code in colour on the right; one column on narrow screens. */
-.cp-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--m-space-4); align-items: start; padding-block: var(--m-space-6); border-block-end: 1px solid var(--m-border); scroll-margin-block-start: 5rem; }
-.cp-panel:last-child { border-block-end: 0; }
-.cp-head { grid-column: 1 / -1; display: grid; gap: var(--m-space-2); max-inline-size: 60rem; }
-.cp-head h2 { margin: 0; font-family: var(--m-font-display); font-weight: var(--m-display-weight); font-size: var(--m-text-2xl); letter-spacing: -.02em; }
-.cp-head p { margin: 0; color: var(--m-muted); line-height: 1.6; }
-.cp-head code { font-size: .9em; color: var(--m-text); }
-.cp-live { min-inline-size: 0; padding: var(--m-space-4); border: 1px solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-bg); }
-.cp-code { display: grid; gap: var(--m-space-2); min-inline-size: 0; }
-.cp-code .m-code { margin: 0; }
-.cp-panel.is-text .cp-live { grid-column: 1 / -1; }
-@media (max-width: 1100px) { .cp-panel { grid-template-columns: minmax(0, 1fr); } }
+/* A page section (code-panel.tsx): the head (a step number, the title, the explanation), then its content; always the
+   whole width, also inside a page whose demos sit in a grid of columns. */
+.cp-panel { grid-column: 1 / -1; display: grid; gap: var(--m-space-4); padding-block: var(--m-space-8) var(--m-space-2); scroll-margin-block-start: 5rem; }
+.cp-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--m-space-3); row-gap: var(--m-space-2); align-items: baseline; max-inline-size: 62rem; }
+.cp-head > :not(.cp-step, h2) { grid-column: 2; }
+.cp-panel:not(:has(.cp-step)) .cp-head > * { grid-column: 1 / -1; }
+.cp-step { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 999px; background: var(--m-primary-solid); color: var(--m-on-primary); font-family: var(--m-font-display); font-weight: 700; font-size: var(--m-text-sm); line-height: 1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--m-primary) 16%, transparent); align-self: center; }
+.cp-head h2 { align-self: center; margin: 0; line-height: 1.2; font-family: var(--m-font-display); font-weight: var(--m-display-weight); font-size: var(--m-text-2xl); letter-spacing: -.02em; }
+.cp-head p { margin: 0; color: var(--m-muted); line-height: 1.65; }
+.cp-head code { padding: 1px 5px; border-radius: var(--m-radius-1); background: var(--m-surface-2); color: var(--m-text); font-size: .88em; }
+
+.cp-plain { min-inline-size: 0; }
+/* a taller example (a long preview: several grids, a picker over a grid) */
+.cp-tall { --ex-height: 38rem; }

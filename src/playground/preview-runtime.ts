@@ -238,7 +238,63 @@ const OWN_PARTS: Record<string, () => Promise<unknown>> = {
   "context-menu": () => import("march/components/overlays/context-menu"),
   "consent-banner": () => import("march/components/composite/consent-banner"),
   "theme-editor": () => import("march/components/composite/theme-editor"),
+  "flow-canvas": () => import("march/components/composite/flow-canvas"),
+  "flow-controls": () => import("march/components/composite/flow-controls"),
+  "flow-palette": () => import("march/components/composite/flow-palette"),
 };
+// the managers (march/managers and each one's own path: viewport, consent, command, undo, storage…), each read on its first
+// import, as an example imports only the ones it uses
+const MANAGER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/managers", () => import("march/managers")],
+  ["march/managers/viewport", () => import("march/managers/viewport")],
+  ["march/managers/consent", () => import("march/managers/consent")],
+  ["march/managers/consent/ui", () => import("march/managers/consent/ui")],
+  ["march/managers/command", () => import("march/managers/command")],
+  ["march/managers/command/ui", () => import("march/managers/command/ui")],
+  ["march/managers/channels", () => import("march/managers/channels")],
+  ["march/managers/idle", () => import("march/managers/idle")],
+  ["march/managers/sync", () => import("march/managers/sync")],
+  ["march/managers/device", () => import("march/managers/device")],
+  ["march/managers/location", () => import("march/managers/location")],
+  ["march/managers/notification", () => import("march/managers/notification")],
+  ["march/managers/permission", () => import("march/managers/permission")],
+  ["march/managers/window", () => import("march/managers/window")],
+  ["march/managers/scroll", () => import("march/managers/scroll")],
+  ["march/managers/session", () => import("march/managers/session")],
+  ["march/managers/presence", () => import("march/managers/presence")],
+  ["march/managers/clipboard", () => import("march/managers/clipboard")],
+  ["march/managers/undo", () => import("march/managers/undo")],
+  ["march/managers/undo/history", () => import("march/managers/undo/history")],
+  ["march/managers/dirty", () => import("march/managers/dirty")],
+  ["march/managers/storage", () => import("march/managers/storage")],
+  ["march/managers/cache", () => import("march/managers/cache")],
+  ["march/managers/config", () => import("march/managers/config")],
+  ["march/managers/flags", () => import("march/managers/flags")],
+  ["march/managers/log", () => import("march/managers/log")],
+  ["march/managers/perf", () => import("march/managers/perf")],
+  ["march/managers/rate", () => import("march/managers/rate")],
+  ["march/managers/layer", () => import("march/managers/layer")],
+  ["march/managers/focus", () => import("march/managers/focus")],
+  ["march/managers/hotkey", () => import("march/managers/hotkey")],
+  ["march/managers/announcer", () => import("march/managers/announcer")],
+  ["march/managers/accessibility", () => import("march/managers/accessibility")],
+  ["march/managers/accessibility/ui", () => import("march/managers/accessibility/ui")],
+  ["march/managers/shortcut-hint", () => import("march/managers/shortcut-hint")],
+  ["march/managers/shortcut-hint/ui", () => import("march/managers/shortcut-hint/ui")],
+];
+// the service subpaths (typed channels, the network layer and its mock, errors, SEO, forms, base), each read on its
+// first import
+const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/channel", () => import("march/channel")],
+  ["march/net", () => import("march/net")],
+  ["march/net/mock", () => import("march/net/mock")],
+  ["march/errors", () => import("march/errors")],
+  ["march/seo", () => import("march/seo")],
+  ["march/forms", () => import("march/forms")],
+  ["march/base", () => import("march/base")],
+  ["march/lazy", () => import("march/lazy")],
+  ["march/sw", () => import("march/sw")],
+];
 // the input mask subpaths, each read on its first import
 const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/mask", () => import("march/mask")],
@@ -246,8 +302,9 @@ const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/mask/validators", () => import("march/mask/validators")],
   ["march/behaviors/mask", () => import("march/behaviors/mask")],
 ];
-const loadOwn = (code: string): Promise<unknown> => Promise.all([...new Set([...code.matchAll(/from\s*["']march\/components\/([a-z][a-z0-9-]*)["']/g)].map((m) => m[1]!))]
-  .filter((f) => OWN_PARTS[f] && !(`march/components/${f}` in MODULES)).map((f) => OWN_PARTS[f]!().then((m) => { MODULES[`march/components/${f}`] = m })));
+// march/components/<name> or march/components/<category>/<name> (the package's own path): either loads the part by name
+const loadOwn = (code: string): Promise<unknown> => Promise.all([...new Map([...code.matchAll(/from\s*["'](march\/components\/(?:[a-z][a-z0-9-]*\/)?([a-z][a-z0-9-]*))["']/g)].map((m) => [m[1]!, m[2]!] as const))]
+  .filter(([spec, f]) => OWN_PARTS[f] && !(spec in MODULES)).map(([spec, f]) => OWN_PARTS[f]!().then((m) => { MODULES[spec] = m })));
 async function loadPacks(code: string): Promise<void> {
   // march/landing is not in the ui barrel (its own lazy chunk): loaded once, when the code imports it
   if (!MODULES["march/landing"] && /["']march\/landing["']/.test(code)) MODULES["march/landing"] = await import("march/landing");
@@ -261,6 +318,8 @@ async function loadPacks(code: string): Promise<void> {
   // march/mask too (the input mask engine, its presets and validators, and the use:mask behavior): their own entries,
   // not in the ui barrel, so a `licenseKey` from march/mask/presets is the preset and not undefined
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/table too (Table, createTable, column: sorting, filters, selection, virtual rows)
   if (!MODULES["march/table"] && /["']march\/table["']/.test(code)) MODULES["march/table"] = await import("march/table");
   // march/schema too (schema(), field types, validation: a form from one definition)
@@ -273,6 +332,15 @@ async function loadPacks(code: string): Promise<void> {
       return router.createRouter({ ...o, history: o.history ?? router.memoryHistory() });
     } };
   }
+  // march/fx (particles, confetti, spotlight) when the code imports it, and the motion transitions (transition:fly,
+  // <For animate>) when it uses them: both read on first use, so a preview without them loads neither
+  if (!MODULES["march/fx"] && /["']march\/fx["']/.test(code)) MODULES["march/fx"] = await import("march/fx");
+  // march/app-ui (AppUI, the dock and its presets) the same way: a big module, only for the code that uses it
+  if (!MODULES["march/app-ui"] && /["']march\/app-ui["']/.test(code)) MODULES["march/app-ui"] = await import("march/app-ui");
+  // text animations (split, wave, rise…) and their list with descriptions
+  if (!MODULES["march/motion/text"] && /["']march\/motion\/text["']/.test(code)) MODULES["march/motion/text"] = await import("march/motion/text");
+  if (!MODULES["march/motion/text/meta"] && /["']march\/motion\/text\/meta["']/.test(code)) MODULES["march/motion/text/meta"] = await import("march/motion/text/meta");
+  if (/transition|animate|flip/i.test(code)) await import("march/motion/install");
   await loadOwn(code);
   const ids = [...new Set([...code.matchAll(/from\s*["']march\/icons\/([a-z][a-z0-9-]*)["']/g)].map((m) => m[1]!))]
     .filter((id) => !(`march/icons/${id}` in MODULES) && !["packs", "catalog", "pack-paint"].includes(id));
@@ -358,10 +426,12 @@ export function elementsAt(root: Element, file: string, line: number): Element[]
 /** `import { a as b, c } from "march/x";` → `const { a: b, c } = __marchPreview["march/x"];` (and `* as x`). */
 export function link(code: string): string {
   const mod = (path: string): string => `globalThis.__marchPreview[${JSON.stringify(path)}]`;
+  // only import statements (at the start of a line, as the bundler writes them): the same words inside a string (a
+  // message showing an import line) stay as they are
   return code
-    .replace(/import\s*\{([^}]*)\}\s*from\s*["'](march(?:\/[^"']*)?)["'];?/g, (_, names: string, path: string) => `const {${names.replace(/\s+as\s+/g, ": ")}} = ${mod(path)};`)
-    .replace(/import\s*\*\s*as\s+([\w$]+)\s*from\s*["'](march(?:\/[^"']*)?)["'];?/g, (_, name: string, path: string) => `const ${name} = ${mod(path)};`)
-    .replace(/import\s*["']march(?:\/[^"']*)?["'];?/g, "")
+    .replace(/^import\s*\{([^}]*)\}\s*from\s*["'](march(?:\/[^"']*)?)["'];?/gm, (_, names: string, path: string) => `const {${names.replace(/\s+as\s+/g, ": ")}} = ${mod(path)};`)
+    .replace(/^import\s*\*\s*as\s+([\w$]+)\s*from\s*["'](march(?:\/[^"']*)?)["'];?/gm, (_, name: string, path: string) => `const ${name} = ${mod(path)};`)
+    .replace(/^import\s*["']march(?:\/[^"']*)?["'];?/gm, "")
     // a dynamic import goes through the preview's network speed
     .replace(/(^|[^.\w$])import\s*\(/g, "$1globalThis.__marchPreview.__import(");
 }
