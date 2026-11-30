@@ -1,0 +1,6 @@
+/* /language: the head above the sections (each section is an example IDE). */
+.lg-hero { display: grid; gap: var(--m-space-3); padding: var(--m-space-6) 0 var(--m-space-2); }
+.lg-kicker { justify-self: start; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--m-primary) 14%, var(--m-surface)); color: var(--m-primary-text); font-size: var(--m-text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.lg-title { margin: 0; font-family: var(--m-font-display); font-weight: var(--m-display-weight); font-size: clamp(2.25rem, 4.5vw, 3.75rem); line-height: 1; letter-spacing: -.035em; }
+.lg-lead { margin: 0; max-inline-size: 48rem; color: var(--m-muted); font-size: var(--m-text-lg); line-height: 1.6; }
+.lg-lead code { padding: 1px 5px; border-radius: var(--m-radius-1); background: var(--m-surface-2); color: var(--m-text); font-size: .88em; }
