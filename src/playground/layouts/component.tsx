@@ -35,7 +35,7 @@ import { BundlePanel, marchImports, type ExportSizes, type MarchImport } from ".
 import { ReactivityPanel, parseProbeName, type ReactRow } from "../reactivity-panel.tsx";
 import type { Probe, TestResult } from "../preview-runtime.ts";
 import { TestsPanel, isTestFile, type TestRun } from "../tests-panel.tsx";
-import { createPreviewHost, createTestRuntime, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Runtime, type Tone as IdeTone } from "../preview-host.tsx";
+import { createPreviewHost, createTestRuntime, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Runtime, type Tone as IdeTone } from "../preview-host.tsx";
 import { aiSystem, aiReference } from "../ai-reference.ts";
 import { hotkeys } from "march/managers";
 import { createLanguages, localLangStore, langName, LANG_CODE } from "../languages.tsx";
@@ -1107,11 +1107,9 @@ const workspaceId = signal("")
 // Debug (the default): the build says where each thing is written (data-m-src, signal names, a source map) for the
 // tools: Alt+click, the inspector, error places. Release: nothing of the files' names or places, minified, no debugger
 const BUILD_MODE_KEY = "sc.playground.buildMode"
-const buildMode = signal<"debug" | "release">((() => { try { return localStorage.getItem(BUILD_MODE_KEY) === "release" ? "release" : "debug" } catch { return "debug" } })())
+const buildModeStore = buildModeSignal(BUILD_MODE_KEY), buildMode = buildModeStore.mode
 const setBuildMode = (m: "debug" | "release"): void => {
-  if (m === untrack(buildMode)) return
-  buildMode.set(m)
-  try { localStorage.setItem(BUILD_MODE_KEY, m) } catch { /* private mode */ }
+  if (!buildModeStore.set(m)) return
   print(`[${stamp()}] ${m === "release" ? "📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş. Alt+tık, Tepki adları ve hata satırları çalışmaz." : "🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için)."}`, "info")
   scheduleBuild(0)
 }
@@ -1146,13 +1144,8 @@ const showOutput = async (): Promise<boolean> => {
 }
 // the Console shows one build: its output, and (the globe) its languages: the texts it found and their translations
 const consoleLangs = signal(false)
-const consolePanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? langPanel() : null), tools: <>
-    <Segmented size="sm" class="sc-build-mode" aria-label="Derleme türü" value={buildMode()} onChange={(v: unknown) => setBuildMode(v === "release" ? "release" : "debug")}
-      options={[{ value: "debug", label: "Debug", hint: "Kaynak yerleri ve adlar derlemede: Alt+tık, Tepki, hata satırları" }, { value: "release", label: "Release", hint: "Dosya adı, kaynak yeri, hata ayıklama bilgisi yok; küçültülmüş" }]} />
-    <IconButton icon={globe} size="sm" variant="raised" pressed={consoleLangs()} disabled={!lastBuild()}
-      label={consoleLangs() ? "Derleme çıktısına dön" : "Son derlemenin dilleri"} onClick={() => consoleLangs.set(!consoleLangs())} />
-    <Button size="xs" variant="secondary" icon={history} class="sc-console-out" disabled={() => !lastBuild()} onClick={() => void showOutput()}>Son derlemeyi göster</Button>
-  </> })
+const consolePanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? langPanel() : null),
+  tools: <ConsoleTools mode={buildMode} setMode={setBuildMode} langs={consoleLangs} toggleLangs={() => consoleLangs.set(!consoleLangs.peek())} hasBuild={() => !!lastBuild()} showOutput={() => void showOutput()} /> })
 // Terminal: the playground's command line (no shell: March is built here in the browser and exported, never
 // installed from npm). Its commands work on the component in work (props, events, the preview's language and theme,
 // a build, an accessibility check, the size of the build); a line that names no command is JavaScript, run in the

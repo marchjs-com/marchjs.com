@@ -54,6 +54,15 @@ function layoutIssues(t, scm) {
 }
 /** The activity bar's buttons follow the dock: a panel hidden through its group unmarks its button; pressing the
  *  button shows the panel and marks it; pressing it again hides it. Source Control when it runs, else Search. */
+async function consoleIssues() {
+  const out = [];
+  await b.ev(`${C}.openPanel("output")`); await sleep(600);
+  for (const [what, sel] of [["the Debug / Release switch", ".sc-console-tools .sc-build-mode"], ["Son derlemeyi göster", ".sc-console-tools .sc-console-out"]]) if (!(await b.ev(`!!document.querySelector(${JSON.stringify(sel)})`))) out.push(`Çıktı: no ${what}`);
+  const globe = `[...document.querySelectorAll(".sc-console-tools button")].find((x) => /dilleri|Derleme çıktısına/.test(x.getAttribute("aria-label") ?? ""))`;
+  if (!(await b.ev(`(() => { const g = ${globe}; g?.click(); return !!g })()`))) out.push("Çıktı: no languages button");
+  else { await sleep(600); if (!(await b.ev(`!!document.querySelector(".sc-console-langs .sc-lang")`))) out.push("Çıktı: the languages button did not show the languages"); await b.ev(`${globe}?.click()`); }
+  return out;
+}
 async function activityIssues() {
   const out = [], panels = (await b.ev(`${C}.panels()`)) ?? [];
   const id = panels.includes("act:scm") ? "act:scm" : "search";
@@ -187,7 +196,7 @@ for (const name of names) {
       if (ROOT[id] && !(await b.ev(`!!document.querySelector(${JSON.stringify(ROOT[id])})`))) why.push(`panel ${id}: nothing drawn`);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);

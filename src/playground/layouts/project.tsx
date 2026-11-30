@@ -17,6 +17,7 @@ import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list 
 import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
+import { openBuildOutput } from "../output.tsx"
 import { createLanguages, type LangStore, type LangSet } from "../languages.tsx"
 import { aiSystem, aiReference } from "../ai-reference.ts"
 import { ProblemsPanel, lineColOf, type IdeProblem } from "../problems-panel.tsx"
@@ -30,7 +31,7 @@ import { SearchPanel } from "../project/search.tsx"
 import { viewersPlugin } from "../project/viewers.tsx"
 import { projectShell } from "../project/terminal.ts"
 import { kindOf } from "../project/file-icons.ts"
-import { createPreviewHost, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
+import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
@@ -125,7 +126,8 @@ const buildNow = async (typed = false): Promise<void> => {
   try {
     const files = await p.sources({ typed })
     if (!(entry in files)) { print(`[${stamp()}] ✖ Giriş dosyası yok: ${entry} (march.project.json › entry)`, "error"); lastBuildOk.set(false); return }
-    const r = await builder.build(files, entry)
+    lastInputs = { files, entry }
+    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release" })
     if (!r) return
     lastBuildOk.set(r.ok)
     if (r.ok) { lastMap = r.map; lastBuild.set(r); await draw(r.code) }
@@ -560,7 +562,23 @@ const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope}
 </AppPreview>
 const shell = projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
 const terminalPanel = () => <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
-const outputPanel = () => ideConsole.Panel({})
+// the Console's tools (preview-host.tsx › ConsoleTools, as in layout: component): Debug / Release, the last build's
+// languages over the output, its files
+const buildMode = buildModeSignal("sc.project.buildMode")
+const consoleLangs = signal(false)
+/** What the last build was made of (the output builds it again in the chosen kind). */
+let lastInputs: { files: Record<string, string>; entry: string } | null = null
+const showOutput = async (): Promise<void> => {
+  if (!lastInputs) return
+  const release = untrack(buildMode.mode) === "release"
+  const b = await builder.build(lastInputs.files, lastInputs.entry, { release })
+  if (!b?.ok) return
+  await openBuildOutput({ build: b, name: untrack(project)?.manifest()?.name ?? "project", entry: lastInputs.entry, js: builder.js, release, minify: builder.minify,
+    languages: untrack(() => Object.fromEntries(Object.keys(languages.langs()).map((c) => [c, languages.langFile(c)]))) })
+}
+const outputPanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? languages.Panel() : null),
+  tools: <ConsoleTools mode={buildMode.mode} hasBuild={() => !!lastBuild()} showOutput={() => void showOutput()} langs={consoleLangs} toggleLangs={() => consoleLangs.set(!consoleLangs.peek())}
+    setMode={(m) => { if (!buildMode.set(m)) return; print(`[${stamp()}] ${m === "release" ? "📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş" : "🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için)"}`, "info"); scheduleBuild(0) }} /> })
 
 // ------------------------------------------------------------------------------------------------- the AI
 // the user's own AI (march-app-ui's vault and AI plugins, as in layout: component): keys encrypted in this browser,
