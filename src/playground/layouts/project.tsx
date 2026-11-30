@@ -9,7 +9,7 @@
 import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot } from "march"
 import { appUrl } from "march/base"
-import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, type TerminalApi, type MenuItem } from "march/ui"
+import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, openDialog, type TerminalApi, type MenuItem } from "march/ui"
 import { AppUI, AppPreview, definePlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
@@ -173,7 +173,7 @@ const openFile = async (path: string, o: { preview?: boolean; side?: boolean; li
     const keep = o.preview ? list.filter((t) => !t.preview) : list
     open.set([...keep, { path, ...(o.preview ? { preview: true } : {}) }])
   } else if (!o.preview && known.preview) promote(path)
-  active.set(path)
+  if (untrack(active) !== path) active.set(path)
   if (o.range) goTo.set({ ...goTo.peek(), [path]: o.range })
   else if (o.line) {
     const text = untrack(p.buffers.get(path)!.text), lines = text.split("\n")
@@ -189,13 +189,33 @@ const openFile = async (path: string, o: { preview?: boolean; side?: boolean; li
     dock?.open(id)
   })
 }
-const closeTab = async (path: string): Promise<boolean> => {
+/** Tabs being closed (their "save?" question is open): a second close of the same tab waits for the first. */
+const closing = new Map<string, Promise<boolean>>()
+const closeTab = (path: string): Promise<boolean> => {
+  const known = closing.get(path)
+  if (known) return known
+  const run = closeNow(path).finally(() => closing.delete(path))
+  closing.set(path, run)
+  return run
+}
+const closeNow = async (path: string): Promise<boolean> => {
   const p = untrack(project), b = p?.buffers.get(path)
   if (b && untrack(b.text) !== untrack(b.saved)) {
-    const keep = await confirm({ title: `${basename(path)} kaydedilsin mi?`, message: "Kaydetmezsen değişiklikler gider.", ok: "Kaydet", cancel: "Kaydetme" })
-    if (keep) await saveFile(path); else p!.revert(path)
+    // three answers: save, don't save, or keep the tab (Vazgeç, Esc, ×): dismissing never throws the edits away
+    const answer = await openDialog<"save" | "discard" | "cancel">(() => <p class="m-dialog-msg">Kaydetmezsen değişiklikler gider.</p>, {
+      size: "sm", role: "alertdialog", title: `${basename(path)} kaydedilsin mi?`, dismissValue: "cancel",
+      footer: (close) => [
+        <Button variant="ghost" onClick={() => close("cancel")}>Vazgeç</Button>,
+        <Button variant="secondary" onClick={() => close("discard")}>Kaydetme</Button>,
+        <Button variant="primary" data-autofocus="" onClick={() => close("save")}>Kaydet</Button>,
+      ],
+    })
+    if (answer === "cancel") return false
+    if (answer === "save") { await saveFile(path); if (untrack(b.conflict)) return false } else p!.revert(path)
   }
+  if (!open.peek().some((t) => t.path === path)) return true
   open.set(open.peek().filter((t) => t.path !== path))
+  // the next file in front: the dock's own choice for that group (followDock), else the last tab
   if (untrack(active) === path) active.set(open.peek().at(-1)?.path ?? null)
   // a file TypeScript follows in the background keeps its problems in the list (only the editor's own go)
   if (!tracked.has(path)) setProblems(path, [], "")
@@ -371,9 +391,9 @@ const tabCommands = definePlugin({
     const cur = (): string | null => untrack(active)
     c.command({ id: "project.pin", title: "Sekmeyi sabitle / bırak", run: () => { const a = cur(); if (a) togglePin(a) } })
     c.command({ id: "project.split", title: "Dosyayı yanda aç", shortcut: "mod+\\", run: () => { const a = cur(); if (a) void openFile(a, { side: true }) } })
-    c.command({ id: "project.closeOthers", title: "Diğer sekmeleri kapat", run: () => void (async () => { const a = cur(); for (const t of open.peek()) if (t.path !== a && !t.pinned) await closeTab(t.path) })() })
+    c.command({ id: "project.closeOthers", title: "Diğer sekmeleri kapat", run: () => void (async () => { const a = cur(); for (const t of [...open.peek()]) if (t.path !== a && !t.pinned && !(await closeTab(t.path))) break })() })
     c.command({ id: "project.closeSaved", title: "Kaydedilmiş sekmeleri kapat", run: () => { const p = untrack(project); if (!p) return; const dirty = new Set(p.dirty()); for (const t of open.peek()) if (!dirty.has(t.path) && !t.pinned) void closeTab(t.path) } })
-    c.command({ id: "project.closeAll", title: "Bütün sekmeleri kapat", run: () => void (async () => { for (const t of [...open.peek()]) if (!t.pinned) await closeTab(t.path) })() })
+    c.command({ id: "project.closeAll", title: "Bütün sekmeleri kapat", run: () => void (async () => { for (const t of [...open.peek()]) if (!t.pinned && !(await closeTab(t.path))) break })() })
     c.command({ id: "project.reveal", title: "Açık dosyayı gezginde göster", run: () => { follow.set(true); dock?.open("explorer") } })
     c.command({ id: "project.revert", title: "Dosyayı kaydedilmiş haline döndür", run: () => { const a = cur(); if (a) untrack(project)?.revert(a) } })
     c.command({ id: "project.compareSaved", title: "Kaydedilmiş hali ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; if (a && b) openDiff({ title: `${basename(a)}: kaydedilmiş ↔ şimdiki`, left: { path: a, text: untrack(b.saved) }, right: { path: a, text: untrack(b.text) } }) } })
@@ -633,6 +653,16 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
     panels: () => ["explorer", "search", "outline", ...activities().map((a) => `act:${a.id}`)],
     openPanel: (id: string) => { dock?.open(id) },
+    /** Open tabs (paths, in order). */
+    tabs: () => open().map((t) => t.path),
+    /** A new file with unsaved text in an editor tab (what a user makes with "Yeni dosya" and typing). */
+    newDirty: async (path: string, text: string) => { const p = untrack(project)!; await p.fs.writeFile(path, ""); await openFile(path); p.buffers.get(path)!.text.set(text); bufVersion.set(bufVersion.peek() + 1) },
+    /** Closes a tab the way its close mark does (a dirty one asks first). */
+    close: (path: string) => { void closeTab(path) },
+    /** A file's saved text. */
+    saved: (path: string) => untrack(project)?.buffers.get(path)?.saved.peek() ?? null,
+    /** Removes a file (the check's own, afterwards). */
+    remove: (path: string) => untrack(project)?.fs.rm(path),
     /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
     layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
   }
