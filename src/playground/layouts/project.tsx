@@ -670,7 +670,6 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     ...activities().slice().sort((a, b) => (a.order ?? 20) - (b.order ?? 20)).map((a) => ({ id: `act:${a.id}`, label: a.label, icon: <Icon of={a.icon as never} />, badge: () => { const n = a.badge?.(); return typeof n === "number" ? n || null : null } })),
     ...(activities().some((a) => a.id === "scm") ? [] : [{ id: "scm-soon", label: "Kaynak denetimi (git)", icon: <Icon of={gitBranch} />, onSelect: () => toast("Git (march/git) bu düzende Kaynak Denetimi olarak açılır; GitHub'dan klonla, değişiklikleri işle, gönder.") }]),
     { id: "outline", label: "Ana hat", icon: <Icon of={listIcon} /> },
-    { id: "project", label: "Proje", icon: <Icon of={packageBox} />, position: "end" as const, onSelect: () => (document.querySelector<HTMLElement>(".pj-project-menu button")?.click()) },
   ])
   const status = computed((): StatusItem[] => {
     const p = project(), a = active(), errs = allProblems().filter((x) => x.error).length, warns = allProblems().length - errs
