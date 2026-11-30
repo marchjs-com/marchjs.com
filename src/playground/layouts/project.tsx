@@ -17,7 +17,6 @@ import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list 
 import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
-import { createPackages } from "../project/packages-panel.tsx"
 import { sizesOf } from "../project/packages.ts"
 import { openBuildOutput } from "../output.tsx"
 import { createLanguages, type LangStore, type LangSet } from "../languages.tsx"
@@ -29,9 +28,8 @@ import type { IdeJson } from "../ide.ts"
 import { nameRange, offsetOf } from "../project/text.ts"
 import { readLf, openProject, readRecents, reopen, forgetRecent, starter, isBinaryPath, type Project, type ProjectOrigin, type Buffer } from "../project/model.ts"
 import { Explorer } from "../project/explorer.tsx"
-import { SearchPanel } from "../project/search.tsx"
-import { viewersPlugin } from "../project/viewers.tsx"
-import { projectShell } from "../project/terminal.ts"
+import { viewersPlugin } from "../project/file-types.tsx"
+import { late, lateView } from "../project/late.tsx"
 import { kindOf } from "../project/file-icons.ts"
 import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
@@ -129,7 +127,7 @@ const buildNow = async (typed = false): Promise<void> => {
     const files = await p.sources({ typed })
     if (!(entry in files)) { print(`[${stamp()}] ✖ Giriş dosyası yok: ${entry} (march.project.json › entry)`, "error"); lastBuildOk.set(false); return }
     lastInputs = { files, entry }
-    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release", packages: untrack(packages.deps) })
+    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release", packages: untrack(deps) })
     if (!r) return
     lastBuildOk.set(r.ok)
     if (r.ok) { lastMap = r.map; lastBuild.set(r); await draw(r.code) }
@@ -137,8 +135,14 @@ const buildNow = async (typed = false): Promise<void> => {
 }
 let buildTimer: ReturnType<typeof setTimeout> | undefined
 const scheduleBuild = (ms = 300): void => { clearTimeout(buildTimer); buildTimer = setTimeout(() => void buildNow(), ms) }
-// the project's third-party packages (march.project.json › dependencies): into the bundle, their types to the editor
-const packages = createPackages({ project: () => project(), inputs: () => lastBuild()?.inputs, ts: () => (kitReady(), tsSvc), changed: () => scheduleBuild(50) })
+// the project's third-party packages (march.project.json › dependencies): into the bundle; the Paketler panel and the
+// packages' types (packages-panel.tsx) come with the late panels, loaded as soon as a project has a package
+const deps = computed((): Readonly<Record<string, string>> => project()?.manifest()?.dependencies ?? {})
+type Packages = ReturnType<Awaited<ReturnType<typeof late>>["createPackages"]>
+let pkgs: Packages | null = null
+const packagesOf = (m: Awaited<ReturnType<typeof late>>): Packages => (pkgs ??= m.createPackages({ project: () => project(), inputs: () => lastBuild()?.inputs, ts: () => (kitReady(), tsSvc), changed: () => scheduleBuild(50) }))
+const packages = async (): Promise<Packages> => packagesOf(await late())
+effect(() => { if (Object.keys(deps()).length) void packages() })
 
 // ------------------------------------------------------------------------------------------------- problems
 const problemsBy = signal<Record<string, readonly IdeProblem[]>>({})
@@ -564,8 +568,12 @@ const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope}
   </div>
   {runErrors.Box}
 </AppPreview>
-const shell = projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
-const terminalPanel = () => <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
+// the shell's commands (terminal.ts) come with the late panels: made the first time the Terminal is shown
+let shell: ReturnType<Awaited<ReturnType<typeof late>>["projectShell"]> | null = null
+const terminalPanel = lateView((m) => {
+  shell ??= m.projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
+  return <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
+})
 // the Console's tools (preview-host.tsx › ConsoleTools, as in layout: component): Debug / Release, the last build's
 // languages over the output, its files
 const buildMode = buildModeSignal("sc.project.buildMode")
@@ -575,7 +583,7 @@ let lastInputs: { files: Record<string, string>; entry: string } | null = null
 const showOutput = async (): Promise<void> => {
   if (!lastInputs) return
   const release = untrack(buildMode.mode) === "release"
-  const b = await builder.build(lastInputs.files, lastInputs.entry, { release, packages: untrack(packages.deps) })
+  const b = await builder.build(lastInputs.files, lastInputs.entry, { release, packages: untrack(deps) })
   if (!b?.ok) return
   await openBuildOutput({ build: b, name: untrack(project)?.manifest()?.name ?? "project", entry: lastInputs.entry, js: builder.js, release, minify: builder.minify,
     languages: untrack(() => Object.fromEntries(Object.keys(languages.langs()).map((c) => [c, languages.langFile(c)]))) })
@@ -640,7 +648,7 @@ const ai = aiPlugin({ context: aiContext, apply: aiApply, open: (id) => dock?.op
 
 const BASE: AppPanel[] = [
   { id: "explorer", title: "Gezgin", icon: filesIcon, content: explorer, min: [180, 120] },
-  { id: "search", title: "Ara", icon: searchIcon, content: () => <SearchPanel project={() => project()} scope={() => searchScope()} setScope={(d) => searchScope.set(d)} focusToken={() => searchFocus()} open={(path, range) => void openFile(path, { range })} /> },
+  { id: "search", title: "Ara", icon: searchIcon, content: lateView((m) => h(m.SearchPanel, { project: () => project(), scope: () => searchScope(), setScope: (d: string) => searchScope.set(d), focusToken: () => searchFocus(), open: (path: string, range?: { from: number; to: number }) => void openFile(path, { range }) } as never)) },
   { id: "outline", title: "Ana hat", icon: listIcon, content: outlinePanel },
   { id: "preview", title: "Önizleme", icon: monitor, content: preview },
   { id: "problems", title: "Problemler", icon: alertTriangle, badge: () => allProblems().length || null, content: () => <ProblemsPanel problems={() => allProblems()} onPick={(p) => void openFile(p.file, { range: { from: p.from, to: p.to } })} /> },
@@ -649,7 +657,7 @@ const BASE: AppPanel[] = [
   // lang.json: the project's languages (the default texts of the last build, the languages in lang/, the AI's)
   { id: "langs", title: "Diller", icon: globe, place: { near: "output" } as never, content: () => languages.Panel() },
   // march.project.json › dependencies: npm packages (ESM from jsDelivr, bundled into the app)
-  { id: "packages", title: "Paketler", icon: packageBox, place: { near: "output" } as never, content: () => packages.Panel() },
+  { id: "packages", title: "Paketler", icon: packageBox, place: { near: "output" } as never, content: lateView((m) => packagesOf(m).Panel()) },
 ]
 const tabPanels = computed((): AppPanel[] => {
   const p = project()
@@ -789,13 +797,13 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
     },
     /** The project's packages (name → version); adding one as the panel's Ekle does (returns its error, "" when added); removing one. */
-    packages: () => ({ ...untrack(packages.deps) }),
-    addPackage: (spec: string) => packages.add(spec),
-    removePackage: (name: string) => packages.remove(name),
+    packages: () => ({ ...untrack(deps) }),
+    addPackage: async (spec: string) => (await packages()).add(spec),
+    removePackage: async (name: string) => (await packages()).remove(name),
     /** Whether the packages' types reached the TS service. */
-    packageTypes: () => packages.typesReady().then(() => true),
+    packageTypes: async () => { await (await packages()).typesReady(); return true },
     /** Builds a file of the project as the entry (with the packages): whether it built, the bytes each package put in. */
-    buildFile: async (path: string) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(packages.deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
+    buildFile: async (path: string) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
     /** What completion offers at `caret` in `path` holding `text`: each item's label and the import line it adds. */
     complete: async (path: string, text: string, caret: number) => { const r = await tsSvc?.complete(path, { value: text, caret, before: text.slice(0, caret), forced: true, typed: "" } as never); return (r?.items ?? []).map((i) => ({ label: i.label, head: (i as { head?: string }).head ?? null })) },
     /** The Ctrl+. fixes for "cannot find name" between `from` and `to`: each fix's inserted text. */
