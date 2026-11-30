@@ -10,13 +10,16 @@ import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot } from "march"
 import { appUrl } from "march/base"
 import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
-import { AppUI, AppPreview, definePlugin, vaultPlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
+import { AppUI, AppPreview, definePlugin, vaultPlugin, aiPlugin, type AiService, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
-import { Icon, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
-import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, type FileSystem } from "march/fs"
+import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
+import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
-import { createBuilder } from "../build.ts"
+import { createBuilder, type BuildResult } from "../build.ts"
+import { openBuildOutput } from "../output.tsx"
+import { createLanguages, type LangStore, type LangSet } from "../languages.tsx"
+import { aiSystem, aiReference } from "../ai-reference.ts"
 import { ProblemsPanel, lineColOf, type IdeProblem } from "../problems-panel.tsx"
 import { QuickPick, type PickItem } from "../quick-pick.tsx"
 import { idle } from "../march-ide.tsx"
@@ -29,7 +32,7 @@ import { viewersPlugin, TEXT } from "../project/viewers.tsx"
 import { projectEditors } from "../project/editors.tsx"
 import { projectShell } from "../project/terminal.ts"
 import { kindOf } from "../project/file-icons.ts"
-import { createPreviewHost, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
+import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 import { installScm } from "../project/scm.tsx"
 
@@ -67,6 +70,31 @@ const lastBuildOk = signal<boolean | null>(null)
 const autoRun = signal(true)
 /** The last good build's source map (an error's place in the project's files). */
 let lastMap: string | undefined
+/** The last good build (its texts are the project's default language; "Son derlemeyi göster" shows its files). */
+const lastBuild = signal<BuildResult | null>(null)
+let aiSvc: AiService | null = null
+// the project's languages (languages.tsx, shared with layout: component): its own files, lang/<code>.json, so they go
+// with the project (zip, git); the default is every text the last build found across the project's files
+const langStore: LangStore = {
+  read: async () => {
+    const p = untrack(project), out: LangSet = {}
+    if (!p) return out
+    for (const e of await p.fs.readdir("/lang").catch(() => [])) {
+      const m = /^([a-z]{2,3}(?:-[a-z0-9]{2,8})*)\.json$/.exec(e.name)
+      if (m) { try { out[m[1]!] = JSON.parse(await readText(p.fs, `/lang/${e.name}`)) as Record<string, string> } catch { /* a half-written file: left out */ } }
+    }
+    return out
+  },
+  write: async (v) => {
+    const p = untrack(project)
+    if (!p) return
+    const had = await p.fs.readdir("/lang").catch(() => [])
+    for (const e of had) if (/\.json$/.test(e.name) && !(e.name.slice(0, -5) in v)) await p.fs.rm(`/lang/${e.name}`)
+    for (const [code, texts] of Object.entries(v)) await p.fs.writeFile(`/lang/${code}.json`, JSON.stringify(texts, null, 2) + "\n")
+  },
+}
+const languages = createLanguages({ store: langStore, texts: () => lastBuild()?.texts ?? [], key: () => project()?.key ?? "", title: () => project()?.title() ?? "",
+  print: (text, tone) => print(`[${stamp()}] ${text}`, tone), ai: () => aiSvc })
 const runErrors = createRunErrors({ map: () => lastMap, has: (f) => !!untrack(project)?.paths().some((e) => e.path === "/" + f), go: (f, line) => void openFile("/" + f, { line }) })
 const drawn = signal(false)
 let lastCode = ""
@@ -83,6 +111,9 @@ const draw = async (code: string): Promise<void> => {
     const r = await host.runtime(), root = host.root()
     if (code !== lastCode || !root) return
     const name = await r.runApp(code, root)
+    // the preview's language (lang/<code>.json): its texts over the code's own
+    const lang = untrack(languages.previewLang)
+    r.setLanguage(lang || null, lang ? untrack(() => languages.langFile(lang)) : null)
     drawn.set(true)
     print(`[${stamp()}] Önizleme çizildi (${name}) · ${Math.round(performance.now() - t0)} ms`, "success")
   } catch (e) {
@@ -99,10 +130,11 @@ const buildNow = async (typed = false): Promise<void> => {
   try {
     const files = await p.sources({ typed })
     if (!(entry in files)) { print(`[${stamp()}] ✖ Giriş dosyası yok: ${entry} (march.project.json › entry)`, "error"); lastBuildOk.set(false); return }
-    const r = await builder.build(files, entry)
+    lastInputs = { files, entry }
+    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release" })
     if (!r) return
     lastBuildOk.set(r.ok)
-    if (r.ok) { lastMap = r.map; await draw(r.code) }
+    if (r.ok) { lastMap = r.map; lastBuild.set(r); await draw(r.code) }
   } finally { building.set(false) }
 }
 let buildTimer: ReturnType<typeof setTimeout> | undefined
@@ -524,8 +556,8 @@ const outlinePanel = () => {
       </button></li>)}</ul>
     : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
 }
-const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system"), previewLang = signal("")
-const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={() => [{ value: "", label: "Varsayılan Dil" }]}
+const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system")
+const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={languages.previewLang} languages={() => languages.languageList()}
   tools={<>
     <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
     <IconButton icon={zap} size="sm" variant={() => (autoRun() ? "secondary" : "ghost")} pressed={autoRun} label="Kaydedince çalıştır" onClick={() => autoRun.set(!autoRun.peek())} />
@@ -539,7 +571,77 @@ const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope}
 </AppPreview>
 const shell = projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
 const terminalPanel = () => <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
-const outputPanel = () => ideConsole.Panel({})
+// the Console's tools (preview-host.tsx › ConsoleTools, as in layout: component): Debug / Release, the last build's
+// languages over the output, its files
+const buildMode = buildModeSignal("sc.project.buildMode")
+const consoleLangs = signal(false)
+/** What the last build was made of (the output builds it again in the chosen kind). */
+let lastInputs: { files: Record<string, string>; entry: string } | null = null
+const showOutput = async (): Promise<void> => {
+  if (!lastInputs) return
+  const release = untrack(buildMode.mode) === "release"
+  const b = await builder.build(lastInputs.files, lastInputs.entry, { release })
+  if (!b?.ok) return
+  await openBuildOutput({ build: b, name: untrack(project)?.manifest()?.name ?? "project", entry: lastInputs.entry, js: builder.js, release, minify: builder.minify,
+    languages: untrack(() => Object.fromEntries(Object.keys(languages.langs()).map((c) => [c, languages.langFile(c)]))) })
+}
+const outputPanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? languages.Panel() : null),
+  tools: <ConsoleTools mode={buildMode.mode} hasBuild={() => !!lastBuild()} showOutput={() => void showOutput()} langs={consoleLangs} toggleLangs={() => consoleLangs.set(!consoleLangs.peek())}
+    setMode={(m) => { if (!buildMode.set(m)) return; print(`[${stamp()}] ${m === "release" ? "📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş" : "🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için)"}`, "info"); scheduleBuild(0) }} /> })
+
+// ------------------------------------------------------------------------------------------------- the AI
+// the user's own AI (march-app-ui's vault and AI plugins, as in layout: component): keys encrypted in this browser,
+// requests from here to the provider. It knows the project: the file in front, the list of every file, and the full
+// text of the files a message names or the file in front imports; a code block goes into the file in front, or into
+// the file its first line names (`// file: src/x.tsx`, made when it is new), as an edit you can undo and save.
+const AI_SYSTEM = aiSystem("The workspace is a multi-file March Project: march.project.json names its entry (its default export is the app the preview draws); files import each other with relative paths (./data/x.ts). A message brings the project's file list and the files it is about.\nWhen you change a file, reply with the WHOLE file in one fenced code block whose first line is a comment naming it (// file: src/path.tsx); several files: one block each. A new file is made from such a block. Then a short list of what changed. Keep answers short and concrete.")
+const aiContext = () => {
+  const file = untrack(active), b = file ? untrack(project)?.buffers.get(file) : undefined
+  const ta = document.activeElement
+  const selection = ta instanceof HTMLTextAreaElement && ta.classList.contains("m-ced-input") && ta.selectionEnd > ta.selectionStart ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : undefined
+  const problems = untrack(allProblems).filter((p) => p.file === file).map((p) => `${relative("/", p.file)}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`)
+  const e = runErrors.current()
+  return { file: file ? relative("/", file) : undefined, code: b ? untrack(b.text) : undefined, selection, problems, error: e ? [e.title, ...e.frames.map((f) => `  at ${f.fn} (${f.file}:${f.line})`)].join("\n") : undefined }
+}
+/** What the model reads besides March's docs: the project's files, and the text of those the message or the file in front is about. */
+const aiProject = async (text: string): Promise<string> => {
+  const p = untrack(project)
+  if (!p) return ""
+  const all = untrack(p.paths).filter((e) => !e.dir).map((e) => relative("/", e.path))
+  const front = untrack(active), frontText = front ? untrack(p.buffers.get(front)?.text ?? (() => "")) : ""
+  const imported = [...frontText.matchAll(/from\s+["'](\.{1,2}\/[^"']+)["']/g)].map((m) => relative("/", join(dirname(front ?? "/"), m[1]!)))
+  const named = all.filter((f) => text.includes(f) || text.includes(basename(f)))
+  const pick = [...new Set([...named, ...imported])].filter((f) => all.includes(f) && "/" + f !== front)
+  let budget = 60_000
+  const parts: string[] = []
+  for (const f of pick) {
+    const t = await readLf(p.fs, "/" + f).catch(() => "")
+    if (t.length > budget) continue
+    budget -= t.length
+    parts.push(`--- ${f}\n${t}`)
+  }
+  return [`Project files (${all.length}):\n${all.join("\n")}`, ...parts].join("\n\n")
+}
+/** A code block into a file: the one its first line names (made when new), else the file in front. */
+const aiApply = (file: string, code: string): void => {
+  const named = /^\s*\/\/\s*file:\s*(\S+)\s*\n/.exec(code)
+  const target = "/" + (named ? named[1]! : file).replace(/^\/+/, "")
+  const body = named ? code.slice(named[0].length) : code
+  void (async () => {
+    const p = untrack(project)
+    if (!p) return
+    if (!(await p.fs.stat(target))) await p.fs.writeFile(target, "")
+    await openFile(target)
+    const b = p.buffers.get(target)
+    if (!b) return
+    // the file's text: its editor follows it and keeps the change as one step (Ctrl+Z takes it back); saving builds
+    b.text.set(body)
+    bufVersion.set(bufVersion.peek() + 1)
+    print(`[${stamp()}] ✨ AI önerisi ${relative("/", target)} dosyasına yazıldı (kaydedince derlenir; Ctrl+Z geri alır)`, "success")
+  })()
+}
+const ai = aiPlugin({ context: aiContext, apply: aiApply, open: (id) => dock?.open(id), system: AI_SYSTEM, panel: { place: { near: "output" } },
+  reference: async (text) => [await aiReference(text), await aiProject(text)].filter(Boolean).join("\n\n") })
 
 const BASE: AppPanel[] = [
   { id: "explorer", title: "Gezgin", icon: filesIcon, content: explorer, min: [180, 120] },
@@ -549,6 +651,8 @@ const BASE: AppPanel[] = [
   { id: "problems", title: "Problemler", icon: alertTriangle, badge: () => allProblems().length || null, content: () => <ProblemsPanel problems={() => allProblems()} onPick={(p) => void openFile(p.file, { range: { from: p.from, to: p.to } })} /> },
   { id: "output", title: "Çıktı", icon: fileText, content: outputPanel },
   { id: "terminal", title: "Terminal", icon: terminalIcon, content: terminalPanel },
+  // lang.json: the project's languages (the default texts of the last build, the languages in lang/, the AI's)
+  { id: "langs", title: "Diller", icon: globe, place: { near: "output" } as never, content: () => languages.Panel() },
 ]
 const tabPanels = computed((): AppPanel[] => {
   const p = project()
@@ -630,6 +734,8 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
+  // the preview follows the language picked (no build: the runtime writes the texts again in place)
+  effect(() => { const lang = languages.previewLang(), file = lang ? languages.langFile(lang) : null; void host.pending()?.then((r) => r.setLanguage(lang || null, file)) })
   // the outline (panel, Ctrl+Shift+O): read again when the file in front changes, a moment after typing stops (the offsets follow the text)
   let outlineTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => { const a = active(); bufVersion(); kitReady(); if (a) project()?.buffers.get(a)?.text(); clearTimeout(outlineTimer); outlineTimer = setTimeout(() => void readOutline(), 250) })
@@ -659,7 +765,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     buildOk: () => lastBuildOk(),
     runError: () => runErrors.current()?.title ?? null,
     /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
-    panels: () => ["explorer", "search", "outline", ...activities().map((a) => `act:${a.id}`)],
+    panels: () => ["explorer", "search", "outline", "langs", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
     openPanel: (id: string) => { dock?.open(id) },
     /** Hides a panel the way its group's collapse button does; whether a panel is on screen (the dock's layout). */
     collapsePanel: (id: string) => { dock?.collapse(id) },
@@ -691,6 +797,10 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
       return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
     },
+    /** What completion offers at `caret` in `path` holding `text`: each item's label and the import line it adds. */
+    complete: async (path: string, text: string, caret: number) => { const r = await tsSvc?.complete(path, { value: text, caret, before: text.slice(0, caret), forced: true, typed: "" } as never); return (r?.items ?? []).map((i) => ({ label: i.label, head: (i as { head?: string }).head ?? null })) },
+    /** The Ctrl+. fixes for "cannot find name" between `from` and `to`: each fix's inserted text. */
+    fixes: async (path: string, text: string, from: number, to: number) => ((await tsSvc?.fixes(path, text, from, to, [2304])) ?? []).map((x) => x.edits.map((e) => e.text).join("")),
     /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
     layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
   }
@@ -698,8 +808,9 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
 
   const PLUGINS = [
     tabCommands,
-    // the user's encrypted vault: git tokens (GitHub) are kept there, never in the project
-    vaultPlugin({ panel: false }),
+    // the user's encrypted vault (AI keys, git tokens) with its panel, and the AI chat that knows the project
+    vaultPlugin({ panel: { place: { near: "output" } } }),
+    ai,
     typeScriptPlugin({ worker: appUrl("playground/ts-worker.js"), typescript: appUrl("playground/ts/typescript.js"), lib: appUrl("playground/ts/"),
       // the project's other files, so an import of ./data/x.ts is known (read once when the service starts)
       env: async () => { const p = untrack(project); const out: Record<string, string> = { "/march-project-assets.d.ts": ASSET_TYPES }; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
@@ -766,7 +877,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       status={<StatusBar items={status} label="Durum" />}
       panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v3" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
       onClose={(id: string) => { const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
-      kit={(k: AppKit) => { kit = k; tsSvc = k.service<TypeScriptService>("typescript") ?? null; kitReady.set(kitReady.peek() + 1) }} />
+      kit={(k: AppKit) => { kit = k; tsSvc = k.service<TypeScriptService>("typescript") ?? null; aiSvc = k.service<AiService>("ai") ?? null; kitReady.set(kitReady.peek() + 1) }} />
     {() => (open().length ? null : project() && !opening() ? <div class="pj-hint" role="note"><Icon of={fileText} /><span>Gezginden bir dosya seç ya da Ctrl+P ile ara</span></div> : null)}
   </div>
 }

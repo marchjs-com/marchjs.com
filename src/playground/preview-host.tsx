@@ -8,8 +8,8 @@
 //   const r = await host.runtime()       // waits for the frame (off screen when no panel shows it yet)
 import { signal, untrack, onCleanup } from "march";
 import { appUrl } from "march/base";
-import { IconButton, Terminal, type TerminalApi } from "march/ui";
-import { x as xIcon, image, video } from "march/icons";
+import { IconButton, Button, Segmented, Terminal, type TerminalApi } from "march/ui";
+import { x as xIcon, image, video, globe, history } from "march/icons";
 import type { ConsoleEvent, Probe, TestResult } from "./preview-runtime.ts";
 import { parseSourceMap, originalAt, blobFrames, type SourceMap } from "./source-map.ts";
 import { capturePicture, startRecording } from "./capture.ts";
@@ -309,6 +309,24 @@ export function createConsole(o: { onUncaught?: (err: unknown) => void } = {}): 
     </div>,
   };
   return c;
+}
+
+/** The Console's tools, the same in every workspace: the build's kind (Debug keeps source places and names for the
+ * tools; Release is what an app ships), the last build's languages over the output (the globe), and the last build's
+ * files ("Son derlemeyi göster"). */
+export function ConsoleTools(p: { mode: () => "debug" | "release"; setMode: (m: "debug" | "release") => void; langs: () => boolean; toggleLangs: () => void; hasBuild: () => boolean; showOutput: () => void }) {
+  return <>
+    <Segmented size="sm" class="sc-build-mode" aria-label="Derleme türü" value={p.mode()} onChange={(v: unknown) => p.setMode(v === "release" ? "release" : "debug")}
+      options={[{ value: "debug", label: "Debug", hint: "Kaynak yerleri ve adlar derlemede: Alt+tık, Tepki, hata satırları" }, { value: "release", label: "Release", hint: "Dosya adı, kaynak yeri, hata ayıklama bilgisi yok; küçültülmüş" }]} />
+    <IconButton icon={globe} size="sm" variant="raised" pressed={() => p.langs()} disabled={() => !p.hasBuild()}
+      label={() => (p.langs() ? "Derleme çıktısına dön" : "Son derlemenin dilleri")} onClick={p.toggleLangs} />
+    <Button size="sm" variant="secondary" icon={history} class="sc-console-out" disabled={() => !p.hasBuild()} onClick={() => p.showOutput()}>Son derlemeyi göster</Button>
+  </>;
+}
+/** The build's kind, kept in this browser under `key`. */
+export function buildModeSignal(key: string) {
+  const s = signal<"debug" | "release">((() => { try { return localStorage.getItem(key) === "release" ? "release" : "debug"; } catch { return "debug"; } })());
+  return { mode: s, set: (m: "debug" | "release"): boolean => { if (m === s.peek()) return false; s.set(m); try { localStorage.setItem(key, m); } catch { /* private mode */ } return true; } };
 }
 
 // ------------------------------------------------------------------------------------------------------- run errors
