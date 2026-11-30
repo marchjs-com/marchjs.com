@@ -24,7 +24,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const status = signal<{ text: string; error?: boolean } | null>({ text: "Önizleme hazırlanıyor…" })
   let lastError = ""
   const builder = createBuilder((text, tone) => { if (tone === "error") lastError = text.replace(/^\[[^\]]*\]\s*/, "") })
-  const host = <div class="ex-preview" /> as HTMLElement
+  const host = (<div class="ex-preview" />) as HTMLElement
   let runtime: Promise<{ r: Runtime; root: HTMLElement }> | null = null
   const loadRuntime = (): Promise<{ r: Runtime; root: HTMLElement }> => (runtime ??= new Promise((done) => {
     const frame = document.createElement("iframe")
@@ -58,7 +58,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
     clearTimeout(timer)
     timer = setTimeout(() => void draw(), 350)
   })
-  const box = <div class="ex-ide" role="group" aria-label={props.label}>
+  const box = (<div class="ex-ide" role="group" aria-label={props.label}>
     <div class="ex-code">
       <Tabs label={`${props.label}: dosyalar`} tabs={props.files.map((f) => ({ id: f.name, label: f.name, content: () =>
         <CodeEditor value={texts.get(f.name)!} lang={ext(f.name)} message={false} aria-label={f.name} /> }))} />
@@ -67,7 +67,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
       {host}
       {() => { const s = status(); return s ? <p class={s.error ? "ex-status is-error" : "ex-status"} role={s.error ? "alert" : "status"}>{s.text}</p> : null }}
     </div>
-  </div> as HTMLElement
+  </div>) as HTMLElement
   const io = new IntersectionObserver((entries) => {
     if (!entries.some((e) => e.isIntersecting)) return
     io.disconnect()
