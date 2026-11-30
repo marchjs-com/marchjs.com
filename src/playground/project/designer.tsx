@@ -1,40 +1,41 @@
-// The design view of a .tsx file in layout: "project" (march/designer). Every .tsx / .jsx tab gets a switch in its
-// own bar: Kod (the code editor, as before: the default), Tasarım (the page as a canvas with the inspector beside it)
-// and Yan yana (code and canvas side by side). The palette ("Bileşenler") and the layers ("Katmanlar") are activities
-// of the side bar, for the design tab in front. Design actions are plain edits of the file's text (the editor, the
-// dirty dot, save, Source Control and the preview see them as typing), so the developer can always go back to the
-// code and keep writing by hand: the canvas, the layers and the inspector follow the text.
+// "Tasarım modu" in layout: "project": march/designer's designModePlugin, added to the layout's plugin kit the first
+// time it is opened (the toolbar's design button, Ctrl+Shift+D or the command palette). It opens full width over the
+// editor and the preview: palette and layers | the compiled page itself (the same bundle the preview runs, in its own
+// frame) | Özellikler. It designs the .tsx file in front (or one picked in its bar); design actions are plain edits
+// of that file's text (the editor, the dirty dot, save, Source Control and the preview see them as typing), the page
+// rebuilds from the typed text, and typing in the code editor flows back into the design.
 // The palette is generated from the site's catalog (cards.gen.ts, written from March's published data on every build:
 // every component with its Turkish page title, its March name and the subpath that exports it), so a new component
 // appears by itself; the inspector reads the same props tables as the
 // API reference (public/comp/<category>.json). march/designer loads with the first design view (its own chunk).
 import "./designer.css"
-import { signal, computed, effect, untrack, onCleanup } from "march"
+import { signal, effect, untrack } from "march"
 import { appUrl } from "march/base"
-import { Segmented, Empty, Spinner } from "march/ui"
-import { layers as layersIcon, grid as gridIcon } from "march/icons"
-import type { AppKit, AppFile, FileType } from "march/app-ui"
+import { toast } from "march/ui"
+import type { AppKit, AppFile, DockApi } from "march/app-ui"
+import { hotkeys } from "march/managers"
 import { createPreviewHost } from "../preview-host.tsx"
 import { TOPIC_PAGES } from "../../topics.ts"
 import { cards } from "../../catalog/cards.gen.ts"
-import { registerActivity } from "./types.ts"
 import type { Project } from "./model.ts"
 
 type DesignerMod = typeof import("march/designer")
-type Designer = ReturnType<DesignerMod["createDesigner"]>
 type PaletteItem = import("march/designer").PaletteItem
 type PropInfo = import("march/designer").PropInfo
 
 export interface DesignHost {
   project: () => Project | null;
-  /** The IDE's plugin kit (its file types: the code editor this view keeps for "Kod"). */
+  /** The layout's plugin kit (the design plugin is added to it). */
   kit: () => AppKit | null;
+  dock: () => DockApi | null;
+  /** The .tsx file in front, as the editor holds it (its typed text), or null. */
+  file: () => AppFile | null;
+  /** Opens a file (the bar's file picker; "show in code" with a line). */
+  openFile: (path: string, o?: { line?: number }) => void;
   /** The last bundle drawn in the preview (the canvas runs the same). */
   code: () => string;
-  /** Builds the project from what is typed in the editors (the design's edits) and draws it. */
+  /** Builds the project from what is typed in the editors and draws it. */
   build: () => void;
-  /** Opens a file at a line (the code of a selected element). */
-  openFile: (path: string, o: { line?: number }) => void;
 }
 
 let mod: Promise<DesignerMod> | null = null
@@ -107,131 +108,49 @@ const propsOf = async (name: string): Promise<readonly PropInfo[]> => {
   return propsFromTable(t?.props ?? [])
 }
 
-// ------------------------------------------------------------------------------------------------- the design tab
-type Mode = "code" | "design" | "split"
-const MODE_KEY = "sc.design.mode"
-const readModes = (): Record<string, Mode> => { try { return JSON.parse(localStorage.getItem(MODE_KEY) ?? "{}") as Record<string, Mode> } catch { return {} } }
-/** The designer of the design tab in front (the palette and layers activities show it). */
-const front = signal<Designer | null>(null)
-const mods = signal<DesignerMod | null>(null)
-
-/** A .tsx tab: the bar (Kod / Tasarım / Yan yana) over the code editor and, once asked, the canvas + inspector. */
-function DesignTab(props: { file: AppFile; codeType: () => FileType | null; host: DesignHost }) {
-  const f = props.file
-  const mode = signal<Mode>(readModes()[f.path] ?? "code")
-  const setMode = (m: Mode): void => {
-    mode.set(m)
-    try { localStorage.setItem(MODE_KEY, JSON.stringify({ ...readModes(), [f.path]: m })) } catch { /* private mode */ }
-  }
-  const designing = computed(() => mode() !== "code")
-  const designer = signal<Designer | null>(null)
-  // the canvas: its own frame running the project's last bundle (the same as the preview's)
-  const canvasHost = createPreviewHost({ title: "Tasarım tuvali", allow: "clipboard-write", idle: 0, onReload: () => void draw() })
-  let box: HTMLElement | null = null
+// ------------------------------------------------------------------------------------------------- the plugin
+/** Adds "Tasarım modu" to layout: "project"; `open()` shows it (loading march/designer the first time). */
+export function installDesigner(host: DesignHost): { open: () => void; dispose: () => void } {
+  // the canvas: its own frame running the project's last bundle (the same build as the preview)
+  const canvasHost = createPreviewHost({ title: "Tasarım tuvali: derlenmiş sayfa", allow: "clipboard-write", idle: 0, onReload: () => void draw() })
+  const box = <div class="pj-design-frame" /> as HTMLElement
+  let attached = false
   const draw = async (): Promise<void> => {
-    const code = untrack(props.host.code)
-    if (!code || !box) return
-    try { const r = await canvasHost.runtime(), root = canvasHost.root(); if (root && code === untrack(props.host.code)) await r.runApp(code, root) } catch { /* the preview's Output shows the error */ }
+    const code = untrack(host.code)
+    if (!code || !attached) return
+    try { const r = await canvasHost.runtime(), root = canvasHost.root(); if (root && code === untrack(host.code)) await r.runApp(code, root) } catch { /* the Output panel shows the error */ }
   }
-  onCleanup(() => canvasHost.dispose())
-  // the design is made the first time it is asked for (march/designer loads then)
-  effect(() => {
-    if (!designing() || untrack(designer)) return
-    void loadDesigner().then((m) => {
-      mods.set(m)
-      const d = m.createDesigner({ file: { path: f.path, text: f.text, set: f.set }, palette: loadPalette(), props: propsOf, storageKey: "sc.design.favorites" })
-      designer.set(d)
-      if (untrack(designing)) front.set(d)
-    })
-  })
-  effect(() => { const d = designer(); if (designing() && d) front.set(d); else if (untrack(front) === d) front.set(null) })
-  onCleanup(() => { if (untrack(front) === untrack(designer)) front.set(null) })
-  // the canvas follows the bundle; a design edit (or typing while the canvas shows) builds again from the typed text
-  effect(() => { props.host.code(); if (designing()) untrack(() => void draw()) })
-  let buildTimer: ReturnType<typeof setTimeout> | undefined
-  let seen = untrack(f.text)
-  effect(() => {
-    const t = f.text()
-    if (!designing() || t === seen) return
-    seen = t
-    clearTimeout(buildTimer); buildTimer = setTimeout(() => props.host.build(), 220)
-  })
-  onCleanup(() => clearTimeout(buildTimer))
-  // "show in code": the side-by-side view with the caret on the element
-  effect(() => {
-    const d = designer(), x = d?.reveal()
-    if (!d || !x) return
-    untrack(() => { d.reveal.set(null); if (mode.peek() === "design") setMode("split"); props.host.openFile(f.path, { line: x.line }) })
-  })
-
-  // the code editor's caret (its textarea) → the element written there, selected in the design
-  const caretToDesign = (e: Event): void => {
-    const t = e.target as HTMLTextAreaElement | null, d = untrack(designer), m = untrack(mods)
-    if (!d || !m || mode.peek() !== "split" || t?.tagName !== "TEXTAREA") return
-    const x = m.nodeAtOffset(untrack(d.doc), t.selectionStart ?? 0)
-    if (x && untrack(d.selected)[0] !== x) d.select(x)
-  }
-  const code = untrack(() => props.codeType()?.mount(f) ?? <pre class="m-app-plain">{() => f.text()}</pre>)
-  return <div class={() => `pj-design is-${mode()}`}>
-    <div class="pj-design-bar" role="toolbar" aria-label="Görünüm">
-      <Segmented size="sm" aria-label="Görünüm" value={mode} onChange={(m: unknown) => setMode(m as Mode)}
-        options={[{ value: "code", label: "Kod" }, { value: "design", label: "Tasarım" }, { value: "split", label: "Yan yana" }]} />
-      {() => (designing() ? <span class="pj-design-hint">Sürükle bırak · çift tıkla metni düzenle · Del sil · Ctrl+D çoğalt · Ctrl+Z geri al</span> : null)}
-    </div>
-    <div class="pj-design-body">
-      {/* in "Yan yana" the caret selects: the element under the code editor's caret is selected on the canvas */}
-      <div class="pj-design-code" on:pointerup={caretToDesign} on:keyup={caretToDesign}>{code}</div>
-      {() => {
-        if (!designing()) return null
-        const d = designer(), m = mods()
-        if (!d || !m) return <div class="pj-design-wait" role="status"><Spinner size="sm" decorative /><span>Tasarımcı yükleniyor…</span></div>
-        return untrack(() => {
-          const content = <div class="pj-design-frame" ref={(el: HTMLElement) => { box = el; canvasHost.attach(el); void draw() }} /> as HTMLElement
-          return <div class="pj-design-stage">
-            <m.DesignCanvas designer={d} content={content} file={f.path.replace(/^\/+/, "")} />
-            <aside class="pj-design-insp" aria-label="Denetçi"><m.DesignInspector designer={d} onApi={(name: string) => { const it = d.itemOf(name); if (it?.href) globalThis.open(it.href, "_blank", "noopener") }} /></aside>
-          </div>
-        })
-      }}
-    </div>
-  </div>
-}
-
-/** The palette / layers activity: the front design tab's, or a note on how to open one. */
-function Side(props: { part: "palette" | "layers" }) {
-  return <div class="pj-design-side">{() => {
-    const d = front(), m = mods()
-    if (!d || !m) return <Empty size="sm" title={props.part === "palette" ? "Tasarım görünümü kapalı" : "Katman yok"}>Bir .tsx dosyası aç ve sekmesinin çubuğunda Tasarım'ı seç: bileşenleri buradan sayfaya sürükle.</Empty>
-    return untrack(() => (props.part === "palette" ? <m.DesignPalette designer={d} categories={CATEGORIES} /> : <m.DesignLayers designer={d} />))
-  }}</div>
-}
-
-/** Adds the design view to layout: "project": the .tsx file type and the two activities. Returns the remover. */
-export function installDesigner(host: DesignHost): () => void {
-  const offs: (() => void)[] = []
-  offs.push(registerActivity({ id: "design-palette", label: "Bileşenler (tasarım)", icon: gridIcon, order: 30, render: () => <Side part="palette" /> }))
-  offs.push(registerActivity({ id: "design-layers", label: "Katmanlar (tasarım)", icon: layersIcon, order: 31, render: () => <Side part="layers" /> }))
-  // the file type: once the kit is there; the code editor it keeps is the best other type for the path
-  effect(() => {
-    const kit = host.kit()
-    if (!kit || kit.has("march.design")) return
-    untrack(() => kit.add({
-      id: "march.design",
-      title: "Tasarım görünümü",
-      activate(ctx) {
-        ctx.fileType({
-          id: "march-design", title: "Tasarım", priority: 50, match: /\.[jt]sx$/,
-          mount: (file: AppFile) => {
-            const codeType = (): FileType | null => {
-              let best: FileType | null = null
-              for (const t of kit.fileTypes()) if (t.id !== "march-design" && (typeof t.match === "function" ? t.match(file.path) : t.match.test(file.path)) && (!best || (t.priority ?? 0) > (best.priority ?? 0))) best = t
-              return best
-            }
-            return <DesignTab file={file} codeType={codeType} host={host} />
-          },
-        })
-      },
+  const page = (): Element => { if (!attached) { attached = true; canvasHost.attach(box); queueMicrotask(() => void draw()) } return box }
+  const stopDraw = effect(() => { host.code(); untrack(() => void draw()) })
+  const shown = signal(false)
+  let loading: Promise<void> | null = null
+  const ensure = (): Promise<void> => (loading ??= loadDesigner().then((m) => {
+    const kit = untrack(host.kit)
+    if (!kit) { loading = null; return }
+    kit.add(m.designModePlugin({
+      title: "Tasarım modu",
+      file: host.file,
+      files: () => (host.project()?.paths() ?? []).filter((e) => !e.dir && /\.[jt]sx$/.test(e.path)).map((e) => e.path),
+      pick: (path) => host.openFile(path),
+      page,
+      palette: loadPalette,
+      props: propsOf,
+      categories: CATEGORIES,
+      storageKey: "sc.design.favorites",
+      onEdit: () => host.build(),
+      reveal: (path, line) => { hide(); host.openFile(path, { line }) },
+      show: (id) => { shown.set(true); setTimeout(() => { const d = untrack(host.dock); d?.open(id); d?.focusMode(id) }, 0) },
+      hide: () => { untrack(host.dock)?.unfocus(); shown.set(false) },
     }))
-  })
-  return () => { for (const off of offs) off(); untrack(host.kit)?.remove("march.design"); front.set(null) }
+  }, (e: unknown) => { loading = null; toast(`Tasarım modu yüklenemedi: ${String((e as Error)?.message ?? e)}`, { kind: "danger" }) }))
+  const hide = (): void => { untrack(host.dock)?.unfocus(); shown.set(false) }
+  const open = (): void => {
+    if (!untrack(host.file)) toast("Önce tasarlanacak bir .tsx dosyası aç (ör. src/main.tsx)")
+    void ensure().then(() => untrack(host.kit)?.service<{ open(): void }>("design")?.open())
+  }
+  const offKey = hotkeys.bind("mod+shift+d", () => { if (untrack(shown)) hide(); else open() }, { inInputs: true, description: "Tasarım modu", group: "MarchIDE" })
+  return {
+    open,
+    dispose: () => { stopDraw(); offKey?.(); canvasHost.dispose(); untrack(host.kit)?.remove("march.design-mode") },
+  }
 }

@@ -13,7 +13,7 @@ import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Termi
 import { AppUI, AppPreview, definePlugin, vaultPlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
-import { Icon, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
+import { Icon, layers as layoutIcon, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
 import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder } from "../build.ts"
@@ -611,9 +611,14 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
-  // the design view of .tsx files (march/designer): a Kod / Tasarım / Yan yana switch in the tab, palette and layers
-  // as activities; its edits are typing in the buffer, so save, dirty and git work as before
-  onCleanup(installDesigner({ project: () => project(), kit: () => (kitReady(), kit ?? null), code: () => builtCode(), build: () => void buildNow(true), openFile: (path, o) => void openFile(path, o) }))
+  // "Tasarım modu" (march/designer's designModePlugin): the toolbar's design button / Ctrl+Shift+D opens it full width
+  // over the editor and the preview; its edits are typing in the .tsx buffer, so save, dirty and git work as before
+  const design = installDesigner({
+    project: () => project(), kit: () => (kitReady(), kit ?? null), dock: () => dock ?? null,
+    file: () => { bufVersion(); const a = active(), b = a ? project()?.buffers.get(a) : undefined; return b && /\.[jt]sx$/.test(b.path) ? fileOf(b) : null },
+    openFile: (path, o) => void openFile(path, o ?? {}), code: () => builtCode(), build: () => void buildNow(true),
+  })
+  onCleanup(design.dispose)
   // the whole project for TypeScript: again after every change (a new project: the old one's files go first)
   let trackedFor: Project | null = null, trackTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => {
@@ -710,6 +715,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
         <span class="pj-project-menu"><Menu label="Proje" icon={packageBox} size="sm" items={projectMenu} /></span>
         <IconButton icon={save} size="sm" variant={() => (anyDirty() ? "primary" : "ghost")} disabled={() => !anyDirty()} label="Hepsini kaydet (Ctrl+Shift+S)" onClick={() => void saveAll()} />
         <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
+        <IconButton icon={layoutIcon} size="sm" variant="ghost" label="Tasarım modu: sayfayı sürükle bırak tasarla (Ctrl+Shift+D)" onClick={() => design.open()} />
         <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => host.reload()} />
       </>}
       side={<ActivityBar items={activityItems} value={side} label="Etkinlikler" tooltips onChange={(id: string | null) => { side.set(id); if (id) dock?.open(id) }} />}
