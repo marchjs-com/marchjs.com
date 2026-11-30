@@ -184,11 +184,11 @@ export function ScrollDemo() {
   let $offset = 8
   onCleanup(() => { for (const r of $locks) r(); configureScroll({ offset: 64 }) })
   // the box the scrollspy watches (its own scroll, not the page's)
-  const box = <div class="spybox" tabindex="0" aria-label="Kaydırılabilir belge">{SPY.map(([id, title]) => <section id={'spy-' + id}>
+  const box = (<div class="spybox" tabindex="0" aria-label="Kaydırılabilir belge">{SPY.map(([id, title]) => <section id={'spy-' + id}>
     <h3>{title}</h3>
     <p class="muted">Bu bölümü kaydır; soldaki içindekiler okunan bölümü işaretler. scrollspy kutunun kendisini dinler.</p>
     <p class="muted">Uzun metin yerine boşluk: bölüm yüksekliği gerçek bir belgeyi taklit eder.</p>
-  </section>)}</div> as HTMLElement
+  </section>)}</div>) as HTMLElement
   const ids = SPY.map(([id]) => 'spy-' + id)
   let $spyVersion = 0
   let spy = s.spy(ids, { root: box, offset: $offset })
