@@ -32,6 +32,8 @@ export type IdeLayout = (props: { ide: () => IdeJson; id: () => string; ready?: 
 /** The layouts MarchIDE knows, by ide.json's `layout`: each its own chunk, loaded when one is asked for. */
 export const LAYOUTS: Record<string, () => Promise<{ default: IdeLayout }>> = {
   component: () => import("./layouts/component.tsx"),
+  // an example that fits the box it is in: the files' tabs and the preview only (example-ide.tsx)
+  example: () => import("./example-ide.tsx"),
 };
 
 

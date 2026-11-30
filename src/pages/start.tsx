@@ -1,55 +1,15 @@
-// İlk Adımlar (/start): how to begin with March. Each panel is the live result with its code right beside it, in colour;
-// that code is cut from this file (the // <code:id> marks, tools/gen-page-code.mjs), so it is always the code that runs.
-// March needs no install to use: a page loads it from cdn.marchjs.com, and MarchIDE builds and exports in the browser.
+// İlk Adımlar (/start): how to begin with March. The examples are MarchIDE's "example" layout (playground/example-ide.tsx):
+// the files' tabs and the preview, fitting their panel. The code in the tabs is what the preview builds and draws, and it
+// can be edited there. March needs no install to use: a page loads it from cdn.marchjs.com.
 import { LinkCard, Grid, KeyValue, Button as CtaButton } from "march/ui";
 import { code as codeIcon, globe, sparkles } from "march/icons";
 import { CodePanel } from "../code-panel.tsx";
+import { ExampleIde } from "../playground/example-ide.tsx";
 import { HOME_STATS } from "../home-stats.gen.ts";
 import "./start.css";
-import { CODE } from "./start.code.gen.ts";
-// <code:plain>
-import { signal, h } from "march"
-import { Button, Stack } from "march/ui"
-// </code:plain>
-// <code:theme>
-import { Card } from "march/ui"
-// </code:theme>
 
-// <code:plain>
-export function CounterPlain() {
-  const n = signal(0)
-  return h(Stack, { direction: "row", align: "center", gap: 3 },
-    h(Button, { variant: "primary", onClick: () => n.set(n() + 1) }, "Artır"),
-    h("span", null, "Sayaç: ", h("strong", null, n)))
-}
-// </code:plain>
-
-// <code:counter>
-export function Counter() {
-  let $n = 0
-  const $double = $n * 2
-  return <Stack direction="row" align="center" gap={3}>
-    <Button variant="primary" on:click={() => $n++}>Artır</Button>
-    <span>Sayaç: <strong>{$n}</strong> · iki katı: <strong>{$double}</strong></span>
-  </Stack>
-}
-// </code:counter>
-
-// <code:theme>
-export function ThemedCards() {
-  return <Stack direction="row" gap={3} wrap>
-    <Card title="Gece mavisi" m:theme="night">
-      <Button variant="primary">Kaydet</Button>
-    </Card>
-    <Card title="Klasik krem" m:theme="cream">
-      <Button variant="primary">Kaydet</Button>
-    </Card>
-  </Stack>
-}
-// </code:theme>
-
-// the page a CDN user writes: the stylesheet, the import map and the module that renders the counter above
-const HTML_PAGE = `<!doctype html>
+// the CDN example: the page a CDN user writes (the stylesheet, the import map, the module) and its plain-JS component
+const INDEX_HTML = `<!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
@@ -69,7 +29,42 @@ const HTML_PAGE = `<!doctype html>
     render(() => CounterPlain(), document.getElementById("app"))
   </script>
 </body>
-</html>`
+</html>
+`
+const COUNTER_JS = `import { signal, h } from "march"
+import { Button, Stack } from "march/ui"
+
+export function CounterPlain() {
+  const n = signal(0)
+  return h(Stack, { direction: "row", align: "center", gap: 3 },
+    h(Button, { variant: "primary", onClick: () => n.set(n() + 1) }, "Artır"),
+    h("span", null, "Sayaç: ", h("strong", null, n)))
+}
+`
+const COUNTER_TSX = `import { Button, Stack } from "march/ui"
+
+export function Counter() {
+  let $n = 0
+  const $double = $n * 2
+  return <Stack direction="row" align="center" gap={3}>
+    <Button variant="primary" on:click={() => $n++}>Artır</Button>
+    <span>Sayaç: <strong>{$n}</strong> · iki katı: <strong>{$double}</strong></span>
+  </Stack>
+}
+`
+const THEMED_TSX = `import { Button, Card, Stack } from "march/ui"
+
+export function ThemedCards() {
+  return <Stack direction="row" gap={3} wrap>
+    <Card title="Gece mavisi" m:theme="night">
+      <Button variant="primary">Kaydet</Button>
+    </Card>
+    <Card title="Klasik krem" m:theme="cream">
+      <Button variant="primary">Kaydet</Button>
+    </Card>
+  </Stack>
+}
+`
 
 const NEXT = [
   { href: "/themes/tokens", title: "Tasarım tokenları", desc: "Renkler, yazı ölçeği, yarıçap ve gölgeler" },
@@ -81,7 +76,6 @@ const NEXT = [
 ]
 
 export default function Start() {
-  const plain = CODE["plain"]!, counter = CODE["counter"]!, theme = CODE["theme"]!
   return <div class="sc-page">
     <header class="st-hero">
       <span class="st-kicker">İlk Adımlar</span>
@@ -109,25 +103,25 @@ export default function Start() {
       </Grid>
     </CodePanel>
 
-    <CodePanel id="cdn" step={2} title="Tek bir HTML dosyası, CDN'den" blocks={[{ code: HTML_PAGE, lang: "html", label: "index.html" }, { code: plain.tsx, lang: "ts", label: "counter.js" }]} text={<>
+    <CodePanel id="cdn" step={2} title="Tek bir HTML dosyası, CDN'den" blocks={[]} text={<>
       <p>Derleme olmadan da çalışır. March'ın her modülü cdn.marchjs.com'da tarayıcının doğrudan yüklediği bir ES modülüdür; tek bir stil dosyası temayı ve bileşen stillerini getirir. Import map, kodundaki <code>"march"</code> ve <code>"march/ui"</code> adlarını bu adreslere bağlar.</p>
-      <p>Derleyici olmayınca March dilinin kısaltmaları da yoktur; aynı bileşen düz JavaScript'le yazılır: <code>signal(0)</code> bir değer tutar, <code>n.set(…)</code> onu değiştirir, <code>h()</code> bir öğe ya da bileşen oluşturur. Çocuk olarak verilen <code>n</code> canlı metindir: değer değişince yalnız o metin güncellenir. Soldaki sayaç tam bu kodla çizildi. <code>latest/</code> en yeni sürümü izler; yayındaki bir sitede sürümü sabitle (<code>https://cdn.marchjs.com/0.3.45/march.js</code>).</p>
+      <p>Derleyici olmayınca March dilinin kısaltmaları da yoktur; aynı bileşen düz JavaScript'le yazılır: <code>signal(0)</code> bir değer tutar, <code>n.set(…)</code> onu değiştirir, <code>h()</code> bir öğe ya da bileşen oluşturur. Çocuk olarak verilen <code>n</code> canlı metindir: değer değişince yalnız o metin güncellenir. Sağdaki önizleme tam bu kodu derleyip çizer; kodu değiştir, önizleme de değişir. <code>latest/</code> en yeni sürümü izler; yayındaki bir sitede sürümü sabitle (<code>https://cdn.marchjs.com/0.3.45/march.js</code>).</p>
     </>}>
-      <CounterPlain />
+      <ExampleIde label="Tek HTML dosyası" files={[{ name: "counter.js", code: COUNTER_JS }, { name: "index.html", code: INDEX_HTML }]} />
     </CodePanel>
 
-    <CodePanel id="march-dili" step={3} title="March diliyle aynı bileşen" blocks={[{ code: counter.tsx, lang: "tsx", label: "Counter.tsx" }]} text={<>
+    <CodePanel id="march-dili" step={3} title="March diliyle aynı bileşen" blocks={[]} text={<>
       <p>MarchIDE'de (ya da March derleyicisiyle) aynı sayaç daha kısa yazılır. <code>$</code> ile başlayan bir değişken bir sinyaldir: <code>let $n = 0</code> onu oluşturur, <code>$n++</code> günceller, JSX içindeki <code>{"{$n}"}</code> canlı metindir. <code>const $double = $n * 2</code> türetilmiş bir değerdir; <code>$n</code> değişince kendiliğinden yeniden hesaplanır.</p>
       <p>Bileşen fonksiyonu yalnız bir kez çalışır; tıklamada yeniden çalışan bir şey yoktur, yalnız iki <code>strong</code> içindeki metin değişir. Derleyici bu kodu 2. bölümdeki düz JavaScript'in karşılığına çevirir.</p>
     </>}>
-      <Counter />
+      <ExampleIde label="March diliyle sayaç" files={[{ name: "Counter.tsx", code: COUNTER_TSX }]} />
     </CodePanel>
 
-    <CodePanel id="tema" step={4} title="Bileşenler ve tema" blocks={[{ code: theme.tsx, lang: "tsx", label: "ThemedCards.tsx" }]} text={<>
+    <CodePanel id="tema" step={4} title="Bileşenler ve tema" blocks={[]} text={<>
       <p>March {HOME_STATS.components} hazır bileşenle gelir: düğmeler, formlar, tablolar, grafikler, katmanlar, düzen. Hepsi tasarım tokenlarıyla çizilir, bu yüzden bir tema bütün bileşenleri birlikte değiştirir.</p>
-      <p>Bir temayı bütün sayfaya üst çubuktaki menüden uygularsın; <code>m:theme</code> ise yalnız bir bölümü başka bir temada çizer. Soldaki iki kart aynı bileşenlerdir, yalnız temaları farklıdır.</p>
+      <p>Bir temayı bütün sayfaya üst çubuktaki menüden uygularsın; <code>m:theme</code> ise yalnız bir bölümü başka bir temada çizer. Önizlemedeki iki kart aynı bileşenlerdir, yalnız temaları farklıdır; <code>m:theme</code> değerini <code>neon</code> yapıp dene.</p>
     </>}>
-      <ThemedCards />
+      <ExampleIde label="Bileşenler ve tema" files={[{ name: "ThemedCards.tsx", code: THEMED_TSX }]} />
     </CodePanel>
 
     <CodePanel id="bagimlilik" title="Neden kurulum yok?" blocks={[]} text={<>

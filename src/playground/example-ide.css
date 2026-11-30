@@ -1,0 +1,16 @@
+/* MarchIDE's "example" layout (example-ide.tsx): it fills the box it is in (never the page): the files' tabs on the
+   left, the preview on the right; under each other on a narrow box. */
+.ex-ide { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); inline-size: 100%; block-size: var(--ex-height, 24rem); overflow: hidden;
+  border: 1px solid var(--m-border); border-radius: var(--m-radius-4); background: var(--m-surface); box-shadow: var(--m-shadow-2); }
+.ex-code { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; border-inline-end: 1px solid var(--m-border); background: var(--m-surface-2); }
+.ex-code > .m-tabs { display: flex; flex-direction: column; flex: 1; min-block-size: 0; }
+.ex-code .m-tabs-panel, .ex-code [role="tabpanel"] { flex: 1; min-block-size: 0; overflow: auto; }
+.ex-code .m-code-editor { block-size: 100%; border: 0; border-radius: 0; }
+.ex-side { position: relative; display: grid; min-inline-size: 0; min-block-size: 0;
+  background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--m-text) 10%, transparent) 1px, transparent 0) 0 0 / 18px 18px, var(--m-bg); }
+.ex-preview { display: grid; min-block-size: 0; }
+.ex-frame { inline-size: 100%; block-size: 100%; border: 0; background: transparent; }
+.ex-status { position: absolute; inset: auto var(--m-space-3) var(--m-space-3); margin: 0; padding: var(--m-space-2) var(--m-space-3); border-radius: var(--m-radius-2); background: var(--m-surface); color: var(--m-muted); font-size: var(--m-text-sm); box-shadow: var(--m-shadow-1); }
+.ex-status.is-error { color: var(--m-danger-text); white-space: pre-wrap; font-family: var(--m-font-mono); font-size: var(--m-text-xs); }
+@container (max-width: 760px) { .ex-ide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .ex-code { border-inline-end: 0; border-block-end: 1px solid var(--m-border); } }
+@media (max-width: 900px) { .ex-ide { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); block-size: var(--ex-height-narrow, 36rem); } .ex-code { border-inline-end: 0; border-block-end: 1px solid var(--m-border); } }
