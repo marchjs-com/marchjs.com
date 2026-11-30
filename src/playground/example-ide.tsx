@@ -1,12 +1,14 @@
-// MarchIDE's "example" layout (ide.json › layout: "example"): an example as a small IDE that fits the box it is put in,
-// never a whole page. Only the files' tabs (editable, in colour) and the preview, nothing else. The code shown is the
-// code that runs: the entry file is built by MarchIDE's builder (esbuild + the March compiler, in the browser) and drawn
-// by the preview runtime in a frame of its own (playground/preview.html), as on a component page; an edit draws again.
+// MarchIDE's "example" layout (ide.json › layout: "example"): the component layout's own workspace (AppUI's dock, its code
+// editor with March's suggestions, its preview pane and toolbar) with only two panels: the files and the preview. It fits
+// the box it is put in, never the whole page, and several can sit on one page (each has its own files, build and frame).
+// The code in the tabs is the code that runs: the entry file is built by MarchIDE's builder (esbuild + the March compiler,
+// in the browser) and drawn by the preview runtime in a frame of its own (playground/preview.html); an edit draws again.
 // The tools and the frame load only once the example comes into view.
 import "./example-ide.css";
-import { signal, effect, untrack, onCleanup } from "march";
-import { Tabs, CodeEditor } from "march/ui";
+import { signal, effect, untrack, onCleanup, locale } from "march";
 import { appUrl } from "march/base";
+import { AppUI, AppPreview, codeEditorPlugin, marchLanguagePlugin, row, tabs, type AppPanel, type Preset, type MarchCatalog } from "march/app-ui";
+import { fileText, monitor } from "march/icons";
 import { createBuilder } from "./build.ts";
 import type { IdeLayout } from "./ide.ts";
 
@@ -16,19 +18,30 @@ type Runtime = { run(code: string, el: HTMLElement): Promise<string[]>; stop(): 
 const ext = (name: string): string => name.slice(name.lastIndexOf(".") + 1).toLowerCase()
 /** Files the builder takes (the rest, an index.html or a stylesheet, are shown only). */
 const builds = (name: string): boolean => ["tsx", "ts", "jsx", "js"].includes(ext(name))
+// March's API index for the editor's suggestions (as on a component page): fetched once per language
+const indexP = new Map<string, Promise<MarchCatalog>>()
+const catalog = (): Promise<MarchCatalog> => {
+  const lang = untrack(locale) === "en" ? "en" : "tr"
+  let p = indexP.get(lang)
+  if (!p) indexP.set(lang, (p = fetch(appUrl(`api/index.${lang}.json`)).then((r) => r.json() as Promise<MarchCatalog>)))
+  return p
+}
+let seq = 0
 
 /** `entry`: the file whose exported components the preview draws (default: the first one the builder takes). */
 export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: string; label: string }) {
+  const n = ++seq
   const texts = new Map(props.files.map((f) => [f.name, signal(f.code)] as const))
   const entry = props.entry ?? props.files.find((f) => builds(f.name))?.name ?? ""
-  const status = signal<{ text: string; error?: boolean } | null>({ text: "Önizleme hazırlanıyor…" })
+  const status = signal<{ text: string; error?: boolean } | null>({ text: "Derleniyor…" })
   let lastError = ""
   const builder = createBuilder((text, tone) => { if (tone === "error") lastError = text.replace(/^\[[^\]]*\]\s*/, "") })
-  const host = (<div class="ex-preview" />) as HTMLElement
+  // the preview frame, in the preview pane's host once the pane is drawn
+  const host = signal<HTMLElement | null>(null)
   let runtime: Promise<{ r: Runtime; root: HTMLElement }> | null = null
-  const loadRuntime = (): Promise<{ r: Runtime; root: HTMLElement }> => (runtime ??= new Promise((done) => {
+  const loadRuntime = (el: HTMLElement): Promise<{ r: Runtime; root: HTMLElement }> => (runtime ??= new Promise((done) => {
     const frame = document.createElement("iframe")
-    frame.className = "ex-frame"
+    frame.className = "sc-pv-frame"
     frame.title = `${props.label}: önizleme`
     frame.src = appUrl("playground/preview.html")
     const look = (): void => {
@@ -37,45 +50,49 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
       if (win?.__marchRuntime && root) done({ r: win.__marchRuntime, root }); else setTimeout(look, 40)
     }
     frame.addEventListener("load", look, { once: true })
-    host.append(frame)
+    el.append(frame)
   }))
-  let timer: ReturnType<typeof setTimeout> | undefined, seen = false, alive = true
-  onCleanup(() => { alive = false; clearTimeout(timer) })
+  let timer: ReturnType<typeof setTimeout> | undefined, alive = true
+  const seen = signal(false)
+  onCleanup(() => { alive = false; clearTimeout(timer); void runtime?.then(({ r }) => r.stop()) })
   const draw = async (): Promise<void> => {
+    const el = host.peek()
+    if (!el) return
     const files = Object.fromEntries([...texts].filter(([name]) => builds(name)).map(([name, text]) => [name, text.peek()]))
     lastError = ""
+    status.set({ text: "Derleniyor…" })
     const built = await builder.build(files, entry)
     if (!built || !alive) return // a newer edit is on its way, or the example is gone
     if (!built.ok) { status.set({ text: lastError || "Derleme hatası", error: true }); return }
-    const { r, root } = await loadRuntime()
+    const { r, root } = await loadRuntime(el)
     try { await r.run(built.code, root); status.set(null) }
     catch (e) { status.set({ text: String((e as Error)?.message ?? e), error: true }) }
   }
   // every edit draws again, a moment after the typing stops; nothing loads before the example is in view
   effect(() => {
     for (const t of texts.values()) t()
-    if (!untrack(() => seen)) return
+    if (!seen() || !host()) return
     clearTimeout(timer)
     timer = setTimeout(() => void draw(), 350)
   })
-  const box = (<div class="ex-ide" role="group" aria-label={props.label}>
-    <div class="ex-code">
-      <Tabs label={`${props.label}: dosyalar`} tabs={props.files.map((f) => ({ id: f.name, label: f.name, content: () => {
-        const text = texts.get(f.name)!
-        return <CodeEditor value={text()} onChange={(v: string) => text.set(v)} lang={ext(f.name)} message={false} aria-label={f.name} />
-      } }))} />
-    </div>
-    <div class="ex-side">
-      {host}
+
+  const ids = props.files.map((_, i) => `ex${n}-f${i}`), pv = `ex${n}-preview`
+  const panels: AppPanel[] = [
+    ...props.files.map((f, i): AppPanel => {
+      const text = texts.get(f.name)!
+      return { id: ids[i]!, title: f.name, icon: fileText, file: { path: f.name, text, set: (v: string) => text.set(v) } }
+    }),
+    { id: pv, title: "Önizleme", icon: monitor, content: () => <AppPreview toolbar={{ theme: true, mode: true, fullscreen: true }} label={`${props.label}: önizleme`}>
+      <div class="ex-host" ref={(el: HTMLElement) => host.set(el)} />
       {() => { const s = status(); return s ? <p class={s.error ? "ex-status is-error" : "ex-status"} role={s.error ? "alert" : "status"}>{s.text}</p> : null }}
-    </div>
+    </AppPreview> },
+  ]
+  const presets: Record<string, Preset> = { main: { title: props.label, tree: () => row([0.55, tabs(ids)], [0.45, tabs([pv])]) } }
+  const plugins = [codeEditorPlugin({ save: () => void draw() }), marchLanguagePlugin({ catalog })]
+  const box = (<div class="ex-ide" role="group" aria-label={props.label}>
+    <AppUI bar={false} layoutMenu={false} panels={panels} presets={presets} plugins={plugins} label={props.label} narrowTabs="bottom" />
   </div>) as HTMLElement
-  const io = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return
-    io.disconnect()
-    seen = true
-    void draw()
-  }, { rootMargin: "200px" })
+  const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); seen.set(true) } }, { rootMargin: "300px" })
   queueMicrotask(() => io.observe(box))
   onCleanup(() => io.disconnect())
   return box
