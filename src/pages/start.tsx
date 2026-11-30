@@ -93,7 +93,7 @@ export default function Start() {
       </dl>
     </header>
 
-    <CodePanel id="tarayicida" step={1} title="Hiçbir şey kurmadan: MarchIDE" blocks={[]} text={<>
+    <CodePanel id="tarayicida" step={1} title="Hiçbir şey kurmadan: MarchIDE" text={<>
       <p>En hızlı yol tarayıcı. MarchIDE bu sitenin içinde çalışır: düzenleyici, canlı önizleme, testler, konsol ve özellik paneli bir arada. Yazdığın March kodunu tarayıcıda derler ve sonucu hemen gösterir. Bitince sayfayı dışa aktarırsın; çıktı, March'ı CDN'den yükleyen sıradan HTML ve JavaScript dosyalarıdır ve istediğin yerde barındırırsın.</p>
       <p>Bu sitedeki her bileşen sayfası da bir MarchIDE'dir: örneği değiştir, Özellikler panelinden seçenekleri dene, kodun canlı hâlini gör.</p>
     </>}>
@@ -103,28 +103,28 @@ export default function Start() {
       </Grid>
     </CodePanel>
 
-    <CodePanel id="cdn" step={2} title="Tek bir HTML dosyası, CDN'den" blocks={[]} text={<>
+    <CodePanel id="cdn" step={2} title="Tek bir HTML dosyası, CDN'den" text={<>
       <p>Derleme olmadan da çalışır. March'ın her modülü cdn.marchjs.com'da tarayıcının doğrudan yüklediği bir ES modülüdür; tek bir stil dosyası temayı ve bileşen stillerini getirir. Import map, kodundaki <code>"march"</code> ve <code>"march/ui"</code> adlarını bu adreslere bağlar.</p>
       <p>Derleyici olmayınca March dilinin kısaltmaları da yoktur; aynı bileşen düz JavaScript'le yazılır: <code>signal(0)</code> bir değer tutar, <code>n.set(…)</code> onu değiştirir, <code>h()</code> bir öğe ya da bileşen oluşturur. Çocuk olarak verilen <code>n</code> canlı metindir: değer değişince yalnız o metin güncellenir. Sağdaki önizleme tam bu kodu derleyip çizer; kodu değiştir, önizleme de değişir. <code>latest/</code> en yeni sürümü izler; yayındaki bir sitede sürümü sabitle (<code>https://cdn.marchjs.com/0.3.45/march.js</code>).</p>
     </>}>
       <ExampleIde label="Tek HTML dosyası" files={[{ name: "counter.js", code: COUNTER_JS }, { name: "index.html", code: INDEX_HTML }]} />
     </CodePanel>
 
-    <CodePanel id="march-dili" step={3} title="March diliyle aynı bileşen" blocks={[]} text={<>
+    <CodePanel id="march-dili" step={3} title="March diliyle aynı bileşen" text={<>
       <p>MarchIDE'de (ya da March derleyicisiyle) aynı sayaç daha kısa yazılır. <code>$</code> ile başlayan bir değişken bir sinyaldir: <code>let $n = 0</code> onu oluşturur, <code>$n++</code> günceller, JSX içindeki <code>{"{$n}"}</code> canlı metindir. <code>const $double = $n * 2</code> türetilmiş bir değerdir; <code>$n</code> değişince kendiliğinden yeniden hesaplanır.</p>
       <p>Bileşen fonksiyonu yalnız bir kez çalışır; tıklamada yeniden çalışan bir şey yoktur, yalnız iki <code>strong</code> içindeki metin değişir. Derleyici bu kodu 2. bölümdeki düz JavaScript'in karşılığına çevirir.</p>
     </>}>
       <ExampleIde label="March diliyle sayaç" files={[{ name: "Counter.tsx", code: COUNTER_TSX }]} />
     </CodePanel>
 
-    <CodePanel id="tema" step={4} title="Bileşenler ve tema" blocks={[]} text={<>
+    <CodePanel id="tema" step={4} title="Bileşenler ve tema" text={<>
       <p>March {HOME_STATS.components} hazır bileşenle gelir: düğmeler, formlar, tablolar, grafikler, katmanlar, düzen. Hepsi tasarım tokenlarıyla çizilir, bu yüzden bir tema bütün bileşenleri birlikte değiştirir.</p>
       <p>Bir temayı bütün sayfaya üst çubuktaki menüden uygularsın; <code>m:theme</code> ise yalnız bir bölümü başka bir temada çizer. Önizlemedeki iki kart aynı bileşenlerdir, yalnız temaları farklıdır; <code>m:theme</code> değerini <code>neon</code> yapıp dene.</p>
     </>}>
       <ExampleIde label="Bileşenler ve tema" files={[{ name: "ThemedCards.tsx", code: THEMED_TSX }]} />
     </CodePanel>
 
-    <CodePanel id="bagimlilik" title="Neden kurulum yok?" blocks={[]} text={<>
+    <CodePanel id="bagimlilik" title="Neden kurulum yok?" text={<>
       <p>March'ın çalışma zamanında hiçbir bağımlılığı yoktur; tarayıcıdan başka bir şeye ihtiyaç duymaz. Kendi bilgisayarında bir derleme hattı kurmak istersen (esbuild eklentisi, sayfa başına parçalar, boyut bütçeleri) yolu GitHub deposundaki README'de anlatılır. Bu isteğe bağlıdır; March'ı kullanmak için gerekmez.</p>
     </>}>
       <KeyValue items={[
@@ -135,7 +135,7 @@ export default function Start() {
       ]} />
     </CodePanel>
 
-    <CodePanel id="sonraki" title="Sonraki adımlar" blocks={[]} text={<p>Her bileşenin kendi sayfası var; örnekler canlıdır ve kodları yanlarındadır.</p>}>
+    <CodePanel id="sonraki" title="Sonraki adımlar" text={<p>Her bileşenin kendi sayfası var; örnekler canlıdır ve kodları yanlarındadır.</p>}>
       <Grid cols={3} gap={3}>{NEXT.map((n) => <LinkCard href={n.href} title={n.title} description={n.desc} />)}</Grid>
     </CodePanel>
   </div>

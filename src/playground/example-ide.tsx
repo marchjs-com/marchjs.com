@@ -1,5 +1,5 @@
 // MarchIDE's "example" layout (ide.json › layout: "example"): the component layout's own workspace (AppUI's dock, its code
-// editor with March's suggestions, its preview pane and toolbar) with only two panels: the files and the preview. It fits
+// editor with March's suggestions, its preview pane and toolbar) with only two panels: the preview and the files. It fits
 // the box it is put in, never the whole page, and several can sit on one page (each has its own files, build and frame).
 // The code in the tabs is the code that runs: the entry file is built by MarchIDE's builder (esbuild + the March compiler,
 // in the browser) and drawn by the preview runtime in a frame of its own (playground/preview.html); an edit draws again.
@@ -14,6 +14,7 @@ import type { IdeLayout } from "./ide.ts";
 
 export interface ExampleFile { name: string; code: string }
 type Runtime = { run(code: string, el: HTMLElement): Promise<string[]>; stop(): void }
+type Frame = { r: Runtime; root: HTMLElement; win: Window & typeof globalThis }
 
 const ext = (name: string): string => name.slice(name.lastIndexOf(".") + 1).toLowerCase()
 /** Files the builder takes (the rest, an index.html or a stylesheet, are shown only). */
@@ -40,8 +41,8 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const status = signal<{ text: string; error?: boolean } | null>({ text: "Derleniyor…" })
   // the preview frame, in the preview pane's host once the pane is drawn
   const host = signal<HTMLElement | null>(null)
-  let runtime: Promise<{ r: Runtime; root: HTMLElement }> | null = null
-  const loadRuntime = (el: HTMLElement): Promise<{ r: Runtime; root: HTMLElement }> => (runtime ??= new Promise((done) => {
+  let runtime: Promise<Frame> | null = null
+  const loadRuntime = (el: HTMLElement): Promise<Frame> => (runtime ??= new Promise((done) => {
     const frame = document.createElement("iframe")
     frame.className = "sc-pv-frame"
     frame.title = `${props.label}: önizleme`
@@ -49,7 +50,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
     const look = (): void => {
       const win = frame.contentWindow as (Window & { __marchRuntime?: Runtime }) | null
       const root = win?.document.querySelector<HTMLElement>(".sc-pv-root")
-      if (win?.__marchRuntime && root) done({ r: win.__marchRuntime, root }); else setTimeout(look, 40)
+      if (win?.__marchRuntime && root) done({ r: win.__marchRuntime, root, win: win as Window & typeof globalThis }); else setTimeout(look, 40)
     }
     frame.addEventListener("load", look, { once: true })
     el.append(frame)
@@ -67,13 +68,25 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
     if (!alive) return // the example is gone
     if (!built) { if (lastError) status.set({ text: lastError, error: true }); return } // a newer edit is on its way, or the tools failed
     if (!built.ok) { status.set({ text: lastError || "Derleme hatası", error: true }); return }
-    const { r, root } = await loadRuntime(el)
+    const { r, root, win } = await loadRuntime(el)
+    styles(win)
     try { await r.run(built.code, root); status.set(null) }
     catch (e) { status.set({ text: String((e as Error)?.message ?? e), error: true }) }
   }
+  // the .css files: one stylesheet in the frame (constructed: no <style> element, so the page's CSP allows it), its text
+  // the files' texts in order; a stylesheet edit applies at once, without a build
+  let sheet: CSSStyleSheet | null = null
+  const cssText = (): string => [...texts].filter(([name]) => ext(name) === "css").map(([, t]) => t()).join("
+")
+  const styles = (win: Window & typeof globalThis): void => {
+    const doc = win.document
+    if (!sheet) { sheet = new win.CSSStyleSheet(); doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet] }
+    sheet.replaceSync(untrack(cssText))
+  }
+  effect(() => { const css = cssText(); if (sheet) sheet.replaceSync(css) })
   // every edit draws again, a moment after the typing stops; nothing loads before the example is in view
   effect(() => {
-    for (const t of texts.values()) t()
+    for (const [name, t] of texts) if (ext(name) !== "css") t()
     if (!seen() || !host()) return
     clearTimeout(timer)
     timer = setTimeout(() => void draw(), 350)
@@ -90,7 +103,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
       {() => { const s = status(); return s ? <p class={s.error ? "ex-status is-error" : "ex-status"} role={s.error ? "alert" : "status"}>{s.text}</p> : null }}
     </AppPreview> },
   ]
-  const presets: Record<string, Preset> = { main: { title: props.label, tree: () => row([0.55, tabs(ids)], [0.45, tabs([pv])]) } }
+  const presets: Record<string, Preset> = { main: { title: props.label, tree: () => row([0.45, tabs([pv])], [0.55, tabs(ids)]) } }
   const plugins = [codeEditorPlugin({ save: () => void draw() }), marchLanguagePlugin({ catalog })]
   const box = (<div class="ex-ide" role="group" aria-label={props.label}>
     <AppUI bar={false} layoutMenu={false} panels={panels} presets={presets} plugins={plugins} label={props.label} narrowTabs="bottom" />
