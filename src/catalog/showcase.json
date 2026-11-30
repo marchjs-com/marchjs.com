@@ -38,6 +38,7 @@
  "composite/profile-header": {"page":"/social"},
  "composite/property-grid": {"page":"/ide"},
  "composite/rich-text-editor": {"page":"/editors"},
+ "composite/source-control": {"page":"/editors"},
  "composite/story-viewer": {"page":"/social"},
  "composite/terminal": {"page":"/editors"},
  "composite/theme-editor": {"page":"/themes"},
