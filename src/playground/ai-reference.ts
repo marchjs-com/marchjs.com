@@ -68,3 +68,17 @@ export async function aiDetails(names: readonly string[], max = 40): Promise<str
   }
   return out.length ? `# March reference for this message (full entries)\n\n${out.join("\n\n")}` : ""
 }
+
+/** What every MarchIDE workspace tells the model first: the rules of March in MarchIDE. */
+const AI_IDE = "You are the assistant inside MarchIDE, the browser IDE of March (MarchJS). The guide and the API index above are the contract (a message brings the full entries of the March names it uses): write March code exactly as it says (no React, no hooks, no useState / useEffect, no className; signals, March JSX, march/ui components), and prefer what it lists under Do / Don't and Common mistakes."
+/** The system text of a workspace's assistant: March's guide (AI_INSTRUCTIONS.md, ~25k tokens; the providers cache it),
+ * the API index, MarchIDE's rules, then the workspace's own (`rules`: its files, how to answer). Read once. */
+export function aiSystem(rules: string): () => Promise<string> {
+  let p: Promise<string> | null = null
+  return () => (p ??= Promise.all([
+    fetch(appUrl("playground/ai-instructions.md")).then((r) => (r.ok ? r.text() : "")).catch(() => ""),
+    aiIndex().catch(() => ""),
+  ]).then(([guide, idx]) => [guide, idx, `${AI_IDE}\n${rules}`].filter(Boolean).join("\n\n---\n\n")))
+}
+/** The full docs of the March names a message uses (the open file's, the selection's, the question's). */
+export const aiReference = async (text: string): Promise<string> => aiDetails(await marchNamesIn(text))

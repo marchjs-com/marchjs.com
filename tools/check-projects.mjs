@@ -47,7 +47,8 @@ function layoutIssues(t, scm) {
     if (!near(top.w, 0.75) || !near(bottom.w, 0.25)) out.push(`middle heights ${top.w} / ${bottom.w} (want .75 / .25)`);
     if (!top.n.tabs?.length || !top.n.tabs.every((x) => x.startsWith("f:"))) out.push(`editor group ${JSON.stringify(top.n)}`);
     const want = ["output", "problems", "terminal"];
-    if (!same(bottom.n.tabs, want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")}, output in front)`);
+    // the bottom group starts with these (Diller, AI, the key vault follow them)
+    if (!same(bottom.n.tabs?.slice(0, want.length), want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")} first, output in front)`);
   }
   return out;
 }
@@ -179,8 +180,11 @@ for (const name of names) {
     if (probs.length) why.push(`${probs.length} problems: ${probs.slice(0, 6).join(" | ")}`);
     // every side panel once (an activity such as Source Control loads its module when it is first shown)
     const panels = (await b.ev(`${C}.panels()`)) ?? [];
+    // what each of the newer panels draws (its own root): an empty tab is a failure too
+    const ROOT = { langs: ".sc-lang", ai: ".m-ai" };
     for (const id of panels) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
+      if (ROOT[id] && !(await b.ev(`!!document.querySelector(${JSON.stringify(ROOT[id])})`))) why.push(`panel ${id}: nothing drawn`);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
     if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()));
