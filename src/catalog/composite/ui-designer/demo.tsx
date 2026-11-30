@@ -17,11 +17,11 @@ const FILES: Record<string, string> = {
 
 // A small landing page: drag components from the palette, double click a text to edit it.
 export default function App() {
-  return <Stack gap="lg" class="demo-page">
+  return <Stack gap={5} class="demo-page">
     <Badge>Yeni</Badge>
     <h1>Yakınındaki insanlarla buluş</h1>
     <p>Etkinlikler, sohbet ve topluluklar tek yerde.</p>
-    <Stack direction="row" gap="sm">
+    <Stack direction="row" gap={2}>
       <Button>Hemen katıl</Button>
       <Button variant="secondary">Daha fazla</Button>
     </Stack>
@@ -31,7 +31,7 @@ export default function App() {
   form: `import { Button, Stack, TextInput, Toggle } from "march/ui";
 
 export default function App() {
-  return <Stack gap="md" class="demo-page">
+  return <Stack gap={3} class="demo-page">
     <h2>Hesap</h2>
     <TextInput label="Ad" />
     <TextInput label="E-posta" />
@@ -47,7 +47,7 @@ export default function App() {
 `,
 }
 const PALETTE: PaletteItem[] = [
-  { name: "Stack", title: "Yığın", category: "layout", from: "march/ui", container: true, code: `<Stack gap="md">\n</Stack>` },
+  { name: "Stack", title: "Yığın", category: "layout", from: "march/ui", container: true, code: `<Stack gap={3}>\n</Stack>` },
   { name: "Card", title: "Kart", category: "layout", from: "march/ui", container: true, code: "<Card>\n  İçerik\n</Card>" },
   { name: "Button", title: "Düğme", category: "actions", from: "march/ui", code: "<Button>Düğme</Button>" },
   { name: "Chip", title: "Çip", category: "actions", from: "march/ui", code: "<Chip>Etiket</Chip>" },
@@ -59,7 +59,7 @@ const PALETTE: PaletteItem[] = [
 ]
 const PROPS: Record<string, string[][]> = {
   Button: [["`variant`", "`primary` `secondary` `ghost` `danger`", "`primary`", "look"], ["`size`", "`sm` `md` `lg`", "`md`", ""], ["`disabled`", "boolean", "`false`", ""], ["`loading`", "boolean", "`false`", ""], ["`onClick`", "`(e) => void`", "—", ""]],
-  Stack: [["`gap`", "`xs` `sm` `md` `lg` `xl`", "`md`", "space between"], ["`direction`", "`column` `row`", "`column`", ""], ["`align`", "`start` `center` `end` `stretch`", "—", ""], ["`wrap`", "boolean", "`false`", ""]],
+  Stack: [["`gap`", "number", "`3`", "token step 0–8"], ["`direction`", "`column` `row`", "`column`", ""], ["`align`", "`start` `center` `end` `stretch` `between`", "—", ""], ["`wrap`", "boolean", "`false`", ""]],
   Badge: [["`tone`", "`neutral` `primary` `success` `warning` `danger`", "`neutral`", ""], ["`size`", "`xs` `md`", "`md`", ""]],
   TextInput: [["`label`", "string", "—", "the field's name"], ["`placeholder`", "string", "—", ""], ["`required`", "boolean", "`false`", ""], ["`disabled`", "boolean", "`false`", ""]],
   Toggle: [["`label`", "string", "—", ""], ["`disabled`", "boolean", "`false`", ""]],

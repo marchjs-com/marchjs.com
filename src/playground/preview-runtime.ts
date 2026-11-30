@@ -320,6 +320,9 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone
+  if (!MODULES["march/designer"] && /["']march\/designer["']/.test(code)) MODULES["march/designer"] = await import("march/designer");
+  if (!MODULES["march/designer/core"] && /["']march\/designer\/core["']/.test(code)) MODULES["march/designer/core"] = await import("march/designer/core");
   // march/table too (Table, createTable, column: sorting, filters, selection, virtual rows)
   if (!MODULES["march/table"] && /["']march\/table["']/.test(code)) MODULES["march/table"] = await import("march/table");
   // march/schema too (schema(), field types, validation: a form from one definition)

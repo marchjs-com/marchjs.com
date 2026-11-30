@@ -52,11 +52,11 @@ const CATEGORIES: Record<string, string> = {
 const STARTERS: Record<string, string> = {
   Button: "<Button>Düğme</Button>", IconButton: `<IconButton icon="star" label="Yıldızla" />`, Chip: "<Chip>Etiket</Chip>",
   Badge: "<Badge>Yeni</Badge>", Alert: `<Alert tone="info" title="Bilgi">Açıklama</Alert>`, Card: "<Card>\n  İçerik\n</Card>",
-  Stack: `<Stack gap="md">\n</Stack>`, Grid: `<Grid cols={3} gap="md">\n</Grid>`, Layout: "<Layout>\n</Layout>", Spacer: "<Spacer />",
+  Stack: `<Stack gap={3}>\n</Stack>`, Grid: `<Grid cols={3} gap={3}>\n</Grid>`, Layout: "<Layout>\n</Layout>", Spacer: "<Spacer />",
   TextInput: `<TextInput label="Ad" />`, Textarea: `<Textarea label="Mesaj" />`, Select: `<Select label="Seç" options={["Bir", "İki"]} />`,
   Checkbox: `<Checkbox label="Kabul ediyorum" />`, Toggle: `<Toggle label="Bildirimler" />`, Slider: `<Slider label="Ses" />`,
   NumberInput: `<NumberInput label="Adet" />`, DatePicker: `<DatePicker label="Tarih" />`, SearchBox: `<SearchBox placeholder="Ara" />`,
-  Tabs: `<Tabs items={[{ id: "a", label: "Birinci", content: "…" }, { id: "b", label: "İkinci", content: "…" }]} />`,
+  Tabs: `<Tabs tabs={[{ id: "a", label: "Birinci", content: "…" }, { id: "b", label: "İkinci", content: "…" }]} />`,
   Accordion: `<Accordion items={[{ title: "Soru", content: "Cevap" }]} />`, Progress: "<Progress value={40} />",
   Spinner: "<Spinner />", Skeleton: "<Skeleton />", Empty: `<Empty title="Henüz bir şey yok" />`, Avatar: `<Avatar name="Ada Yılmaz" />`,
   Kbd: "<Kbd>Ctrl</Kbd>", SectionLabel: "<SectionLabel>Bölüm</SectionLabel>", Stat: `<Stat label="Kullanıcı" value={1200} />`,
