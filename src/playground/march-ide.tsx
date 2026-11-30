@@ -17,7 +17,8 @@ import { ideBundle } from "./examples.ts";
 import { ideOf, isIdePage } from "./ide-pages.ts";
 import { ideOpen } from "./ide-open.ts";
 
-export { idle } from "./idle.ts"
+import { idle } from "./idle.ts"
+export { idle }
 
 /** The page's ide.json (from the examples' one file, which the site starts loading when idle on any page) and the files
  * it names (the built-in files for ""): the workspace's files, or a message saying what is wrong. */
