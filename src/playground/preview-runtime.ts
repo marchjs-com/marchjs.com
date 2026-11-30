@@ -241,6 +241,7 @@ const OWN_PARTS: Record<string, () => Promise<unknown>> = {
   "flow-canvas": () => import("march/components/composite/flow-canvas"),
   "flow-controls": () => import("march/components/composite/flow-controls"),
   "flow-palette": () => import("march/components/composite/flow-palette"),
+  "source-control": () => import("march/components/composite/source-control"),
 };
 // the managers (march/managers and each one's own path: viewport, consent, command, undo, storage…), each read on its first
 // import, as an example imports only the ones it uses
@@ -287,6 +288,8 @@ const MANAGER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
 const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/channel", () => import("march/channel")],
   ["march/net", () => import("march/net")],
+  // march/git: the browser git engine (SourceControl, the examples' own repositories)
+  ["march/git", () => import("march/git")],
   ["march/net/mock", () => import("march/net/mock")],
   ["march/errors", () => import("march/errors")],
   ["march/seo", () => import("march/seo")],
