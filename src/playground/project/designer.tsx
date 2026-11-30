@@ -19,9 +19,10 @@ import { TOPIC_PAGES } from "../../topics.ts"
 import { cards } from "../../catalog/cards.gen.ts"
 import type { Project } from "./model.ts"
 
-type DesignerMod = typeof import("march/designer")
-type PaletteItem = import("march/designer").PaletteItem
-type PropInfo = import("march/designer").PropInfo
+import type { PaletteItem, PropInfo, designModePlugin as DesignModePlugin, propsFromTable as PropsFromTable } from "march/designer"
+
+/** What this file uses of march/designer (loaded on the first open). */
+type DesignerMod = { designModePlugin: typeof DesignModePlugin; propsFromTable: typeof PropsFromTable }
 
 export interface DesignHost {
   project: () => Project | null;
@@ -39,7 +40,7 @@ export interface DesignHost {
 }
 
 let mod: Promise<DesignerMod> | null = null
-const loadDesigner = (): Promise<DesignerMod> => (mod ??= import("march/designer"))
+const loadDesigner = (): Promise<DesignerMod> => (mod ??= import("march/designer") as Promise<DesignerMod>)
 
 // ------------------------------------------------------------------------------------------------- the palette
 /** Category titles of the palette, in the order people look for them (layout first: a page starts with its frame). */
