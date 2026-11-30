@@ -323,6 +323,14 @@ const useProject = async (origin: ProjectOrigin, label: string): Promise<void> =
     openError.set(String((e as Error)?.message ?? e))
   } finally { opening.set(null) }
 }
+/** What the build loads besides code (build.ts: a stylesheet is adopted, JSON is data, Markdown / text / SVG is a
+ * string): declared for TypeScript, so `import "./styles.css"` is no problem. */
+const ASSET_TYPES = `declare module "*.css" { const sheet: CSSStyleSheet; export default sheet }
+declare module "*.json" { const value: any; export default value }
+declare module "*.md" { const text: string; export default text }
+declare module "*.txt" { const text: string; export default text }
+declare module "*.svg" { const text: string; export default text }
+`
 /** The editor commands (Ctrl+Shift+P finds them; the dock's tab menu has close / maximize). */
 const tabCommands = definePlugin({
   id: "project.tabs", title: "Sekmeler",
@@ -559,12 +567,25 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   // an external change to a source file rebuilds (the disk, git, another tab)
   effect(() => { const c = project()?.lastExternal(); if (c && /\.(tsx?|jsx?|css|json)$/.test(c.path)) untrack(() => { print(`[${stamp()}] ↻ ${relative("/", c.path)} dışarıda değişti`, "info"); if (autoRun.peek()) scheduleBuild(250) }) })
   onCleanup(() => { clearTimeout(buildTimer); void runtime?.then(({ r }) => r.stop()) })
+  // what tools/check-projects.mjs reads in a headless browser: the project's code files, opening one (its type check
+  // starts), the problems, whether the app was drawn and its run error. Read only; nothing here changes the project.
+  ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = {
+    ready: () => !!project() && !opening(),
+    files: () => (project()?.paths() ?? []).filter((e) => !e.dir && /\.[jt]sx?$/.test(e.path)).map((e) => e.path),
+    open: (path: string) => void openFile(path),
+    problems: () => allProblems().map((p) => `${relative("/", p.file)}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`),
+    drawn: () => drawn(),
+    building: () => building(),
+    buildOk: () => lastBuildOk(),
+    runError: () => runError(),
+  }
+  onCleanup(() => { delete (globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck })
 
   const PLUGINS = [
     tabCommands,
     typeScriptPlugin({ worker: appUrl("playground/ts-worker.js"), typescript: appUrl("playground/ts/typescript.js"), lib: appUrl("playground/ts/"),
       // the project's other files, so an import of ./data/x.ts is known (read once when the service starts)
-      env: async () => { const p = untrack(project); const out: Record<string, string> = {}; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
+      env: async () => { const p = untrack(project); const out: Record<string, string> = { "/march-project-assets.d.ts": ASSET_TYPES }; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
     codeEditorPlugin({ save: (f) => void saveFile(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }),
     marchLanguagePlugin({ catalog: (): Promise<MarchCatalog> => fetch(appUrl("api/index.tr.json")).then((r) => r.json() as Promise<MarchCatalog>) }),
     viewersPlugin({ read: (path) => untrack(project)!.fs.readFile(path), binary: (path) => isBinaryPath(path) || !!untrack(project)?.buffers.get(path)?.binary, edit: (f) => { const t = kit?.fileTypes().find((x) => x.id !== "markdown" && (typeof x.match === "function" ? x.match("x.ts") : x.match.test("x.ts"))); return t ? t.mount(f) : null } }),

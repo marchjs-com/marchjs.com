@@ -78,6 +78,25 @@ jobs:
         env:
           BROWSER_PATH: /usr/bin/google-chrome
 
+  # every March Project of the examples opens in MarchIDE's layout "project", builds, draws its app and starts with
+  # 0 problems (tools/check-projects.mjs)
+  projects:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: node tools/check-projects.mjs
+        env:
+          BROWSER_PATH: /usr/bin/google-chrome
+
   # the frame of the built site: the home page's stats band one row, March's stylesheets in March's order, every theme
   # wave shape starting on a light / dark change (tools/check-shell.mjs)
   shell:

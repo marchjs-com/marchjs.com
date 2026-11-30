@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Every March Project of the examples (their root ide.json's "projects/<name>" entries) opened in MarchIDE's layout
+// "project" in a headless browser, on the built site (dist/) served with its CSP. A project passes when it opens, its
+// app builds and is drawn in the preview without a run error, and, with every code file opened (each opened file is
+// type checked), the Problems list is empty. A fresh project must start with 0 problems.
+//   node tools/check-projects.mjs                       every project
+//   node tools/check-projects.mjs landing-product      those projects
+// Browser: $BROWSER_PATH, else Edge / Chrome in the usual places (tools/lib/headless.mjs).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { openHeadless, sleep, ROOT } from "./lib/headless.mjs";
+
+const argv = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const EXAMPLES = /export const EXAMPLES = "([^"]+)"/.exec(readFileSync(join(ROOT, "src/playground/examples.ts"), "utf8"))[1];
+const CI = !!process.env.GITHUB_ACTIONS;
+const b = await openHeadless({ csp: true });
+await b.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+// the list: read in the page (the examples' root ide.json, as MarchIDE reads it; connect-src allows it)
+await b.send("Page.navigate", { url: `${b.base}/` });
+await sleep(1500);
+const listed = (await b.ev(`fetch(${JSON.stringify(EXAMPLES + "ide.json")}).then((r) => r.json()).then((o) => Object.keys(o).filter((k) => k.startsWith("projects/")).map((k) => k.slice(9)))`)) ?? [];
+const names = argv.length ? argv : listed;
+if (!names.length) { console.error("✖ no projects in the examples' ide.json"); process.exit(1); }
+const C = "globalThis.__marchProjectCheck";
+const wait = async (expr, s) => { for (let k = 0; k < s * 2; k++) { if (await b.ev(expr)) return true; await sleep(500); } return false; };
+const failed = [];
+const t0 = performance.now();
+for (const name of names) {
+  const route = `/ide/projects/${name}`, t1 = performance.now(), why = [];
+  await b.send("Page.navigate", { url: `${b.base}/?m-path=${encodeURIComponent(route)}` });
+  if (!(await wait(`${C}?.ready()`, 40))) why.push("the project did not open");
+  else {
+    // every code file once: opening it starts its type check
+    const files = (await b.ev(`${C}.files()`)) ?? [];
+    for (const f of files) { await b.ev(`${C}.open(${JSON.stringify(f)})`); await sleep(1200); }
+    if (!(await wait(`${C}.drawn() && !${C}.building()`, 60))) why.push(`the app was not drawn (build ${await b.ev(`${C}.buildOk()`)})`);
+    const err = await b.ev(`${C}.runError()`);
+    if (err) why.push(`run error: ${err}`);
+    await sleep(3000);
+    const probs = (await b.ev(`${C}.problems()`)) ?? [];
+    if (probs.length) why.push(`${probs.length} problems: ${probs.slice(0, 6).join(" | ")}`);
+    if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
+  }
+  if (why.length) {
+    failed.push(name);
+    console.log(`✖ ${route}: ${why.join(" · ")}`);
+    if (CI) console.log(`::error title=March Project ${route}::${why.join(" · ").replace(/\n/g, " ")}`);
+  }
+}
+await b.close();
+console.log(`${names.length - failed.length}/${names.length} projects pass in ${((performance.now() - t0) / 1000).toFixed(0)} s${failed.length ? `; failing: ${failed.join(" ")}` : ""}`);
+process.exit(failed.length ? 1 : 0);
