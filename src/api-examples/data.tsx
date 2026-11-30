@@ -9,7 +9,11 @@ import {
 } from "march/data";
 import { fieldType, options, schema, TYPES, type FieldSpec } from "march/schema";
 import { Button, Badge, Segmented, Slider, TextInput } from "march/ui";
-import { Gauge, LevelMeter, Odometer, decimalMark, dialGeometry, dialStep, drumText } from "march/data";
+import {
+  Altimeter, AnalogClock, AttitudeIndicator, BatteryGauge, Compass, decimalMark, dialGeometry, dialStep, DotMatrix, drumText, FLAP_REEL,
+  FlipClock, Gauge, glyphOf, LevelMeter, normHeading, Odometer, SplitFlap, Stopwatch, textColumns, Thermometer, toCelsius,
+  toFahrenheit, unwrap,
+} from "march/data";
 import { Card, countLabel, IconTile, JsonView, Kanban, KeyValue, ListRow, StatTile, timePercent, TimeRuler, timeTicks, Timeline, Tree, type KanbanColumn, type TimelineItem, type TreeNode } from "march/data";
 import { bell, zap, star, trash, settings, users, globe, shieldCheck, search } from "march/icons";
 import { useLog } from "./_ui-b.tsx";
@@ -659,6 +663,197 @@ decimalMark("en")   // "."`,
     drumText: {
       code: `drumText(1234.5, 6, 1, ",")   // "001234,5": what the drums show`,
       run: () => <Out label={`drumText(1234.5, 6, 1, ",")`} value={drumText(1234.5, 6, 1, ",")} />,
+    },
+    unwrap: {
+      code: `unwrap(350, 10, 360)   // 370: a heading 350° → 10° turns 20° forward
+unwrap(10, 350, 360)   // -10: and back the short way`,
+      run: () => {
+        const to = signal(10)
+        return <div class="sc-ex-data-stack">
+          <Slider value={to} onChange={(x: number) => to.set(x)} min={0} max={359} aria-label="Yeni yön" />
+          <Row><Out label={() => `unwrap(350, ${to()}, 360)`} value={() => String(unwrap(350, to(), 360))} /><Out label="dönüş" value={() => `${unwrap(350, to(), 360) - 350}°`} /></Row>
+        </div>
+      },
+    },
+    Altimeter: {
+      code: `<Altimeter value={$altitude} pressure={1013} />
+<Altimeter value={$alt} unit="m" pressure={29.92} pressureUnit="inHg" />`,
+      run: () => {
+        const alt = signal(3500)
+        return <Row>
+          <Altimeter value={alt} pressure={1013} size={200} />
+          <div class="sc-ex-data-stack">
+            <Slider value={alt} onChange={(x: number) => alt.set(x)} min={0} max={20000} step={100} aria-label="İrtifa" />
+            <Row><Button onClick={() => alt.update((x) => x + 5000)}>Tırman +5000 ft</Button><Button variant="ghost" onClick={() => alt.set(0)}>İniş</Button></Row>
+          </div>
+        </Row>
+      },
+    },
+    AnalogClock: {
+      code: `<AnalogClock />
+<AnalogClock timeZone="Asia/Tokyo" caption="Tokyo" seconds="smooth" />`,
+      run: () => <Row>
+        <AnalogClock caption="Burada" size={180} />
+        <AnalogClock timeZone="Asia/Tokyo" caption="Tokyo" seconds="smooth" numerals="roman" size={180} />
+      </Row>,
+    },
+    AttitudeIndicator: {
+      code: `<AttitudeIndicator pitch={$pitch} roll={$roll} />`,
+      run: () => {
+        const pitch = signal(5), roll = signal(-15)
+        return <Row>
+          <AttitudeIndicator pitch={pitch} roll={roll} size={200} />
+          <div class="sc-ex-data-stack">
+            <Slider value={pitch} onChange={(x: number) => pitch.set(x)} min={-30} max={30} aria-label="Yunuslama (pitch)" />
+            <Slider value={roll} onChange={(x: number) => roll.set(x)} min={-60} max={60} aria-label="Yatış (roll)" />
+            <Out label="pitch · roll" value={() => `${pitch()}° · ${roll()}°`} />
+          </div>
+        </Row>
+      },
+    },
+    BatteryGauge: {
+      code: `<BatteryGauge value={$battery} charging={$plugged} />
+<BatteryGauge value={18} variant="segments" segments={5} />`,
+      run: () => {
+        const level = signal(64), plugged = signal(false), state = signal("ok")
+        return <div class="sc-ex-data-stack">
+          <Row>
+            <BatteryGauge value={level} charging={plugged} onStateChange={(s: string) => state.set(s)} />
+            <BatteryGauge value={level} variant="segments" segments={5} readout="outside" />
+            <BatteryGauge value={level} orientation="vertical" size={64} />
+          </Row>
+          <Row>
+            <Slider value={level} onChange={(x: number) => level.set(x)} min={0} max={100} aria-label="Şarj" />
+            <Button onClick={() => plugged.update((x) => !x)}>{() => (plugged() ? "Fişten çek" : "Şarja tak")}</Button>
+            <Out label="durum" value={state} />
+          </Row>
+        </div>
+      },
+    },
+    Compass: {
+      code: `<Compass heading={$heading} bearing={120} points={8} />
+<Compass heading={$wind} mode="needle" readout={false} />`,
+      run: () => {
+        const heading = signal(45)
+        return <div class="sc-ex-data-stack">
+          <Row>
+            <Compass heading={heading} bearing={120} points={8} size={180} />
+            <Compass heading={heading} mode="needle" readout={false} size={180} />
+          </Row>
+          <Row>
+            <Button onClick={() => heading.update((h) => h - 30)}>−30°</Button>
+            <Button onClick={() => heading.update((h) => h + 30)}>+30°</Button>
+            <Out label="yön" value={() => `${normHeading(heading())}°`} />
+          </Row>
+        </div>
+      },
+    },
+    normHeading: {
+      code: `normHeading(370)   // 10
+normHeading(-90)   // 270`,
+      run: () => <Row><Out label="normHeading(370)" value={String(normHeading(370))} /><Out label="normHeading(-90)" value={String(normHeading(-90))} /><Out label="normHeading(720)" value={String(normHeading(720))} /></Row>,
+    },
+    DotMatrix: {
+      code: `<DotMatrix value="ANKARA  14:05" />
+<DotMatrix value="Kapılar kapanıyor, lütfen geri çekilin" columns={16} speed={24} />`,
+      run: () => {
+        const n = signal(7)
+        return <div class="sc-ex-data-stack">
+          <DotMatrix value="Kapılar kapanıyor, lütfen geri çekilin" columns={16} speed={24} />
+          <Row>
+            <DotMatrix value={n} columns={3} align="end" color="danger" />
+            <Button onClick={() => n.update((x) => x + 1)}>Gol</Button>
+            <DotMatrix value="I ♥ MARCH" size="sm" glyphs={{ "♥": [".#.#.", "#####", "#####", ".###.", "..#..", ".....", "....."] }} />
+          </Row>
+        </div>
+      },
+    },
+    glyphOf: {
+      code: `glyphOf("A")   // [126, 17, 17, 17, 126]: 5 columns, bit 0 = the top row
+glyphOf("♥", { "♥": [".#.#.", "#####", "#####", ".###.", "..#..", ".....", "....."] })`,
+      run: () => {
+        const ch = signal("A")
+        return <div class="sc-ex-data-stack">
+          <Row><TextInput value={ch} onChange={(v: string) => ch.set([...v].slice(-1).join("") || " ")} aria-label="Karakter" /><DotMatrix value={ch} size="lg" /></Row>
+          <Out label={() => `glyphOf("${ch()}")`} value={() => json(glyphOf(ch()))} />
+        </div>
+      },
+    },
+    textColumns: {
+      code: `textColumns("HI")      // 11 columns: 5 + 1 space + 5
+textColumns("HI", 2)   // 12`,
+      run: () => <Row><Out label={`textColumns("HI")`} value={json(textColumns("HI"))} /><Out label={`textColumns("HI", 2).length`} value={String(textColumns("HI", 2).length)} /></Row>,
+    },
+    FlipClock: {
+      code: `<FlipClock />
+<FlipClock timeZone="Asia/Tokyo" label="Tokyo" seconds={false} />`,
+      run: () => <div class="sc-ex-data-stack">
+        <FlipClock size="sm" />
+        <FlipClock timeZone="Asia/Tokyo" label="Tokyo" seconds={false} size="sm" color="warning" />
+      </div>,
+    },
+    SplitFlap: {
+      code: `<SplitFlap value="İSTANBUL" length={10} />
+<SplitFlap value={$gate} length={3} align="end" color="warning" />`,
+      run: () => {
+        const cities = ["İSTANBUL", "ANKARA", "İZMİR", "TRABZON", "ANTALYA"], i = signal(0), settled = signal("")
+        return <div class="sc-ex-data-stack">
+          <Row>
+            <SplitFlap value={() => cities[i() % cities.length]} length={10} onSettle={(t: string) => settled.set(t.trim())} />
+            <SplitFlap value={() => `B${(i() * 7) % 30 + 1}`} length={3} align="end" color="warning" />
+          </Row>
+          <Row><Button onClick={() => i.update((x) => x + 1)}>Sonraki uçuş</Button><Out label="onSettle" value={settled} /></Row>
+        </div>
+      },
+    },
+    FLAP_REEL: {
+      code: `FLAP_REEL   // " ABCÇDEFGĞHIİJ…0123456789.,:-/'!?&+#@": the default reel, the blank first
+<SplitFlap value="ABC" chars={" 0123456789ABC"} />   // your own reel`,
+      run: () => <div class="sc-ex-data-stack">
+        <Out label="FLAP_REEL" value={json(FLAP_REEL)} />
+        <Out label="FLAP_REEL.length" value={String([...FLAP_REEL].length)} />
+      </div>,
+    },
+    Stopwatch: {
+      code: `<Stopwatch />
+<Stopwatch running={$on} onLap={(l) => save(l.lap)} decimals={1} />`,
+      run: () => {
+        const log = signal<string[]>([])
+        return <div class="sc-ex-data-stack">
+          <Stopwatch size={200} decimals={1} onLap={(l: { lap: number; total: number }) => log.update((x) => [...x, `tur: ${(l.lap / 1000).toFixed(1)} sn, toplam ${(l.total / 1000).toFixed(1)} sn`])}
+            texts={{ start: "Başlat", stop: "Durdur", resume: "Sürdür", lap: "Tur", reset: "Sıfırla", lapName: (n: number) => `Tur ${n}` }} />
+          <Log lines={log} />
+        </div>
+      },
+    },
+    Thermometer: {
+      code: `<Thermometer value={$temp} />
+<Thermometer value={$t} unit="F" secondary />`,
+      run: () => {
+        const t = signal(22)
+        const zones = [{ from: -30, to: 0, color: "info" as const }, { from: 30, to: 50, color: "danger" as const }]
+        return <Row>
+          <Thermometer value={t} zones={zones} size={200} />
+          <Thermometer value={t} unit="F" secondary size={200} />
+          <Slider value={t} onChange={(x: number) => t.set(x)} min={-30} max={50} aria-label="Sıcaklık (°C)" />
+        </Row>
+      },
+    },
+    toFahrenheit: {
+      code: `toFahrenheit(100)   // 212
+toFahrenheit(-40)   // -40`,
+      run: () => {
+        const c = signal(37)
+        return <Row><Slider value={c} onChange={(x: number) => c.set(x)} min={-40} max={100} aria-label="°C" /><Out label={() => `toFahrenheit(${c()})`} value={() => `${toFahrenheit(c()).toFixed(1)} °F`} /></Row>
+      },
+    },
+    toCelsius: {
+      code: `toCelsius(212)   // 100
+toCelsius(98.6)  // 37`,
+      run: () => {
+        const f = signal(98.6)
+        return <Row><Slider value={f} onChange={(x: number) => f.set(x)} min={-40} max={212} step={0.1} aria-label="°F" /><Out label={() => `toCelsius(${f()})`} value={() => `${toCelsius(f()).toFixed(1)} °C`} /></Row>
+      },
     },
   },
   "march/schema": {
