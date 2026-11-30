@@ -166,6 +166,13 @@ export function createPreviewHost(o: PreviewHostOptions): PreviewHost {
       if (!got) continue;
       current = got.r;
       root.set(got.root);
+      // the page's shortcuts (Ctrl+K, Ctrl+S, Ctrl+P, F5…) while the focus is in the preview: the frame's keys go to the
+      // page too (the preview's own handler first: one that took the key keeps it)
+      got.root.ownerDocument.addEventListener("keydown", (e) => {
+        if (e.defaultPrevented || !(e.ctrlKey || e.metaKey || /^F\d{1,2}$/.test(e.key))) return;
+        const copy = new KeyboardEvent("keydown", { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, shiftKey: e.shiftKey, repeat: e.repeat, bubbles: true, cancelable: true });
+        if (!document.dispatchEvent(copy)) e.preventDefault();
+      });
       o.onReady?.(got.r, got.root);
       syncLook();
       return got.r;

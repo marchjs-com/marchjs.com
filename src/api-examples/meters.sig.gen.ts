@@ -2,9 +2,13 @@
 /** Signatures of the exports this group has examples for: { subpath: { name: signature } }. */
 const sig: Record<string, Record<string, string>> = {
  "march/audio": {
+  "LUFS_FLOOR": "const LUFS_FLOOR",
   "audioContext": "function audioContext(): AudioContext | null",
   "audioSource": "function audioSource(input: AudioInput, o: AudioSourceOptions = {}): AudioSource",
   "isAudioSource": "const isAudioSource = (x: unknown): x is AudioSource =>",
+  "kWeighting": "function kWeighting(rate: number): [number[], number[]]",
+  "loudness": "function loudness(source: AudioSource, o: LoudnessOptions = {}): Loudness",
+  "lufs": "const lufs = (power: number): number =>",
   "mediaChain": "function mediaChain(el: HTMLMediaElement): MediaChain | null",
   "toAudioSource": "function toAudioSource(source: AudioSourceLike, o?: AudioSourceOptions): AudioSource"
  }

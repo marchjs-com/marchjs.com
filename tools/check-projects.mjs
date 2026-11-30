@@ -5,8 +5,9 @@
 // type checked), the Problems list is empty, and every side panel (Explorer, Search, Outline, Source Control and any
 // other registered activity) opens without a console error or an uncaught exception. A fresh project must start with
 // 0 problems, closes a dirty new file with each answer of the "save?" dialog (save, don't save, Esc) without
-// freezing (the first project), in the default arrangement: Explorer | Search | Outline at the left (19 %), the editors over Output |
-// Problems | Terminal | Source Control in the middle (41 %, 75 / 25), the preview alone at the right (40 %).
+// freezing (the first project), in the default arrangement: Explorer | Search | Outline at the left (19 %) over
+// Source Control (55 / 45, when it runs), the editors over Output | Problems | Terminal in the middle (41 %, 75 / 25),
+// the preview alone at the right (40 %).
 //   node tools/check-projects.mjs                       every project
 //   node tools/check-projects.mjs landing-product      those projects
 // Browser: $BROWSER_PATH, else Edge / Chrome in the usual places (tools/lib/headless.mjs).
@@ -34,7 +35,10 @@ function layoutIssues(t, scm) {
   if (!cols || cols.length !== 3) return [`expected 3 columns, got ${JSON.stringify(t).slice(0, 200)}`];
   const [left, mid, right] = cols;
   if (!near(left.w, 0.19) || !near(mid.w, 0.41) || !near(right.w, 0.4)) out.push(`column widths ${left.w} / ${mid.w} / ${right.w} (want .19 / .41 / .40)`);
-  if (!same(left.n.tabs, ["explorer", "search", "outline"]) || left.n.active !== "explorer") out.push(`left group ${JSON.stringify(left.n)}`);
+  // the left column: Explorer | Search | Outline, with Source Control in a group of its own under it (55 / 45)
+  const side = scm ? left.n.col?.[0] : { w: 1, n: left.n }, git = scm ? left.n.col?.[1] : null;
+  if (!side || !same(side.n.tabs, ["explorer", "search", "outline"]) || side.n.active !== "explorer") out.push(`left group ${JSON.stringify(left.n)}`);
+  if (scm && (!git || !same(git.n.tabs, ["act:scm"]) || !near(side.w, 0.55) || !near(git.w, 0.45))) out.push(`left column: Source Control under the files (55 / 45): ${JSON.stringify(left.n)}`);
   if (!same(right.n.tabs, ["preview"])) out.push(`right group ${JSON.stringify(right.n)}`);
   const rows = mid.n.col;
   if (!rows || rows.length !== 2) out.push(`middle column should be editors over the output group: ${JSON.stringify(mid.n).slice(0, 200)}`);
@@ -42,19 +46,56 @@ function layoutIssues(t, scm) {
     const [top, bottom] = rows;
     if (!near(top.w, 0.75) || !near(bottom.w, 0.25)) out.push(`middle heights ${top.w} / ${bottom.w} (want .75 / .25)`);
     if (!top.n.tabs?.length || !top.n.tabs.every((x) => x.startsWith("f:"))) out.push(`editor group ${JSON.stringify(top.n)}`);
-    const want = ["output", "problems", "terminal", ...(scm ? ["act:scm"] : [])];
+    const want = ["output", "problems", "terminal"];
     if (!same(bottom.n.tabs, want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")}, output in front)`);
   }
+  return out;
+}
+/** Ctrl+K opens the site's command palette from the code editor and from inside the preview frame (the frame's keys
+ *  go to the page: preview-host.tsx). [] when all is well. */
+async function paletteIssues() {
+  const out = [];
+  const open = () => b.ev(`!!document.querySelector(".m-palette")`);
+  const shut = async () => { await b.ev(`document.querySelector(".m-pal-input")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`); await sleep(400); };
+  const press = (target) => `(() => { const el = ${target}; if (!el) return false; el.focus?.(); el.dispatchEvent(new (el.ownerDocument.defaultView.KeyboardEvent)("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true })); return true })()`;
+  for (const [where, target] of [["the code editor", `[...document.querySelectorAll("textarea.m-ced-input")].find((t) => t.offsetParent)`], ["the preview", `document.querySelector(".pj-pv-host iframe")?.contentDocument?.body`]]) {
+    if (!(await b.ev(press(target)))) { out.push(`Ctrl+K: no ${where} to press it in`); continue; }
+    await sleep(500);
+    if (!(await open())) out.push(`Ctrl+K in ${where} did not open the command palette`);
+    await shut();
+  }
+  return out;
+}
+/** Picking an outline item selects exactly its name in the editor, also in a CRLF file with Turkish letters and emoji
+ *  before the symbols (the editor holds LF; every offset must be counted in that text). [] when all is well. */
+async function outlineIssues() {
+  const f = "/src/__check-outline.tsx", out = [];
+  const raw = ["// Türkçe: İşığı ılık öğün 😀 — şemsiye", "const BRAND = { name: \"HADİ\", mark: \"✨\" }", "export function SiteNav(props: { brand: typeof BRAND }) {", "  const ünlü = \"çğış\"", "  return props", "}", "export default function App() { return SiteNav({ brand: BRAND }) }", ""].join("\r\n");
+  await b.ev(`${C}.writeRaw(${JSON.stringify(f)}, ${JSON.stringify(raw)})`); await sleep(500);
+  await b.ev(`${C}.open(${JSON.stringify(f)})`); await sleep(2500);
+  const items = (await b.ev(`${C}.outlineItems()`)) ?? [];
+  if (items.length < 4) out.push(`outline: only ${items.length} items for ${f}`);
+  for (let i = 0; i < items.length; i++) {
+    await b.ev(`${C}.pickOutline(${i})`); await sleep(400);
+    const sel = await b.ev(`${C}.selection()`);
+    // an unnamed default export selects nothing (a caret at its keyword): every named one selects its name
+    if (sel !== items[i].name && !(sel === "" && items[i].from === items[i].to)) out.push(`outline: picking "${items[i].name}" selected ${JSON.stringify(sel)}`);
+  }
+  // the file went back to disk with its own line ending (saved unchanged: still CRLF)
+  await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(400);
+  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(300);
   return out;
 }
 /** Closing a dirty new file with each answer of the "save?" dialog finishes, and the page stays responsive (a
  *  preview tab is open first, made the way a user makes one: a click on a file in the explorer). [] when all is well. */
 async function closeIssues() {
-  const out = [], f = "/src/__check-close.tsx";
+  const out = [];
   const alive = async () => (await b.ev("1 + 1", 4000)) === 2;
   const button = (label) => `(() => { const d = [...document.querySelectorAll('[role=alertdialog], [role=dialog]')].pop(); const x = d && [...d.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(label)}); if (x) x.click(); return !!x })()`;
   await b.ev(`document.querySelector('.m-tv-row[data-id="/src/styles.css"]')?.click()`); await sleep(800);
   for (const [answer, how] of [["save", "Kaydet"], ["discard", "Kaydetme"], ["cancel", "Escape"]]) {
+    // a new file each round, as a user makes one (the last round's saved text must not make this one clean)
+    const f = `/src/__check-close-${answer}.tsx`;
     await b.ev(`${C}.newDirty(${JSON.stringify(f)}, "sdf")`); await sleep(800);
     await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(600);
     const asked = how === "Escape"
@@ -69,8 +110,8 @@ async function closeIssues() {
     if (answer === "discard" && saved !== "") out.push(`close (discard): saved text ${JSON.stringify(saved)}`);
     // the kept tab of "cancel" goes without its edits, for the next round
     if (open) { await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(500); await b.ev(button("Kaydetme")); await sleep(800) }
+    await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(300);
   }
-  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(500);
   return out;
 }
 /** The preview toolbar's theme picker applies the whole theme in the frame (not only light / dark): choosing another
@@ -91,8 +132,10 @@ const t0 = performance.now();
 for (const name of names) {
   const route = `/ide/projects/${name}`, t1 = performance.now(), why = [];
   // each project starts as a first visit: the arrangement the user saves is shared by every project (one layout for
-  // the IDE), so the previous project's panel step must not decide what this one opens in
-  await b.ev(`(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("sc.march-project")) localStorage.removeItem(k) })()`);
+  // the IDE), so the previous project's panel step must not decide what this one opens in. The IDE is left first (the
+  // start page): an IDE still on screen writes its arrangement again after a change, after the clear
+  await b.send("Page.navigate", { url: `${b.base}/` }); await sleep(1200);
+  await b.ev(`(() => { for (const k of Object.keys(localStorage)) if (/^sc\\.(march-project|project\\.tabs)/.test(k)) localStorage.removeItem(k); return true })()`);
   const errsFrom = b.errs.length;
   await b.send("Page.navigate", { url: `${b.base}/?m-path=${encodeURIComponent(route)}` });
   if (!(await wait(`${C}?.ready()`, 40))) why.push("the project did not open");
@@ -116,7 +159,7 @@ for (const name of names) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);

@@ -8,7 +8,8 @@ import { TextInput, IconButton, Button, Toggle, Badge, Spinner, confirm, toast }
 import { Icon, search as searchIcon, chevronDown, chevronRight, x as xIcon, refresh } from "march/icons"
 import { gitignore, readText, relative, basename, dirname } from "march/fs"
 import { kindOf } from "./file-icons.ts"
-import { isBinaryPath, type Project } from "./model.ts"
+import { isBinaryPath, readLf, type Project } from "./model.ts"
+import { fromDisk, toDisk } from "./text.ts"
 
 export interface SearchHit { from: number; to: number; line: number; col: number; text: string; start: number }
 interface FileHits { path: string; hits: SearchHit[] }
@@ -40,7 +41,8 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
       return new RegExp(word() ? `\\b(?:${src})\\b` : src, caseSense() ? "gu" : "giu")
     } catch (e) { error.set(String((e as Error).message)); return null }
   })
-  const textOf = async (p: Project, path: string): Promise<string> => { const b = p.buffers.get(path); return b ? untrack(b.text) : readText(p.fs, path) }
+  // every text as the editor holds it (LF: text.ts), so a hit's offsets are the editor's
+  const textOf = async (p: Project, path: string): Promise<string> => { const b = p.buffers.get(path); return b ? untrack(b.text) : readLf(p.fs, path) }
   const run = async (): Promise<void> => {
     const id = ++runId, p = props.project(), re = pattern()
     if (!p || !re) { batch(() => { results.set([]); running.set(false); capped.set(false) }); return }
@@ -103,7 +105,8 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     }
     out += text.slice(at)
     const b = p.buffers.get(f.path)
-    if (b) b.text.set(out); else await p.fs.writeFile(f.path, out)
+    // a closed file is written in its own line ending
+    if (b) b.text.set(out); else await p.fs.writeFile(f.path, toDisk(out, fromDisk(await readText(p.fs, f.path)).eol))
     return n
   }
   const replaceAll = async (): Promise<void> => {

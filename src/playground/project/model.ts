@@ -5,6 +5,7 @@
 // files' texts (what is typed, what is saved, the etag read), external-change conflicts and the recent projects.
 import { signal, batch, untrack } from "march";
 type Signal<T> = ReturnType<typeof signal<T>>;
+import { fromDisk, toDisk, type Eol } from "./text.ts"
 import {
   idbFs, deleteIdbFs, memoryFs, localFs, zipFs, toZip, walk, gitignore, readText, readTextOr, saveChecked, etag, join,
   dirname, basename, extname, normalize, rememberFolder, recallFolder, folderPermission, FsError,
@@ -46,7 +47,11 @@ export interface Buffer {
   conflict: Signal<{ theirs: string | null } | null>;
   /** Binary (an image, a font…): not edited as text. */
   binary: boolean;
+  /** The file's line ending: the editor's text is LF (text.ts), saved back in this one. */
+  eol: Eol;
 }
+/** A file's text as the editor holds it (LF: text.ts), whatever its line ending on disk. */
+export const readLf = async (fs: FileSystem, path: string): Promise<string> => fromDisk(await readText(fs, path)).text
 /** A row of the recent projects list. */
 export interface Recent { key: string; title: string; kind: ProjectOrigin["kind"]; at: number; id?: string }
 
@@ -187,7 +192,7 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
       void (async () => {
         const st = await fs.stat(c.path)
         if (etag(st) === b.etag) return
-        const theirs = st ? await readText(fs, c.path).catch(() => null) : null
+        const theirs = st ? await readLf(fs, c.path).catch(() => null) : null
         if (untrack(b.text) === untrack(b.saved)) {
           // no edits here: take theirs quietly
           if (theirs !== null) batch(() => { b.saved.set(theirs); b.text.set(theirs) })
@@ -203,12 +208,12 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
     const known = buffers.get(p)
     if (known) return known
     const st = await fs.stat(p)
-    let text = "", binary = isBinaryPath(p)
+    let text = "", binary = isBinaryPath(p), eol: Eol = "\n"
     if (st && !binary) {
       const bytes = await fs.readFile(p)
-      try { text = dec.decode(bytes) } catch { binary = true }
+      try { ({ text, eol } = fromDisk(dec.decode(bytes))) } catch { binary = true }
     }
-    const b: Buffer = { path: p, text: signal(text), saved: signal(text), etag: etag(st), conflict: signal(null), binary }
+    const b: Buffer = { path: p, text: signal(text), saved: signal(text), etag: etag(st), conflict: signal(null), binary, eol }
     buffers.set(p, b)
     return b
   }
@@ -218,14 +223,14 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
     const text = untrack(b.text)
     if (!force && text === untrack(b.saved) && !untrack(b.conflict)) return "same"
     if (force) {
-      await fs.writeFile(b.path, text)
+      await fs.writeFile(b.path, toDisk(text, b.eol))
       b.etag = etag(await fs.stat(b.path))
       batch(() => { b.saved.set(text); b.conflict.set(null) })
       return "saved"
     }
-    const r = await saveChecked(fs, b.path, text, b.etag)
+    const r = await saveChecked(fs, b.path, toDisk(text, b.eol), b.etag)
     if (!r.ok) {
-      b.conflict.set({ theirs: r.theirs ? new TextDecoder().decode(r.theirs) : null })
+      b.conflict.set({ theirs: r.theirs ? fromDisk(new TextDecoder().decode(r.theirs)).text : null })
       return "conflict"
     }
     b.etag = r.etag
@@ -237,7 +242,7 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
     const b = buffers.get(normalize(path))
     if (!b) return
     const st = await fs.stat(b.path)
-    const theirs = st ? await readText(fs, b.path) : ""
+    const theirs = st ? await readLf(fs, b.path) : ""
     b.etag = etag(st)
     batch(() => { b.saved.set(theirs); b.text.set(theirs); b.conflict.set(null) })
   }
@@ -247,7 +252,7 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
     for (const e of untrack(paths)) {
       if (e.dir || isBinaryPath(e.path) || !/\.(tsx?|jsx?|css|json|md|txt|svg)$/.test(e.path)) continue
       const b = buffers.get(e.path)
-      out[e.path.slice(1)] = b ? untrack(opts.typed ? b.text : b.saved) : await readText(fs, e.path).catch(() => "")
+      out[e.path.slice(1)] = b ? untrack(opts.typed ? b.text : b.saved) : await readLf(fs, e.path).catch(() => "")
     }
     return out
   }
@@ -263,7 +268,7 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
     project.reset = async () => {
       for (const e of [...untrack(paths)].reverse()) await fs.rm(e.path, { recursive: true }).catch(() => {})
       await seed(fs, files)
-      for (const b of buffers.values()) { const t = await readTextOr(fs, b.path, ""); b.etag = etag(await fs.stat(b.path)); batch(() => { b.saved.set(t); b.text.set(t); b.conflict.set(null) }) }
+      for (const b of buffers.values()) { const t = fromDisk(await readTextOr(fs, b.path, "")).text; b.etag = etag(await fs.stat(b.path)); batch(() => { b.saved.set(t); b.text.set(t); b.conflict.set(null) }) }
       await readList()
     }
   }
