@@ -89,6 +89,11 @@ if (!serve || !existsSync(dist) || watching) {
     const thirdParty = new Set(parts.flatMap((k) => (manifest[k] ?? []).slice(0, 1)).map((f) => resolve(dist, f.split("?")[0])));
     const bad = walk(dist).filter((p) => /\.(js|css|html)$/.test(p) && !thirdParty.has(p)).filter((p) => /innerHTML\s*=|insertAdjacentHTML|document\.write\(/.test(readFileSync(p, "utf8")));
     if (bad.length) { console.error("✖ forbidden pattern:", bad); process.exit(1); }
+    // the translations: every text the site shows must be translated in every language of src/lang/langs.ts (a new text
+    // without one fails the build); each language's files are plain JSON fetched when that language is chosen, by
+    // section, never part of a page's chunks (tools/lang.mjs)
+    try { execFileSync(process.execPath, [join(here, "tools", "lang.mjs"), "build", dist], { cwd: here, stdio: "inherit" }); }
+    catch { console.error("✖ tools/lang.mjs failed"); process.exit(1); }
     // icon packs for the Icons page: plain JSON fetched when a pack is opened (no JavaScript bundle grows)
     const packs = writeGallery(join(MARCH, "src", "icons", "packs"), join(dist, "icon-packs"));
     console.log(`✔ icon packs: ${packs.length} (dist/icon-packs)`);

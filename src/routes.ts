@@ -2,11 +2,13 @@
 // the shell pieces), not part of the entry: adding a page adds a line here and a chunk, never entry bytes
 // (test/entry-pages.test.js checks it).
 import type { RouteTarget } from "march/router";
+import { t } from "march";
 import { PAGES, SUB_PAGES } from "./nav.ts";
 import { HUB_BASES } from "./topic-titles.gen.ts";
 import { SHELL, setPages } from "./app.tsx";
 import GEN from "./routes.gen.js";
-import { IDE_PAGES } from "./playground/ide-pages.ts";
+import { IDE_PAGES, isIdePage } from "./playground/ide-pages.ts";
+import { sectionReady } from "./lang/site-lang.ts";
 export { restoreFrameRoute } from "./frame-reload.ts";
 // start-up's last step (main.tsx calls it): the router and the renderer come with this chunk, not with the entry
 export { start } from "./start.tsx";
@@ -44,10 +46,19 @@ export const ROUTES = {
   "/navigation/router/item/:id": { load: () => import("./router-demo/item.tsx"), layouts: [SHELL], title: ROUTER_TITLE },
   // the component page template, showing MarchIDE (/ide) in its middle
 };
+// a page is drawn once its section's translations are here too (src/lang/site-lang.ts): a component that reads a text
+// once (a key-value list, a panel title) gets it in the visitor's language. The loader keeps its source key (`.m`, the
+// build manifest's preload)
+for (const [pattern, r] of Object.entries(ROUTES) as [string, { load?: () => Promise<unknown> }][]) {
+  const load = r.load;
+  if (!load) continue;
+  const section = isIdePage(pattern) ? "ide" : pattern.split("/").filter(Boolean)[0] ?? "home";
+  r.load = Object.assign(() => Promise.all([load(), sectionReady(section)]).then(([m]) => m), load);
+}
 export const OUTLETS = { aside: { "/item/:id": () => import("./router-demo/item.tsx") } };
 
 const titleOf = (p: string): string | undefined => (p.startsWith("/navigation/router") ? ROUTER_TITLE : (PAGES.find((x) => x.path === p) ?? SUB_PAGES.find((x) => p === x.path || p.startsWith(`${x.path}/`)))?.title);
 // paths and titles only: descriptions, groups and icons (nav-meta.ts) load with the side menu, not at start-up
 setPages([...PAGES, ...SUB_PAGES.map((p) => ({ ...p, sub: true }))], titleOf);
 /** Document title of a route. */
-export const pageTitle = (to: RouteTarget): string => { const t = to.path !== "/" && titleOf(to.path); return t ? `${t} · MarchJS` : "MarchJS · Vitrin"; };
+export const pageTitle = (to: RouteTarget): string => { const title = to.path !== "/" && titleOf(to.path); return title ? `${t(title)} · MarchJS` : t`MarchJS · Vitrin`; };

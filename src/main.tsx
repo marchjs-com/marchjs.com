@@ -6,18 +6,17 @@ import "march/css/tokens.css";
 import "march/css/sx.css"; // components bring their own CSS (only what is used, split per page)
 import "march/motion/motion.css";
 import "./showcase.css";
-import { setLocale } from "march";
-import { loadLocale } from "march/i18n";
 import { runLoad } from "march/lazy";
 import { prerenderedFor } from "march/seo/prerendered";
+import { startLang } from "./lang/site-lang.ts";
 // the route table is a start-up chunk (grouped with the shell pieces): the entry stays the same size however many
 // pages there are; runLoad preloads all of its files at once through the build manifest. It also brings the router and
 // the renderer (start.tsx): the entry only loads
 const ROUTES = () => import("./routes.ts");
 
-// the Turkish pack is a lazy chunk (library texts switch to Turkish when it arrives)
-loadLocale("tr", () => import("march/i18n/tr"));
-void setLocale("tr");
+// the visitor's language (remembered, else the browser's, else English): its first translation file is downloaded
+// beside the route table, and the page is drawn once both are here (src/lang/site-lang.ts)
+const lang = startLang();
 
 const el = document.getElementById("app");
 // every page's index.html carries that page prerendered (march build, seo.prerender). When the address shows that route
@@ -26,4 +25,4 @@ const pre = !!el && prerenderedFor(el);
 if (el && !pre) el.replaceChildren();
 const hydrateChunk = pre ? import("march/seo/hydrate") : null;
 
-void runLoad(ROUTES, { kind: "part", key: "" }).then((table) => table.start(table, el, hydrateChunk));
+void Promise.all([runLoad(ROUTES, { kind: "part", key: "" }), lang.catch(() => "")]).then(([table]) => table.start(table, el, hydrateChunk));

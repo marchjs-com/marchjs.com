@@ -148,6 +148,9 @@ export default {
   // every page is written as <route>/index.html at build time (march/seo), so each opens directly on a static host
   // without rewrites; addresses with params (/navigation/router/item/7) go through 404.html (docs/hosting.md)
   seo: { prerender: true, routes: NAV_PATHS, exclude: isIdePage },
+  // every text a visitor reads follows the chosen language (src/lang, tools/lang.mjs: the translations, checked on every
+  // build); a benchmark measures plain March, without a lookup per text
+  i18n: { exclude: ["src/bench/"] },
   // the build fails when the entry, a route or a lazy part (lazy() component, shell piece) grows past it
   // boot: the route table and the shell pieces load at start-up, so a route row counts only what its own navigation downloads
   // (shell-late.tsx — palette, toasts — loads when idle: a lazy part of its own, not start-up)

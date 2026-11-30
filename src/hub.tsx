@@ -5,7 +5,7 @@
 // /<section>#<demo> link moves to the topic that has the demo. A press on a card turns its drawing into the topic's
 // stage (a view transition through the page change; a plain change without one).
 import "./hub.css";
-import { signal, computed, effect, onCleanup } from "march";
+import { signal, computed, effect, onCleanup, t } from "march";
 import { Link, navigate, type Href } from "march/router";
 import { Chip, CopyButton, SearchBox, Grid } from "march/ui";
 import { Icon, arrowLeft, arrowRight, copy, code } from "march/icons";
@@ -64,21 +64,21 @@ function apiOf(t: Topic): { name: string; from: string; href: Href } | null {
 /** A topic page: sibling strip, head (title, March name, sentence, import line, API), the topic, previous / next. */
 function TopicPage(props: { section: string; title: string; topics: readonly Topic[]; at: number; draw: (() => unknown) | undefined }) {
   const { section: base, topics, at } = props
-  const t = topics[at]!, prev = topics[(at - 1 + topics.length) % topics.length]!, next = topics[(at + 1) % topics.length]!
-  const api = apiOf(t), age = ageOf(addedOf(t))
+  const topic = topics[at]!, prev = topics[(at - 1 + topics.length) % topics.length]!, next = topics[(at + 1) % topics.length]!
+  const api = apiOf(topic), age = ageOf(addedOf(topic))
   const line = api ? `import { ${api.name} } from "${api.from}"` : ""
   // arriving from a card: the stage carries the morph's name for the moment of the transition
   const arriving = morphing
   morphing = false
   const strip = (el: Element) => { queueMicrotask(() => el.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" })) }
   return <div class="sc-page sc-topic">
-    <nav class="sc-topic-strip" aria-label={`${props.title}: bütün sayfalar`} ref={strip}>
-      {topics.map((x) => <Link href={`${base}/${x.slug}` as Href} class="sc-topic-sib" aria-current={x === t ? "page" : null}>{x.title}</Link>)}
+    <nav class="sc-topic-strip" aria-label={t`${t(props.title)}: bütün sayfalar`} ref={strip}>
+      {topics.map((x) => <Link href={`${base}/${x.slug}` as Href} class="sc-topic-sib" aria-current={x === topic ? "page" : null}>{x.title}</Link>)}
     </nav>
     <header class="sc-topic-head">
       <div class="sc-topic-titles">
-        <h1 class="sc-h1 sc-topic-h1">{t.title}{t.name ? <code class="sc-topic-name">{t.name}</code> : null}{age !== null ? <NewBadge age={age} /> : null}</h1>
-        <p class="sc-lead">{t.desc}</p>
+        <h1 class="sc-h1 sc-topic-h1">{topic.title}{topic.name ? <code class="sc-topic-name">{topic.name}</code> : null}{age !== null ? <NewBadge age={age} /> : null}</h1>
+        <p class="sc-lead">{topic.desc}</p>
       </div>
       {api ? <div class="sc-topic-acts">
         <CopyButton class="sc-topic-import" text={line} label={line} copiedLabel="Kopyalandı" icon={copy} errorText="Panoya kopyalanamadı." />
@@ -87,12 +87,12 @@ function TopicPage(props: { section: string; title: string; topics: readonly Top
     </header>
     <div class="sc-demos">
       <div class="sc-topic-body" style={arriving ? { "view-transition-name": "sc-morph" } : {}}
-        ref={(el: HTMLElement) => { if (arriving) { const t = setTimeout(() => el.style.removeProperty("view-transition-name"), 900); onCleanup(() => clearTimeout(t)) } }}>
+        ref={(el: HTMLElement) => { if (arriving) { const timer = setTimeout(() => el.style.removeProperty("view-transition-name"), 900); onCleanup(() => clearTimeout(timer)) } }}>
         {props.draw ? props.draw() : <p class="m-muted">Bu sayfa hazırlanıyor.</p>}
       </div>
-      <nav class="sc-topic-pager" aria-label={`${props.title}: sayfalar`}>
+      <nav class="sc-topic-pager" aria-label={t`${t(props.title)}: sayfalar`}>
         <Link href={`${base}/${prev.slug}` as Href} class="sc-topic-step"><Icon of={arrowLeft} /><span><small>Önceki</small>{prev.title}</span></Link>
-        <Link href={base as Href} class="sc-topic-all">{`Tüm ${props.title.toLocaleLowerCase("tr")}`}</Link>
+        <Link href={base as Href} class="sc-topic-all">{t`Tüm ${t(props.title).toLocaleLowerCase()}`}</Link>
         <Link href={`${base}/${next.slug}` as Href} class="sc-topic-step sc-topic-next"><span><small>Sonraki</small>{next.title}</span><Icon of={arrowRight} /></Link>
       </nav>
     </div>
@@ -108,14 +108,15 @@ function Overview(props: { section: string; topics: readonly Topic[]; kicker: st
   const art = signal<ArtSet>({})
   void loadArt(base).then((a) => art.set(a))
   // what the count names: components when every topic shows one, else pages
-  const noun = topics.every((t) => t.name) ? "bileşen" : "sayfa"
+  const comps = topics.every((x) => x.name)
   const shown = computed(() => {
     const needle = q().trim().toLocaleLowerCase("tr")
     return groups.filter((g) => !group() || g === group()).map((g) => [g, topics.filter((t) => t.group === g && (!needle || `${t.title} ${t.name ?? ""} ${t.desc}`.toLocaleLowerCase("tr").includes(needle)))] as const).filter(([, list]) => list.length)
   })
   // the kicker is the page's menu group (the same word as the menu and the path above), else the page's own
   const kicker = PAGE_META[base]?.group ?? props.kicker
-  const label = groups.length > 1 ? `${noun} · ${groups.length} grup` : noun
+  // in the active language (a function: read where it is shown, so a language switch writes it again)
+  const label = (): string => (comps ? (groups.length > 1 ? t`bileşen · ${groups.length} grup` : t`bileşen`) : (groups.length > 1 ? t`sayfa · ${groups.length} grup` : t`sayfa`))
   // a press on a card: its drawing becomes the topic's stage through the page change (view transitions only)
   const press = (e: MouseEvent) => {
     const card = (e.currentTarget as Element), pic = card.querySelector<HTMLElement>(".sc-hub-art")
@@ -138,7 +139,7 @@ function Overview(props: { section: string; topics: readonly Topic[]; kicker: st
         <h1 class="sc-h1">{props.title}</h1>
         <p class="sc-lead">{props.lead}</p>
       </div>
-      <div class="sc-hub-count" aria-label={`${topics.length} ${label}`}>{topics.length}<small>{label}</small></div>
+      <div class="sc-hub-count" aria-label={`${topics.length} ${label()}`}>{topics.length}<small>{label()}</small></div>
     </header>
     {chips}
     <div class="sc-hub-groups">

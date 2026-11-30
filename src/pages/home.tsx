@@ -7,7 +7,7 @@
 import "./home.css";
 import { lazy } from "march/lazy";
 import { onFrame, inView, reducedMotion, spotlight } from "march/motion";
-import { onCleanup } from "march";
+import { onCleanup, t } from "march";
 import { cascade, elastic, blurIn, typewriter, flip, scramble, fade, type TextAnimation } from "march/motion/text";
 import { Button, Badge, CopyButton, LinkCard, SectionLabel, Overlay, type DrawContext } from "march/ui";
 import { Link } from "march/router";
@@ -154,7 +154,7 @@ function Title() {
       <span class="sc-hero-fx-dot" aria-hidden="true" />
       <span>metin efekti:</span>
       <code class="sc-hero-fx-name">{() => PHRASES[$at]!.fx}</code>
-      <Link href="/text-motion" class="sc-hero-fx-all">{`${S.animations.text} efektin hepsi`}</Link>
+      <Link href="/text-motion" class="sc-hero-fx-all">{t`${S.animations.text} efektin hepsi`}</Link>
     </p>
   </> }
 }
@@ -164,10 +164,10 @@ function Title() {
 // the package name is spliced in: the build rewrites `from "march…"` even inside strings
 const WHY: readonly { icon: unknown; color: ColorToken; title: string; text: () => unknown; href: string }[] = [
   { icon: zap, color: "brand-orange", title: "Öğrenmesi kolay", text: () => <><code>{"$sayi++"}</code> yaz, ekran güncellenir. Kanca yok, ezberlenecek kural yok.</>, href: "/language" },
-  { icon: grid, color: "brand-blue", title: "Tek paket yeter", text: () => `${S.components} bileşen, form, veri, hareket. Başka paket kurmazsın: sıfır bağımlılık.`, href: "/buttons" },
-  { icon: globe, color: "brand-green", title: "Tarayıcının gücü hazır", text: () => `Pano, izin, konum, bildirim, çevrimdışı, sekme eşitleme: ${S.managers} yönetici.`, href: "/managers" },
-  { icon: gauge, color: "brand-gold", title: "Küçük ve hızlı", text: () => `Sanal DOM yok; yalnız değişen yer güncellenir. Açılış bütçesi ${S.budget.boot / 1024} KB.`, href: "/speed" },
-  { icon: palette, color: "brand-purple", title: "Her şey senin", text: () => `Her metin, parça ve hareket değişir ya da kapanır. ${S.themes} tema, kendi teman.`, href: "/themes" },
+  { icon: grid, color: "brand-blue", title: "Tek paket yeter", text: () => t`${S.components} bileşen, form, veri, hareket. Başka paket kurmazsın: sıfır bağımlılık.`, href: "/buttons" },
+  { icon: globe, color: "brand-green", title: "Tarayıcının gücü hazır", text: () => t`Pano, izin, konum, bildirim, çevrimdışı, sekme eşitleme: ${S.managers} yönetici.`, href: "/managers" },
+  { icon: gauge, color: "brand-gold", title: "Küçük ve hızlı", text: () => t`Sanal DOM yok; yalnız değişen yer güncellenir. Açılış bütçesi ${S.budget.boot / 1024} KB.`, href: "/speed" },
+  { icon: palette, color: "brand-purple", title: "Her şey senin", text: () => t`Her metin, parça ve hareket değişir ya da kapanır. ${S.themes} tema, kendi teman.`, href: "/themes" },
   { icon: shieldCheck, color: "brand-pink", title: "Baştan doğru", text: () => "Erişilebilirlik, sağdan sola, çok dil ve sıkı CSP ilk günden içinde.", href: "/managers-a11y" },
 ]
 
@@ -187,7 +187,7 @@ export default function Home() {
         <div class="sc-hero-copy">
           <span class="sc-hero-pill">
             <Badge tone="primary">Açık kaynak</Badge>
-            {`MIT · ${S.dependencies} bağımlılık · TypeScript`}
+            {t`MIT · ${S.dependencies} bağımlılık · TypeScript`}
           </span>
           {title.view}
           <p class="sc-hero-lead">Sinyallerle çalışan, sıfır bağımlılıklı TypeScript arayüz çatısı. <span class="sc-hero-lead-wide">Sağdaki kartları tut, sürükle; bir renge dokun: hepsi gerçek.</span>

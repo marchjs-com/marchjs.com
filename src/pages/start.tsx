@@ -1,6 +1,7 @@
 // İlk Adımlar (/start): how to begin with March. The examples are MarchIDE's "example" layout (playground/example-ide.tsx):
 // the files' tabs and the preview, fitting their panel. The code in the tabs is what the preview builds and draws, and it
 // can be edited there. March needs no install to use: a page loads it from cdn.marchjs.com.
+import { tx } from "../lang/site-lang.ts";
 import { LinkCard, Grid, KeyValue, Button as CtaButton } from "march/ui";
 import { code as codeIcon, globe, sparkles } from "march/icons";
 import { CodePanel } from "../code-panel.tsx";
@@ -127,12 +128,12 @@ export default function Start() {
     <CodePanel id="bagimlilik" title="Neden kurulum yok?" text={<>
       <p>March'ın çalışma zamanında hiçbir bağımlılığı yoktur; tarayıcıdan başka bir şeye ihtiyaç duymaz. Kendi bilgisayarında bir derleme hattı kurmak istersen (esbuild eklentisi, sayfa başına parçalar, boyut bütçeleri) yolu GitHub deposundaki README'de anlatılır. Bu isteğe bağlıdır; March'ı kullanmak için gerekmez.</p>
     </>}>
-      <KeyValue items={[
+      <KeyValue items={tx([
         { label: "Çalışma zamanı bağımlılığı", value: "yok" },
         { label: "Kullanmak için gereken", value: "bir tarayıcı" },
         { label: "Yükleme", value: "cdn.marchjs.com (her modül ayrı dosya, önbelleklenir)" },
         { label: "Geliştirme", value: "MarchIDE: düzenleyici, önizleme, testler, dışa aktarma" },
-      ]} />
+      ], ["value"])} />
     </CodePanel>
 
     <CodePanel id="sonraki" title="Sonraki adımlar" text={<p>Her bileşenin kendi sayfası var; örnekler canlıdır ve kodları yanlarındadır.</p>}>

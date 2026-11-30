@@ -62,8 +62,10 @@ export function serveDist(dist, { mode = "static", prefix = "", policy = null } 
  * Headless Edge / Chrome on the built showcase. `serve`: "static" (default) | "rewrite" (see serveDist), `prefix` a
  * sub-folder, or `files: true` to open dist/ from files (file://; module scripts allowed from files). A `base` URL
  * skips the local server. `csp`: serve with the showcase's strict CSP header (build.mjs); `args`: extra browser flags.
+ * `lang`: the site's language for every page (default "tr", the one the checks read texts in: the showcase remembers a
+ * chosen language, src/lang/site-lang.ts, so it is set as that choice before any page script runs); null: the browser's.
  */
-export async function openHeadless({ base = null, serve = "static", prefix = "", files = false, csp = false, args = [] } = {}) {
+export async function openHeadless({ base = null, serve = "static", prefix = "", files = false, csp = false, args = [], lang = "tr" } = {}) {
   let server;
   // the published showcase's CSP, read from build.mjs (importing it would start a build)
   const policy = csp ? readFileSync(join(ROOT, "build.mjs"), "utf8").match(/export const CSP = "([^"]+)"/)?.[1] : null;
@@ -103,6 +105,7 @@ export async function openHeadless({ base = null, serve = "static", prefix = "",
     return out;
   };
   await send("Page.enable"); await send("Runtime.enable");
+  if (lang) await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("march-locale", ${JSON.stringify(lang)}) } catch {}` });
   /** The address of a showcase route: a normal path under the base (from files: the route's own index.html). */
   const urlOf = (route) => (files ? `${base}${route === "/" ? "" : route}/index.html` : `${base}${route}`);
   /** Open a showcase route at a width, from a fresh reload. */

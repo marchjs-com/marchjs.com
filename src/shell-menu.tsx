@@ -2,8 +2,9 @@
 // (not part of start-up). The rail lists the six sections (nav-meta.ts SECTIONS) and the start page; the menu
 // (NavSidebar) shows the groups of one section. The top bar's trail gets its sections, categories and sibling menus
 // from here too (the start-up trail knows only the page title).
-import { signal, effect, untrack } from "march";
+import { signal, effect, untrack, computed } from "march";
 import { NavSidebar, ActivityBar, type Crumb } from "march/ui";
+import { tx } from "./lang/site-lang.ts";
 import { home } from "march/icons";
 import { Link, path, navigate, type Href } from "march/router";
 import { viewport } from "march/managers/viewport";
@@ -191,20 +192,22 @@ export default function ShellMenu() {
     const chain: Entry[] = []
     for (let x: Entry | undefined = pg, i = 0; x && i < 8; x = x.parent ? byPath.get(x.parent) : undefined, i++) chain.unshift(x)
     const sec = secOf(pg)
-    return [start,
+    return tx([start,
       ...(sec ? [{ id: `s-${sec.id}`, label: sec.label, siblings: SECTIONS.map((s) => ({ id: s.id, label: s.label, sub: s.desc, icon: s.icon, href: topsOf(s)[0]?.path as Href | undefined, current: s === sec })) }] : []),
       ...chain.map((x, i): Crumb => ({ id: x.path, label: x.title,
         siblings: (i === 0 ? topsOf(sec) : all.filter((y) => y.parent === chain[i - 1]!.path))
           .map((y) => ({ id: y.path, label: y.title, sub: y.name ?? (i === 0 ? y.desc : undefined), icon: i === 0 ? y.icon : undefined, href: y.path as Href, current: y === x })) })),
-    ]
+    ])
   })
 
+  // the rail's and the menu's texts in the active language (rebuilt only when it changes)
+  const railShown = computed(() => tx(rail)), itemsShown = computed(() => tx(items))
   return <>
     <div class="sc-rail" data-rail-only={() => (railOnly() ? "" : null)} data-float={() => (peek() ? "" : null)} data-pin={() => (pin() && wide() && !ideOpen() ? "" : null)}>
-      <ActivityBar class="sc-rail-bar" label="Bölümler" items={rail} value={() => marked()} onChange={pick} collapsible={false} showLabels tooltips={false} glass={() => !narrow()}
+      <ActivityBar class="sc-rail-bar" label="Bölümler" items={railShown()} value={() => marked()} onChange={pick} collapsible={false} showLabels tooltips={false} glass={() => !narrow()}
         orientation={() => (narrow() ? "horizontal" : "vertical")} />
     </div>
-    <NavSidebar items={items} title={() => section().label} subtitle={() => section().desc}
+    <NavSidebar items={itemsShown()} title={() => section().label} subtitle={() => section().desc}
       groupOrder={MENU_GROUPS} visibleGroups={() => section().groups} groupHeads={false} itemOrder="none" defaultOpen="all" search={false}
       itemSize="lg" subOverflow="marquee" recent={0} storageKey="sc.sidebar" label="Vitrin menüsü" floating glass={() => !narrow()} subMenus="flyout" pinCurrent resizable minWidth={220} maxWidth={460}
       sheetSide="bottom" menuButton={false} open={() => sheet()} onOpenChange={(o: boolean) => sheet.set(o)} />

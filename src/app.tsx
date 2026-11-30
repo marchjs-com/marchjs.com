@@ -2,7 +2,7 @@
 // What the first paint needs (frame, breadcrumb). No page list here: routes, titles and loaders live in src/routes.ts,
 // a start-up chunk, so the entry does not grow with the number of pages. The side menu, the top bar tools and the rest
 // (palette, toasts, motion extras) are lazy chunks with placeholders of the same size, so the entry stays small.
-import { signal } from "march";
+import { signal, t } from "march";
 import { Outlet, Link, path } from "march/router";
 import { MarchLogo } from "./logo.tsx";
 import { AppShell, type BreadcrumbsProps, type Crumb } from "march/ui";
@@ -33,7 +33,7 @@ function Topbar() {
   // instant on the click: the path changes at once, the title is looked up from it
   const title = () => { const p = path(); return p !== "/" ? titleOf(p) : undefined }
   return <>
-    <div class={() => (trail() ? "sc-top-crumbs is-full" : "sc-top-crumbs")}><Crumbs label="Konum" separator="/" labels={{ more: "Aradaki adımlar", goTo: (name: string) => `${name}: yanındakiler` }} items={() => {
+    <div class={() => (trail() ? "sc-top-crumbs is-full" : "sc-top-crumbs")}><Crumbs label="Konum" separator="/" labels={{ more: t`Aradaki adımlar`, goTo: (name: string) => t`${name}: yanındakiler` }} items={() => {
       const full = trail(), p = path()
       if (full) return full(p)
       const t = title()

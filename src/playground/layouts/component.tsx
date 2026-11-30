@@ -7,6 +7,7 @@
 // lang.json the texts the build found. No tab has a close mark (groups still collapse to strips).
 import "./component.css";
 import { h, render as mount, createRoot, signal, computed, effect, untrack, batch, onCleanup, SX, locale, t } from "march";
+import { live } from "../../lang/site-lang.ts";
 import { registry } from "../../catalog/registry.gen.ts";
 import type { PlaygroundOption } from "../../catalog/spec.ts";
 import { appUrl } from "march/base";
@@ -1624,6 +1625,8 @@ const goTo = signal<Record<string, { from: number; to?: number }>>({})
 const pickProblem = (p: IdeProblem): void => { debugTab(p.file); goTo.set({ ...goTo.peek(), [p.file]: { from: p.from, to: p.to } }) }
 const PROBLEMS: AppPanel = { id: "problems", title: "Problemler", icon: alertTriangle, badge: () => problemCount() || null, place: { near: "console" },
   content: () => <ProblemsPanel problems={() => allProblems()} onPick={pickProblem} /> }
+// the panels' titles answer in the active language (the same panel objects: none is drawn again on a switch)
+live(PANELS); live([PROBLEMS])
 const allPanels = computed((): AppPanel[] => {
   const at = PANELS.findIndex((p) => p.id === "console")
   return [...PANELS.slice(0, at), ...filePanels(), ...(problemCount() ? [PROBLEMS] : []), ...PANELS.slice(at)]
@@ -1800,8 +1803,8 @@ function topicOfIde(id: string): { title: string; name?: string } | null {
 }
 /** The bar's title: "MarchIDE · Düğme (Button)", the March name in brackets when it differs from the title. */
 const ideTitle = (id: string): string => {
-  const t = topicOfIde(id)
-  return t ? `MarchIDE · ${t.title}${t.name && t.name !== t.title ? ` (${t.name})` : ""}` : "MarchIDE"
+  const topic = topicOfIde(id)
+  return topic ? `MarchIDE · ${t(topic.title)}${topic.name && topic.name !== topic.title ? ` (${topic.name})` : ""}` : "MarchIDE"
 }
 
 export default function ComponentLayout(props: { ide: () => IdeJson; id: () => string; ready?: (id: string) => void }) {
