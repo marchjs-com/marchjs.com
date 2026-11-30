@@ -52,7 +52,10 @@ const HYDRATE = "takes over a prerendered page: loaded only on a page's first lo
 const ROUTER_DEMO = "the router demo's layout (nested routes, outlets): loaded with /navigation/router only";
 const COMPONENT_PAGE = "the component pages' layout (prop table, options, cards): loaded with a component page";
 const argued = (rows) => Object.fromEntries(Object.entries(rows).map(([k, [n, why]]) => [k, { limit: kb(n), why }]));
+// the page's inline IDE examples carry the shared preview host (playground/preview-host.tsx: frame, Console, run errors)
+const PREVIEW_HOST = "a page of many live demos plus the inline IDE example's shared preview host (frame, Console, run errors: playground/preview-host.tsx, 30 Nov 2026)";
 const SHOWCASE_ROUTES = Object.fromEntries(Object.entries(argued({
+  "/animation": [65, PREVIEW_HOST],
   "/charts": [75, PAGE],
   "/feedback": [65, PAGE],
   "/home": [70, PAGE],
@@ -72,6 +75,7 @@ const SHOWCASE_ROUTES = Object.fromEntries(Object.entries(argued({
   "/web": [70, PAGE],
 })).map(([k, v]) => [k, v.limit]));
 const SHOWCASE_PARTS = argued({
+  "src/playground/layouts/project.tsx": [30, "MarchIDE's project layout: the editor, explorer, tabs, preview and Console a project opens with (its hidden panels load later: project/late-panels.tsx; 25.1 KB measured 30 Nov 2026)"],
   "src/api-examples/gen/part-02.ex.tsx": [30, API_EX],
   "src/api-examples/gen/part-05.ex.tsx": [30, API_EX],
   "src/api-examples/gen/part-14.ex.tsx": [30, API_EX],
