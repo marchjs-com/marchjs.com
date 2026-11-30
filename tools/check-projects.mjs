@@ -51,6 +51,30 @@ function layoutIssues(t, scm) {
   }
   return out;
 }
+/** The activity bar's buttons follow the dock: a panel hidden through its group unmarks its button; pressing the
+ *  button shows the panel and marks it; pressing it again hides it. Source Control when it runs, else Search. */
+async function activityIssues() {
+  const out = [], panels = (await b.ev(`${C}.panels()`)) ?? [];
+  const id = panels.includes("act:scm") ? "act:scm" : "search";
+  const marked = () => b.ev(`document.querySelector('.m-ab [data-view="${id}"]')?.getAttribute("aria-selected") === "true"`);
+  const press = () => b.ev(`(() => { const x = document.querySelector('.m-ab [data-view="${id}"]'); x?.click(); return !!x })()`);
+  const shown = () => b.ev(`${C}.visible(${JSON.stringify(id)})`);
+  await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(500);
+  if (!(await press())) return [`activity bar: no button for ${id}`];
+  await sleep(500);
+  // the press on a shown panel hid it; show it again, then hide it through its group as a user would
+  if (!(await shown())) { await press(); await sleep(500); }
+  if (!(await shown()) || !(await marked())) out.push(`activity bar: pressing ${id} should show it and mark the button (shown ${await shown()}, marked ${await marked()})`);
+  await b.ev(`${C}.collapsePanel(${JSON.stringify(id)})`); await sleep(500);
+  if (await shown()) out.push(`activity bar: ${id} still shows after its group collapsed`);
+  if (await marked()) out.push(`activity bar: ${id}'s button stays marked after its panel was hidden`);
+  await press(); await sleep(500);
+  if (!(await shown()) || !(await marked())) out.push(`activity bar: pressing ${id} did not show and mark it`);
+  await press(); await sleep(500);
+  if (await shown()) out.push(`activity bar: pressing ${id} again did not hide it`);
+  await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(300);
+  return out;
+}
 /** Ctrl+K opens the site's command palette from the code editor and from inside the preview frame (the frame's keys
  *  go to the page: preview-host.tsx). [] when all is well. */
 async function paletteIssues() {
@@ -159,7 +183,7 @@ for (const name of names) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
