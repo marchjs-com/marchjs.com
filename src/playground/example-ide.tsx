@@ -104,10 +104,22 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   ]
   const presets: Record<string, Preset> = { main: { title: props.label, tree: () => row([0.45, tabs([pv])], [0.55, tabs(ids)]) } }
   const plugins = [codeEditorPlugin({ save: () => void draw() }), marchLanguagePlugin({ catalog })]
+  // until the example nears the screen it is a light stand-in of the same size (the preview area, the files' names and the
+  // first file's text): a page with several examples opens without drawing their workspaces at once
+  const live = signal(false)
+  const placeholder = <div class="ex-ph" aria-hidden="true">
+    <div class="ex-ph-pv"><span>Önizleme</span></div>
+    <div class="ex-ph-code">
+      <div class="ex-ph-tabs">{props.files.map((f) => <span>{f.name}</span>)}</div>
+      <pre>{props.files[0]?.code ?? ""}</pre>
+    </div>
+  </div>
   const box = (<div class="ex-ide" role="group" aria-label={props.label}>
-    <AppUI bar={false} layoutMenu={false} panels={panels} presets={presets} plugins={plugins} label={props.label} narrowTabs="bottom" />
+    {() => (live() ? untrack(() => <AppUI bar={false} layoutMenu={false} panels={panels} presets={presets} plugins={plugins} label={props.label} narrowTabs="bottom" />) : placeholder)}
   </div>) as HTMLElement
-  const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); seen.set(true) } }, { rootMargin: "300px" })
+  // the workspace comes in a free moment, never in the middle of the page's own first frames
+  const later = (fn: () => void): void => { const g = globalThis as typeof globalThis & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }; if (g.requestIdleCallback) g.requestIdleCallback(fn, { timeout: 800 }); else setTimeout(fn, 60) }
+  const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); later(() => { if (!alive) return; live.set(true); seen.set(true) }) } }, { rootMargin: "300px" })
   queueMicrotask(() => io.observe(box))
   onCleanup(() => io.disconnect())
   return box

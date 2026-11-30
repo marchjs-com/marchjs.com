@@ -9,3 +9,12 @@
 .ex-status { position: absolute; inset: auto var(--m-space-3) var(--m-space-3); z-index: 1; margin: 0; padding: var(--m-space-2) var(--m-space-3); border-radius: var(--m-radius-2); background: var(--m-surface); color: var(--m-muted); font-size: var(--m-text-sm); box-shadow: var(--m-shadow-1); }
 .ex-status.is-error { color: var(--m-danger-text); white-space: pre-wrap; font-family: var(--m-font-mono); font-size: var(--m-text-xs); }
 @media (max-width: 900px) { .ex-ide { block-size: var(--ex-height-narrow, 36rem); } }
+/* the stand-in before the workspace: the same two columns, the preview area and the first file's text */
+.ex-ph { display: grid; grid-template-columns: minmax(0, .45fr) minmax(0, .55fr); block-size: 100%; }
+.ex-ph-pv { display: grid; place-items: center; border-inline-end: 1px solid var(--m-border); color: var(--m-muted); font-size: var(--m-text-sm);
+  background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--m-text) 10%, transparent) 1px, transparent 0) 0 0 / 18px 18px, var(--m-bg); }
+.ex-ph-code { display: flex; flex-direction: column; min-inline-size: 0; background: var(--m-surface); }
+.ex-ph-tabs { display: flex; gap: var(--m-space-1); padding: var(--m-space-2) var(--m-space-3); border-block-end: 1px solid var(--m-border); font-size: var(--m-text-xs); font-weight: 600; }
+.ex-ph-tabs > span { padding: 2px var(--m-space-2); }
+.ex-ph-code pre { flex: 1; margin: 0; padding: var(--m-space-3) var(--m-space-4); overflow: hidden; color: var(--m-muted); font: var(--m-text-sm)/1.6 var(--m-font-mono); white-space: pre; }
+@media (max-width: 900px) { .ex-ph { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .ex-ph-pv { border-inline-end: 0; border-block-end: 1px solid var(--m-border); } }

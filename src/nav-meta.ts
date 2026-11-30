@@ -8,7 +8,7 @@ export interface PageMeta { desc: string; group?: string; icon: unknown; /** The
  *  component's: it shows "Yeni" for 14 days (new-badge.tsx; a component's day comes from March). */ added?: string }
 export const PAGE_META: Record<string, PageMeta> = {
   "/": { desc: "March'a genel bakış", icon: dashboard },
-  "/start": { desc: "Kurulum, ilk bileşen, march CLI, proje yapısı", group: "İlk Adımlar", icon: zap },
+  "/start": { desc: "MarchIDE, CDN'den tek HTML dosyası, ilk bileşen, temalar", group: "İlk Adımlar", icon: zap },
   "/api": { desc: "Her dışa aktarım: imza, parametreler, örnekler, canlı demo", group: "İlk Adımlar", icon: code },
   "/themes": { desc: "15 tema, renkler, yazı, yarıçap, gölge, stil", group: "Temel", icon: palette },
   "/icons": { desc: "SVG ikon seti ve açık kaynak ikon paketleri", group: "Temel", icon: grid },
@@ -47,7 +47,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/managers-env": { desc: "Yöneticiler: boşta, çevrimdışı eşitleme, cihaz, izin, konum, bildirim, sekme, kaydırma, oturum süresi, varlık", group: "Yöneticiler", icon: cpu },
   "/web": { desc: "Hero, menü, fiyatlar, yorumlar, canlı akış, hikâye: web sitesi bileşenleri", group: "Web tasarım araçları", icon: layers },
   "/sites": { desc: "Bileşenlerle kurulmuş tam uygulamalar: açılış sayfaları (yakında yönetim paneli, CRM, e-ticaret)", group: "Web tasarım araçları", icon: sparkles },
-  "/language": { desc: "$ değişkenler, <For>, bind:, borular, sx", group: "Temel", icon: code },
+  "/language": { desc: "$ sinyaller, <For>, bind:, borular, sx, m: prop'ları, askılar", group: "İlk Adımlar", icon: code },
   "/flow": { desc: "Düğüm tabanlı akış: tuval, palet, çalıştır/duraklat/adım, zaman çizelgesi", group: "Karmaşık bileşenler", icon: activity },
   "/test-bilesen": { desc: "Bileşen sayfası şablonu: sayfa ve altta önceki / sonraki", group: "Karmaşık bileşenler", icon: code },
   "/ide": { desc: "MarchIDE: bileşen çalışma alanı; önizleme, özellikler, dosyalar, konsol", group: "Karmaşık bileşenler", icon: code },
@@ -76,7 +76,7 @@ export interface NavSection {
 }
 /** The one place that says which menu group belongs to which section (the groups themselves stay MENU_GROUPS). */
 export const SECTIONS: readonly NavSection[] = [
-  { id: "start", label: "Başla", desc: "Kur, öğren, başvur.", icon: compass, groups: ["İlk Adımlar"], pages: ["/language"] },
+  { id: "start", label: "Başla", desc: "Kur, öğren, başvur.", icon: compass, groups: ["İlk Adımlar"] },
   { id: "components", label: "Bileşenler", desc: "Arayüzün yapı taşları.", icon: grid, groups: ["Eylemler", "Formlar", "Veri gösterimi", "Geri bildirim", "Katmanlar", "Gezinme", "Medya", "Sosyal", "Tipografi"] },
   { id: "look", label: "Görünüm", desc: "Tema, ikon, yerleşim.", icon: palette, groups: ["Temel", "Yerleşim"] },
   { id: "motion", label: "Hareket", desc: "Tek motor: animasyon, geçiş, efekt.", icon: activity, groups: ["Hareket"] },

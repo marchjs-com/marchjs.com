@@ -7,6 +7,7 @@ export interface PageInfo { path: string; title: string; /** The page this one i
 export const PAGES: PageInfo[] = [
   { path: "/", title: "Merhaba" },
   { path: "/start", title: "İlk Adımlar" },
+  { path: "/language", title: "March dili" },
   { path: "/api", title: "API" },
   { path: "/themes", title: "Temalar ve tokenlar" },
   { path: "/icons", title: "İkonlar" },
@@ -31,7 +32,6 @@ export const PAGES: PageInfo[] = [
   { path: "/navigation", title: "Gezinme" },
   { path: "/social", title: "Sosyal" },
   { path: "/overlay", title: "Overlay" },
-  { path: "/language", title: "March dili" },
   { path: "/managers", title: "Yöneticiler" },
   { path: "/web", title: "Bileşenler" },
   { path: "/sites", title: "Örnek uygulamalar" },
