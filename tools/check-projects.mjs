@@ -85,11 +85,13 @@ async function outlineIssues() {
 /** Closing a dirty new file with each answer of the "save?" dialog finishes, and the page stays responsive (a
  *  preview tab is open first, made the way a user makes one: a click on a file in the explorer). [] when all is well. */
 async function closeIssues() {
-  const out = [], f = "/src/__check-close.tsx";
+  const out = [];
   const alive = async () => (await b.ev("1 + 1", 4000)) === 2;
   const button = (label) => `(() => { const d = [...document.querySelectorAll('[role=alertdialog], [role=dialog]')].pop(); const x = d && [...d.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(label)}); if (x) x.click(); return !!x })()`;
   await b.ev(`document.querySelector('.m-tv-row[data-id="/src/styles.css"]')?.click()`); await sleep(800);
   for (const [answer, how] of [["save", "Kaydet"], ["discard", "Kaydetme"], ["cancel", "Escape"]]) {
+    // a new file each round, as a user makes one (the last round's saved text must not make this one clean)
+    const f = `/src/__check-close-${answer}.tsx`;
     await b.ev(`${C}.newDirty(${JSON.stringify(f)}, "sdf")`); await sleep(800);
     await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(600);
     const asked = how === "Escape"
@@ -104,8 +106,8 @@ async function closeIssues() {
     if (answer === "discard" && saved !== "") out.push(`close (discard): saved text ${JSON.stringify(saved)}`);
     // the kept tab of "cancel" goes without its edits, for the next round
     if (open) { await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(500); await b.ev(button("Kaydetme")); await sleep(800) }
+    await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(300);
   }
-  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(500);
   return out;
 }
 /** The preview toolbar's theme picker applies the whole theme in the frame (not only light / dark): choosing another
