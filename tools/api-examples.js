@@ -345,7 +345,9 @@ export function generate(root = ROOT) {
   const missing = [];
   for (const a of listed) {
     if (PENDING.has(a.subpath)) continue;
-    for (const i of a.items) if (!has(a.subpath, i.name)) missing.push(`${a.subpath} › ${i.name}`);
+    // _tpl, _cls, _acc…: helpers the compiler's output (or a test) calls, exported for it, not API a page writes: an
+    // example is welcome, not required
+    for (const i of a.items) if (!i.name.startsWith("_") && !has(a.subpath, i.name)) missing.push(`${a.subpath} › ${i.name}`);
   }
   for (const [group, { subs }] of files) for (const [sub, names] of Object.entries(subs)) {
     if (!known.has(sub)) { problems.push(`${group}.tsx: "${sub}" is not a package subpath (or has no runtime export)`); continue; }
