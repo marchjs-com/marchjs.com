@@ -9,29 +9,25 @@
 import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot } from "march"
 import { appUrl } from "march/base"
-import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
+import { IconButton, Button, Menu, Spinner, Alert, Empty, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
 import { AppUI, AppPreview, definePlugin, vaultPlugin, aiPlugin, type AiService, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
 import { Icon, globe, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
-import { pickFolder, canPickFolder, relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
+import { relative, basename, dirname, extname, isInside, readText, join, type FileSystem } from "march/fs"
 import { hotkeys } from "march/managers"
 import { createBuilder, type BuildResult } from "../build.ts"
-import { createPackages } from "../project/packages-panel.tsx"
-import { sizesOf } from "../project/packages.ts"
-import { openBuildOutput } from "../output.tsx"
-import { createLanguages, type LangStore, type LangSet } from "../languages.tsx"
-import { aiSystem, aiReference } from "../ai-reference.ts"
-import { ProblemsPanel, lineColOf, type IdeProblem } from "../problems-panel.tsx"
-import { QuickPick, type PickItem } from "../quick-pick.tsx"
-import { idle } from "../march-ide.tsx"
+import type { LangStore, LangSet, Languages } from "../languages.tsx"
+import type { IdeProblem } from "../problems-panel.tsx"
+import { lineColOf } from "../line-col.ts"
+import type { PickItem } from "../quick-pick.tsx"
+import { idle } from "../idle.ts"
 import type { IdeJson } from "../ide.ts"
 import { nameRange, offsetOf } from "../project/text.ts"
 import { readLf, openProject, readRecents, reopen, forgetRecent, starter, isBinaryPath, type Project, type ProjectOrigin, type Buffer } from "../project/model.ts"
 import { Explorer } from "../project/explorer.tsx"
-import { SearchPanel } from "../project/search.tsx"
-import { viewersPlugin } from "../project/viewers.tsx"
-import { projectShell } from "../project/terminal.ts"
+import { viewersPlugin } from "../project/file-types.tsx"
+import { late, lateView } from "../project/late.tsx"
 import { kindOf } from "../project/file-icons.ts"
 import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
@@ -92,8 +88,13 @@ const langStore: LangStore = {
     for (const [code, texts] of Object.entries(v)) await p.fs.writeFile(`/lang/${code}.json`, JSON.stringify(texts, null, 2) + "\n")
   },
 }
-const languages = createLanguages({ store: langStore, texts: () => lastBuild()?.texts ?? [], key: () => project()?.key ?? "", title: () => project()?.title() ?? "",
-  print: (text, tone) => print(`[${stamp()}] ${text}`, tone), ai: () => aiSvc })
+// the languages (languages.tsx) come with the late panels, when the page is idle after opening or when a language
+// view opens; the preview's language is the layout's own signal, so the picker works before that
+const previewLang = signal("")
+const langsSig = signal<Languages | null>(null)
+const langsOf = (m: Awaited<ReturnType<typeof late>>): Languages => untrack(langsSig) ?? (langsSig.set(m.createLanguages({ store: langStore, texts: () => lastBuild()?.texts ?? [], key: () => project()?.key ?? "", title: () => project()?.title() ?? "",
+  print: (text, tone) => print(`[${stamp()}] ${text}`, tone), ai: () => aiSvc, previewLang })), untrack(langsSig)!)
+const langFile = (code: string): Record<string, string> | null => langsSig()?.langFile(code) ?? null
 const runErrors = createRunErrors({ map: () => lastMap, has: (f) => !!untrack(project)?.paths().some((e) => e.path === "/" + f), go: (f, line) => void openFile("/" + f, { line }) })
 const drawn = signal(false)
 let lastCode = ""
@@ -111,8 +112,8 @@ const draw = async (code: string): Promise<void> => {
     if (code !== lastCode || !root) return
     const name = await r.runApp(code, root)
     // the preview's language (lang/<code>.json): its texts over the code's own
-    const lang = untrack(languages.previewLang)
-    r.setLanguage(lang || null, lang ? untrack(() => languages.langFile(lang)) : null)
+    const lang = untrack(previewLang)
+    r.setLanguage(lang || null, lang ? untrack(() => langFile(lang)) : null)
     drawn.set(true)
     print(`[${stamp()}] Önizleme çizildi (${name}) · ${Math.round(performance.now() - t0)} ms`, "success")
   } catch (e) {
@@ -130,7 +131,7 @@ const buildNow = async (typed = false): Promise<void> => {
     const files = await p.sources({ typed })
     if (!(entry in files)) { print(`[${stamp()}] ✖ Giriş dosyası yok: ${entry} (march.project.json › entry)`, "error"); lastBuildOk.set(false); return }
     lastInputs = { files, entry }
-    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release", packages: untrack(packages.deps) })
+    const r = await builder.build(files, entry, { release: untrack(buildMode.mode) === "release", packages: untrack(deps) })
     if (!r) return
     lastBuildOk.set(r.ok)
     if (r.ok) { lastMap = r.map; lastBuild.set(r); await draw(r.code) }
@@ -138,8 +139,14 @@ const buildNow = async (typed = false): Promise<void> => {
 }
 let buildTimer: ReturnType<typeof setTimeout> | undefined
 const scheduleBuild = (ms = 300): void => { clearTimeout(buildTimer); buildTimer = setTimeout(() => void buildNow(), ms) }
-// the project's third-party packages (march.project.json › dependencies): into the bundle, their types to the editor
-const packages = createPackages({ project: () => project(), inputs: () => lastBuild()?.inputs, ts: () => (kitReady(), tsSvc), changed: () => scheduleBuild(50) })
+// the project's third-party packages (march.project.json › dependencies): into the bundle; the Paketler panel and the
+// packages' types (packages-panel.tsx) come with the late panels, loaded as soon as a project has a package
+const deps = computed((): Readonly<Record<string, string>> => project()?.manifest()?.dependencies ?? {})
+type Packages = ReturnType<Awaited<ReturnType<typeof late>>["createPackages"]>
+let pkgs: Packages | null = null
+const packagesOf = (m: Awaited<ReturnType<typeof late>>): Packages => (pkgs ??= m.createPackages({ project: () => project(), inputs: () => lastBuild()?.inputs, ts: () => (kitReady(), tsSvc), changed: () => scheduleBuild(50) }))
+const packages = async (): Promise<Packages> => packagesOf(await late())
+effect(() => { if (Object.keys(deps()).length) void packages() })
 
 // ------------------------------------------------------------------------------------------------- problems
 const problemsBy = signal<Record<string, readonly IdeProblem[]>>({})
@@ -244,26 +251,11 @@ const saveAll = async (): Promise<void> => { const p = untrack(project); if (!p)
 const anyDirty = computed(() => { bufVersion(); return (project()?.dirty().length ?? 0) > 0 })
 
 /** The conflict bar over an editor: the file changed elsewhere while it had edits here. */
-function ConflictBar(props: { b: Buffer }) {
-  const b = props.b
-  return () => {
-    const c = b.conflict()
-    if (!c) return null
-    return <div class="pj-conflict" role="alert">
-      <Icon of={alertTriangle} />
-      <span>{c.theirs === null ? "Bu dosya başka yerde silindi." : "Bu dosya başka yerde (diskte, başka sekmede) değişti; sende de kaydedilmemiş değişiklik var."}</span>
-      <span class="pj-fill" />
-      {c.theirs !== null ? <Button size="sm" variant="ghost" onClick={() => openDiff({ title: `${basename(b.path)}: diskteki ↔ seninki`, left: { path: b.path, text: c.theirs! }, right: { path: b.path, text: untrack(b.text) } })}>Karşılaştır</Button> : null}
-      <Button size="sm" variant="ghost" onClick={() => void untrack(project)!.takeTheirs(b.path)}>{c.theirs === null ? "Kapat" : "Diskteki sürümü al"}</Button>
-      <Button size="sm" variant="primary" onClick={() => void untrack(project)!.save(b.path, true).then(() => toast("Senin sürümün yazıldı"))}>Benimkini yaz</Button>
-    </div>
-  }
-}
 /** An editor tab's content: the conflict bar and the file type that opens it (the code editor, a viewer). */
 function EditorHost(props: { path: string }) {
   const p = untrack(project)!, b = p.buffers.get(props.path)!, f = fileOf(b)
   return <div class="pj-editor">
-    <ConflictBar b={b} />
+    {() => (b.conflict() ? lateView((m) => h(m.ConflictBar, { b, project, openDiff, icon: alertTriangle }))() : null)}
     <div class="pj-editor-body">{() => {
       kitReady(); kit?.fileTypes()
       const type = b.binary && !/\.(svg)$/i.test(props.path) ? kit?.typeOf(props.path) : kit?.typeOf(props.path)
@@ -310,27 +302,6 @@ const openDiff: ProjectContext["openDiff"] = (o) => {
   const id = `d:${Date.now().toString(36)}`
   diffs.set([...diffs.peek(), { id, title: o.title, left: o.left.text, right: o.right.text, ...(o.onSave ? { onSave: o.onSave } : {}) }])
   queueMicrotask(() => dock?.open(id))
-}
-/** A line diff (LCS on lines; big files fall back to a plain before / after). */
-function lineDiff(a: string, b: string): { kind: " " | "-" | "+"; text: string }[] {
-  const A = a.split("\n"), B = b.split("\n")
-  if (A.length * B.length > 4_000_000) return [...A.map((text) => ({ kind: "-" as const, text })), ...B.map((text) => ({ kind: "+" as const, text }))]
-  const n = A.length, m = B.length, L = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1))
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i]![j] = A[i] === B[j] ? L[i + 1]![j + 1]! + 1 : Math.max(L[i + 1]![j]!, L[i]![j + 1]!)
-  const out: { kind: " " | "-" | "+"; text: string }[] = []
-  let i = 0, j = 0
-  while (i < n && j < m) { if (A[i] === B[j]) { out.push({ kind: " ", text: A[i]! }); i++; j++ } else if (L[i + 1]![j]! >= L[i]![j + 1]!) out.push({ kind: "-", text: A[i++]! }); else out.push({ kind: "+", text: B[j++]! }) }
-  while (i < n) out.push({ kind: "-", text: A[i++]! })
-  while (j < m) out.push({ kind: "+", text: B[j++]! })
-  return out
-}
-function DiffView(props: { left: string; right: string }) {
-  const rows = lineDiff(props.left, props.right)
-  const added = rows.filter((r) => r.kind === "+").length, removed = rows.filter((r) => r.kind === "-").length
-  return <div class="pj-diff">
-    <div class="pj-viewer-bar"><Badge tone="success">{`+${added}`}</Badge><Badge tone="danger">{`−${removed}`}</Badge></div>
-    <div class="pj-diff-body" role="table" aria-label="Fark">{rows.map((r) => <div class={`pj-diff-row is-${r.kind === "+" ? "add" : r.kind === "-" ? "del" : "same"}`} role="row"><span class="pj-diff-mark" aria-hidden="true">{r.kind}</span><code>{r.text || " "}</code></div>)}</div>
-  </div>
 }
 
 // ------------------------------------------------------------------------------------------------- search, quick open, outline
@@ -410,13 +381,7 @@ const tabCommands = definePlugin({
     c.command({ id: "project.revert", title: "Dosyayı kaydedilmiş haline döndür", run: () => { const a = cur(); if (a) untrack(project)?.revert(a) } })
     c.command({ id: "project.compareSaved", title: "Kaydedilmiş hali ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; if (a && b) openDiff({ title: `${basename(a)}: kaydedilmiş ↔ şimdiki`, left: { path: a, text: untrack(b.saved) }, right: { path: a, text: untrack(b.text) } }) } })
     c.command({ id: "project.compareExample", title: "Örneğin aslı ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; const o = a ? originals.get(a) : undefined; if (!a || !b) return; if (o === undefined) { toast("Bu dosya örnekte yok (sonradan eklendi)"); return } openDiff({ title: `${basename(a)}: örnek ↔ seninki`, left: { path: a, text: o }, right: { path: a, text: untrack(b.text) } }) } })
-    c.command({ id: "project.changes", title: "Örneğe göre değişen dosyalar", run: () => void (async () => {
-      const p = untrack(project); if (!p || p.origin !== "example") { toast("Bu bir örnek proje değil"); return }
-      const now = await p.sources({ typed: true }), changed: string[] = []
-      for (const [path, text] of originals) { const cur2 = now[path.slice(1)]; if (cur2 === undefined) changed.push(`− ${path.slice(1)}`); else if (cur2 !== text) changed.push(`~ ${path.slice(1)}`) }
-      for (const k of Object.keys(now)) if (!originals.has("/" + k)) changed.push(`+ ${k}`)
-      print(`[${stamp()}] Örneğe göre ${changed.length} değişiklik${changed.length ? ":\n  " + changed.join("\n  ") : ""}`, "info"); dock?.open("output")
-    })() })
+    c.command({ id: "project.changes", title: "Örneğe göre değişen dosyalar", run: () => void late().then(async (m) => { const p = untrack(project); if (!p || p.origin !== "example") { toast("Bu bir örnek proje değil"); return } print(`[${stamp()}] ${await m.changesFrom(p, originals)}`, "info"); dock?.open("output") }) })
     c.command({ id: "project.new", title: "Yeni proje…", run: () => void newProject() })
     c.command({ id: "project.openFolder", title: "Bilgisayardan klasör aç…", run: () => void openLocal() })
     c.command({ id: "project.importZip", title: "Zip içe aktar…", run: importZip })
@@ -434,15 +399,8 @@ const leaveOk = async (): Promise<boolean> => {
   return true
 }
 /** Open a folder on the user's computer: our own explanation first, then the browser's permission. */
-const openLocal = async (): Promise<void> => {
-  if (!canPickFolder()) { toastError("Bu tarayıcı bilgisayarındaki klasörleri açamıyor (Chrome, Edge ya da Opera gerekir). Zip olarak içe aktarabilirsin."); return }
-  const go = await confirm({ title: "Bilgisayarındaki bir klasörü aç", message: "Tarayıcı bir klasör seçmeni ve MarchIDE'nin o klasörü okuyup yazmasına izin vermeni isteyecek. Yalnız seçtiğin klasöre erişilir; dosyalar hiçbir yere gönderilmez. Başka bir programda yaptığın değişiklikler burada görünür.", ok: "Klasör seç" })
-  if (!go || !(await leaveOk())) return
-  try {
-    const handle = await pickFolder({ id: "march-project", mode: "readwrite" })
-    await useProject({ kind: "local", key: `local:${handle.name}-${Date.now().toString(36)}`, handle }, handle.name)
-  } catch (e) { if ((e as { name?: string })?.name !== "AbortError") toastError(`Klasör açılamadı: ${String((e as Error)?.message ?? e)}`) }
-}
+// opening a folder of the computer comes with the late panels (late-tools.tsx)
+const openLocal = async (): Promise<void> => (await late()).openLocal({ leaveOk, use: useProject, error: toastError })
 const importZip = (): void => {
   const input = document.createElement("input")
   input.type = "file"; input.accept = ".zip,application/zip"
@@ -457,28 +415,9 @@ const newProject = async (): Promise<void> => {
   if (!name || !(await leaveOk())) return
   await useProject({ kind: "new", name: name.trim(), files: starter(name.trim()) }, name)
 }
-const exportZip = async (): Promise<void> => {
-  const p = untrack(project); if (!p) return
-  const data = await p.exportZip()
-  const a = document.createElement("a")
-  a.href = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/zip" }))
-  a.download = `${untrack(p.manifest)?.name ?? "project"}.zip`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-  toast(`${a.download} indirildi (${(data.length / 1024).toFixed(1)} KB)`)
-}
-const share = async (): Promise<void> => {
-  const p = untrack(project); if (!p) return
-  if (p.origin === "example") {
-    const url = new URL(globalThis.location.href); url.search = ""; url.hash = ""
-    await navigator.clipboard?.writeText(url.href)
-    toast("Bağlantı kopyalandı: açan kişi örneğin kendi kopyasını alır")
-    return
-  }
-  // other projects travel as a zip: a link would need a server to hold the files
-  const ok = await confirm({ title: "Projeyi paylaş", message: "Bu proje yalnız senin tarayıcında ya da bilgisayarında. Paylaşmak için zip olarak indir ya da Kaynak Denetimi'nden GitHub'a gönder.", ok: "Zip olarak indir" })
-  if (ok) await exportZip()
-}
+// the zip download and the share action come with the late panels (late-tools.tsx)
+const exportZip = async (): Promise<void> => { const p = untrack(project); if (p) await (await late()).exportZip(p) }
+const share = async (): Promise<void> => { const p = untrack(project); if (p) await (await late()).share(p) }
 const projectMenu = (): MenuItem[] => {
   const recents = readRecents().filter((r) => r.kind !== "example" && r.key !== untrack(project)?.key)
   return [
@@ -545,15 +484,10 @@ const explorer = () => <Explorer follow={follow} setFollow={(v) => follow.set(v)
   removed: (paths) => { for (const t of open.peek()) if (paths.some((d) => isInside(t.path, d))) { const p = untrack(project); p?.buffers.delete(t.path); files.delete(t.path) } open.set(open.peek().filter((t) => !paths.some((d) => isInside(t.path, d)))) },
   searchIn: (dir) => { searchScope.set(dir); dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) },
 }} />
-const outlinePanel = () => {
-  return <div class="pj-outline">{() => (outline().length
-    ? <ul role="tree" aria-label="Ana hat">{outline().map((x) => <li role="treeitem"><button type="button" class="pj-outline-row" on:click={() => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: x.range }); dock?.open(panelId(p)) } }}>
-        <span class="pj-outline-indent" ref={(el: HTMLElement) => el.style.setProperty("inline-size", `${x.depth * 12}px`)} /><span class={`pj-outline-kind is-${x.kind.replace(/\s/g, "-")}`}>{(KIND_TR[x.kind] ?? x.kind).slice(0, 1).toUpperCase()}</span><span>{x.name}</span><span class="m-muted">{x.line}</span>
-      </button></li>)}</ul>
-    : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
-}
+// the outline panel's list comes with the late panels (late-tools.tsx)
+const outlinePanel = lateView((m) => h(m.OutlinePanel as never, { items: outline, kinds: KIND_TR, Empty, pick: (range: { from: number; to: number }) => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: range }); dock?.open(panelId(p)) } } } as never))
 const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system")
-const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={languages.previewLang} languages={() => languages.languageList()}
+const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={() => langsSig()?.languageList() ?? [{ value: "", label: "Varsayılan Dil" }]}
   tools={<>
     <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
     <IconButton icon={zap} size="sm" variant={() => (autoRun() ? "secondary" : "ghost")} pressed={autoRun} label="Kaydedince çalıştır" onClick={() => autoRun.set(!autoRun.peek())} />
@@ -565,8 +499,12 @@ const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope}
   </div>
   {runErrors.Box}
 </AppPreview>
-const shell = projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
-const terminalPanel = () => <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
+// the shell's commands (terminal.ts) come with the late panels: made the first time the Terminal is shown
+let shell: ReturnType<Awaited<ReturnType<typeof late>>["projectShell"]> | null = null
+const terminalPanel = lateView((m) => {
+  shell ??= m.projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
+  return <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
+})
 // the Console's tools (preview-host.tsx › ConsoleTools, as in layout: component): Debug / Release, the last build's
 // languages over the output, its files
 const buildMode = buildModeSignal("sc.project.buildMode")
@@ -576,12 +514,13 @@ let lastInputs: { files: Record<string, string>; entry: string } | null = null
 const showOutput = async (): Promise<void> => {
   if (!lastInputs) return
   const release = untrack(buildMode.mode) === "release"
-  const b = await builder.build(lastInputs.files, lastInputs.entry, { release, packages: untrack(packages.deps) })
+  const b = await builder.build(lastInputs.files, lastInputs.entry, { release, packages: untrack(deps) })
   if (!b?.ok) return
-  await openBuildOutput({ build: b, name: untrack(project)?.manifest()?.name ?? "project", entry: lastInputs.entry, js: builder.js, release, minify: builder.minify,
-    languages: untrack(() => Object.fromEntries(Object.keys(languages.langs()).map((c) => [c, languages.langFile(c)]))) })
+  const m = await late()
+  await m.openBuildOutput({ build: b, name: untrack(project)?.manifest()?.name ?? "project", entry: lastInputs.entry, js: builder.js, release, minify: builder.minify,
+    languages: untrack(() => { const L = langsOf(m); return Object.fromEntries(Object.keys(L.langs()).map((c) => [c, L.langFile(c)])) }) })
 }
-const outputPanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? languages.Panel() : null),
+const outputPanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? lateView((m) => langsOf(m).Panel())() : null),
   tools: <ConsoleTools mode={buildMode.mode} hasBuild={() => !!lastBuild()} showOutput={() => void showOutput()} langs={consoleLangs} toggleLangs={() => consoleLangs.set(!consoleLangs.peek())}
     setMode={(m) => { if (!buildMode.set(m)) return; print(`[${stamp()}] ${m === "release" ? "📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş" : "🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için)"}`, "info"); scheduleBuild(0) }} /> })
 
@@ -590,7 +529,9 @@ const outputPanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? langu
 // requests from here to the provider. It knows the project: the file in front, the list of every file, and the full
 // text of the files a message names or the file in front imports; a code block goes into the file in front, or into
 // the file its first line names (`// file: src/x.tsx`, made when it is new), as an edit you can undo and save.
-const AI_SYSTEM = aiSystem("The workspace is a multi-file March Project: march.project.json names its entry (its default export is the app the preview draws); files import each other with relative paths (./data/x.ts). A message brings the project's file list and the files it is about.\nWhen you change a file, reply with the WHOLE file in one fenced code block whose first line is a comment naming it (// file: src/path.tsx); several files: one block each. A new file is made from such a block. Then a short list of what changed. Keep answers short and concrete.")
+const AI_RULES = "The workspace is a multi-file March Project: march.project.json names its entry (its default export is the app the preview draws); files import each other with relative paths (./data/x.ts). A message brings the project's file list and the files it is about.\nWhen you change a file, reply with the WHOLE file in one fenced code block whose first line is a comment naming it (// file: src/path.tsx); several files: one block each. A new file is made from such a block. Then a short list of what changed. Keep answers short and concrete."
+let aiSys: (() => Promise<string>) | null = null
+const AI_SYSTEM = async (): Promise<string> => (aiSys ??= (await late()).aiSystem(AI_RULES))()
 const aiContext = () => {
   const file = untrack(active), b = file ? untrack(project)?.buffers.get(file) : undefined
   const ta = document.activeElement
@@ -637,20 +578,20 @@ const aiApply = (file: string, code: string): void => {
   })()
 }
 const ai = aiPlugin({ context: aiContext, apply: aiApply, open: (id) => dock?.open(id), system: AI_SYSTEM, panel: { place: { near: "output" } },
-  reference: async (text) => [await aiReference(text), await aiProject(text)].filter(Boolean).join("\n\n") })
+  reference: async (text) => [await (await late()).aiReference(text), await aiProject(text)].filter(Boolean).join("\n\n") })
 
 const BASE: AppPanel[] = [
   { id: "explorer", title: "Gezgin", icon: filesIcon, content: explorer, min: [180, 120] },
-  { id: "search", title: "Ara", icon: searchIcon, content: () => <SearchPanel project={() => project()} scope={() => searchScope()} setScope={(d) => searchScope.set(d)} focusToken={() => searchFocus()} open={(path, range) => void openFile(path, { range })} /> },
+  { id: "search", title: "Ara", icon: searchIcon, content: lateView((m) => h(m.SearchPanel, { project: () => project(), scope: () => searchScope(), setScope: (d: string) => searchScope.set(d), focusToken: () => searchFocus(), open: (path: string, range?: { from: number; to: number }) => void openFile(path, { range }) } as never)) },
   { id: "outline", title: "Ana hat", icon: listIcon, content: outlinePanel },
   { id: "preview", title: "Önizleme", icon: monitor, content: preview },
-  { id: "problems", title: "Problemler", icon: alertTriangle, badge: () => allProblems().length || null, content: () => <ProblemsPanel problems={() => allProblems()} onPick={(p) => void openFile(p.file, { range: { from: p.from, to: p.to } })} /> },
+  { id: "problems", title: "Problemler", icon: alertTriangle, badge: () => allProblems().length || null, content: lateView((m) => h(m.ProblemsPanel, { problems: () => allProblems(), onPick: (p: IdeProblem) => void openFile(p.file, { range: { from: p.from, to: p.to } }) })) },
   { id: "output", title: "Çıktı", icon: fileText, content: outputPanel },
   { id: "terminal", title: "Terminal", icon: terminalIcon, content: terminalPanel },
   // lang.json: the project's languages (the default texts of the last build, the languages in lang/, the AI's)
-  { id: "langs", title: "Diller", icon: globe, place: { near: "output" } as never, content: () => languages.Panel() },
+  { id: "langs", title: "Diller", icon: globe, place: { near: "output" } as never, content: lateView((m) => langsOf(m).Panel()) },
   // march.project.json › dependencies: npm packages (ESM from jsDelivr, bundled into the app)
-  { id: "packages", title: "Paketler", icon: packageBox, place: { near: "output" } as never, content: () => packages.Panel() },
+  { id: "packages", title: "Paketler", icon: packageBox, place: { near: "output" } as never, content: lateView((m) => packagesOf(m).Panel()) },
 ]
 const tabPanels = computed((): AppPanel[] => {
   const p = project()
@@ -668,7 +609,7 @@ const tabPanels = computed((): AppPanel[] => {
   })
 })
 const activityPanels = computed((): AppPanel[] => activities().map((a) => ({ id: `act:${a.id}`, title: a.label, icon: a.icon as never, badge: () => { const n = a.badge?.(); return typeof n === "number" ? n || null : null }, content: () => untrack(() => a.render(ctx)) })))
-const diffPanels = computed((): AppPanel[] => diffs().map((d) => ({ id: d.id, title: d.title, icon: history, closable: true, content: () => <DiffView left={d.left} right={d.right} /> })))
+const diffPanels = computed((): AppPanel[] => diffs().map((d) => ({ id: d.id, title: d.title, icon: history, closable: true, content: lateView((m) => h(m.DiffView, { left: d.left, right: d.right })) })))
 const allPanels = computed((): AppPanel[] => [...BASE.slice(0, 3), ...activityPanels(), ...tabPanels(), ...diffPanels(), ...BASE.slice(3)])
 
 // The default arrangement (also what "Reset layout" returns to): the Explorer / Search / Outline group at the left
@@ -733,7 +674,9 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
   // the preview follows the language picked (no build: the runtime writes the texts again in place)
-  effect(() => { const lang = languages.previewLang(), file = lang ? languages.langFile(lang) : null; void host.pending()?.then((r) => r.setLanguage(lang || null, file)) })
+  effect(() => { const lang = previewLang(), file = lang ? langFile(lang) : null; void host.pending()?.then((r) => r.setLanguage(lang || null, file)) })
+  // the late panels (and with them the languages and their files) when the page has a free moment after opening
+  void idle(3000).then(() => late()).then(langsOf, () => undefined)
   // the outline (panel, Ctrl+Shift+O): read again when the file in front changes, a moment after typing stops (the offsets follow the text)
   let outlineTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => { const a = active(); bufVersion(); kitReady(); if (a) project()?.buffers.get(a)?.text(); clearTimeout(outlineTimer); outlineTimer = setTimeout(() => void readOutline(), 250) })
@@ -753,63 +696,23 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   onCleanup(() => { clearTimeout(trackTimer); untrackAll() })
   // what tools/check-projects.mjs reads in a headless browser: the project's code files, opening one (its type check
   // starts), the problems, whether the app was drawn and its run error. Read only; nothing here changes the project.
-  ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = {
-    ready: () => !!project() && !opening(),
-    files: () => (project()?.paths() ?? []).filter((e) => !e.dir && /\.[jt]sx?$/.test(e.path)).map((e) => e.path),
-    open: (path: string) => void openFile(path),
-    problems: () => allProblems().map((p) => `${relative("/", p.file)}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`),
-    drawn: () => drawn(),
-    building: () => building(),
-    buildOk: () => lastBuildOk(),
-    runError: () => runErrors.current()?.title ?? null,
-    /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
-    panels: () => ["explorer", "search", "outline", "langs", "packages", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
-    openPanel: (id: string) => { dock?.open(id) },
-    /** Hides a panel the way its group's collapse button does; whether a panel is on screen (the dock's layout). */
-    collapsePanel: (id: string) => { dock?.collapse(id) },
-    visible: (id: string) => visiblePanels().has(id),
-    /** Open tabs (paths, in order). */
-    tabs: () => open().map((t) => t.path),
-    /** A new file with unsaved text in an editor tab (what a user makes with "Yeni dosya" and typing). */
-    newDirty: async (path: string, text: string) => { const p = untrack(project)!; await p.fs.writeFile(path, ""); await openFile(path); p.buffers.get(path)!.text.set(text); bufVersion.set(bufVersion.peek() + 1) },
-    /** Closes a tab the way its close mark does (a dirty one asks first). */
-    close: (path: string) => { void closeTab(path) },
-    /** A file's saved text. */
-    saved: (path: string) => untrack(project)?.buffers.get(path)?.saved.peek() ?? null,
-    /** The preview toolbar's themes (ids), and choosing one as its picker does. */
-    themes: () => colorThemes().map((t) => t.id),
-    setTheme: (id: string) => previewTheme.set(id),
-    /** A CSS variable as the app in the preview frame sees it (on its <html>). */
-    frameVar: (name: string) => { const d = host.frame()?.contentDocument; return d ? getComputedStyle(d.documentElement).getPropertyValue(name).trim() : null },
-    /** Removes a file (the check's own, afterwards). */
-    remove: (path: string) => untrack(project)?.fs.rm(path),
-    /** Writes a file as it is on disk (a CRLF file, say). */
-    writeRaw: (path: string, text: string) => untrack(project)?.fs.writeFile(path, text),
-    /** The outline of the file in front: each symbol's name and the range a pick selects. */
-    outlineItems: () => outline().map((x) => ({ name: x.name, ...x.range })),
-    /** Picks an outline item as its row's click does. */
-    pickOutline: (i: number) => { const x = outline()[i], p = active(); if (x && p) { goTo.set({ ...goTo.peek(), [p]: x.range }); dock?.open(panelId(p)) } },
-    /** The text selected in the editor of the file in front. */
-    selection: () => {
-      const b = untrack(project)?.buffers.get(untrack(active) ?? "")
-      const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
-      return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
-    },
-    /** The project's packages (name → version); adding one as the panel's Ekle does (returns its error, "" when added); removing one. */
-    packages: () => ({ ...untrack(packages.deps) }),
-    addPackage: (spec: string) => packages.add(spec),
-    removePackage: (name: string) => packages.remove(name),
-    /** Whether the packages' types reached the TS service. */
-    packageTypes: () => packages.typesReady().then(() => true),
-    /** Builds a file of the project as the entry (with the packages): whether it built, the bytes each package put in. */
-    buildFile: async (path: string) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(packages.deps) }); return r ? { ok: r.ok, packages: Object.fromEntries(sizesOf(r.inputs)) } : null },
-    /** What completion offers at `caret` in `path` holding `text`: each item's label and the import line it adds. */
-    complete: async (path: string, text: string, caret: number) => { const r = await tsSvc?.complete(path, { value: text, caret, before: text.slice(0, caret), forced: true, typed: "" } as never); return (r?.items ?? []).map((i) => ({ label: i.label, head: (i as { head?: string }).head ?? null })) },
-    /** The Ctrl+. fixes for "cannot find name" between `from` and `to`: each fix's inserted text. */
-    fixes: async (path: string, text: string, from: number, to: number) => ((await tsSvc?.fixes(path, text, from, to, [2304])) ?? []).map((x) => x.edits.map((e) => e.text).join("")),
-    /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
-    layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
+  // what tools/check-projects.mjs reads in a headless browser (late-tools.tsx › checkHooks): its first ready() loads
+  // them with the late panels, so a visitor's page never downloads them
+  const check: Record<string, unknown> & { ready: () => boolean } = { ready: () => false }
+  let hooks = false
+  check.ready = () => {
+    if (!hooks) { hooks = true; void late().then((m) => Object.assign(check, m.checkHooks({
+      project, opening, openFile: (path) => openFile(path), problems: allProblems, relative, drawn, building, buildOk: lastBuildOk, runError: () => runErrors.current()?.title ?? null,
+      panels: () => ["explorer", "search", "outline", "langs", "packages", "ai", "ai-keys", ...activities().map((a) => `act:${a.id}`)],
+      dock: () => dock as never, visible: visiblePanels, tabs: open, bump: () => bufVersion.set(bufVersion.peek() + 1), closeTab,
+      themes: () => colorThemes().map((t) => t.id), setTheme: (id) => previewTheme.set(id), frame: () => host.frame() ?? null,
+      outline, active, goTo: (path, range) => goTo.set({ ...goTo.peek(), [path]: range }), panelId, deps, packages,
+      buildFile: async (path) => { const p = untrack(project); if (!p) return null; const r = await builder.build(await p.sources(), path.replace(/^\//, ""), { packages: untrack(deps) }); return r ? { ok: r.ok, packages: Object.fromEntries((await late()).sizesOf(r.inputs)) } : null },
+      ts: () => tsSvc as never,
+    }), { ready: () => !!project() && !opening() }), () => { hooks = false }) }
+    return false
   }
+  ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = check
   onCleanup(() => { delete (globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck })
 
   const PLUGINS = [
@@ -866,9 +769,8 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     ]
   })
   return <div class="sc-playground pj-root">
-    <QuickPick open={() => pickFiles()} onClose={() => pickFiles.set(false)} title="Dosyaya git" placeholder="Dosya adı (harflerin sırası yeter: mntx → main.tsx)…" items={fileItems} onPick={(path: string) => void openFile(path)} />
-    <QuickPick open={() => !!symbolItems()} onClose={() => symbolItems.set(null)} title="Sembole git" placeholder="Bileşen, işlev, değişken…" items={() => symbolItems() ?? []} empty="Bu dosyada adı olan bir şey yok."
-      onPick={(r: { from: number; to: number }) => { const f = active(); if (f) { goTo.set({ ...goTo.peek(), [f]: r }); dock?.open(panelId(f)) } }} />
+    {() => (pickFiles() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => pickFiles()} onClose={() => pickFiles.set(false)} title="Dosyaya git" placeholder="Dosya adı (harflerin sırası yeter: mntx → main.tsx)…" items={fileItems} onPick={(path: string) => void openFile(path)} /> })() : null)}
+    {() => (!!symbolItems() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => !!symbolItems()} onClose={() => symbolItems.set(null)} title="Sembole git" placeholder="Bileşen, işlev, değişken…" items={() => symbolItems() ?? []} empty="Bu dosyada adı olan bir şey yok." onPick={(r: { from: number; to: number }) => { const f = active(); if (f) { goTo.set({ ...goTo.peek(), [f]: r }); dock?.open(panelId(f)) } }} /> })() : null)}
     {() => (opening() ? <div class="sc-ide-loading" role="status"><Spinner decorative /><span>{`${opening()} açılıyor…`}</span></div> : null)}
     {() => (openError() ? <div class="sc-march-ide-msg"><Alert tone="danger" title="Proje açılamadı">{openError()}</Alert></div> : null)}
     <AppUI title={() => `MarchIDE · ${project()?.title() ?? "Proje"}`} description={() => project()?.manifest()?.description || props.ide().description || ""}

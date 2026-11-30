@@ -7,9 +7,8 @@ import { signal, computed, effect, untrack, batch, onCleanup } from "march"
 import { TextInput, IconButton, Button, Toggle, Badge, Spinner, confirm, toast } from "march/ui"
 import { Icon, search as searchIcon, chevronDown, chevronRight, x as xIcon, refresh } from "march/icons"
 import { gitignore, readText, relative, basename, dirname } from "march/fs"
-import { kindOf } from "./file-icons.ts"
-import { isBinaryPath, readLf, type Project } from "./model.ts"
-import { fromDisk, toDisk } from "./text.ts"
+import type { Project } from "./model.ts"
+import { lib } from "./late-lib.ts"
 
 export interface SearchHit { from: number; to: number; line: number; col: number; text: string; start: number }
 interface FileHits { path: string; hits: SearchHit[] }
@@ -42,7 +41,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     } catch (e) { error.set(String((e as Error).message)); return null }
   })
   // every text as the editor holds it (LF: text.ts), so a hit's offsets are the editor's
-  const textOf = async (p: Project, path: string): Promise<string> => { const b = p.buffers.get(path); return b ? untrack(b.text) : readLf(p.fs, path) }
+  const textOf = async (p: Project, path: string): Promise<string> => { const b = p.buffers.get(path); return b ? untrack(b.text) : lib.readLf(p.fs, path) }
   const run = async (): Promise<void> => {
     const id = ++runId, p = props.project(), re = pattern()
     if (!p || !re) { batch(() => { results.set([]); running.set(false); capped.set(false) }); return }
@@ -52,7 +51,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     let total = 0
     for (const e of untrack(p.paths)) {
       if (id !== runId) return
-      if (e.dir || isBinaryPath(e.path)) continue
+      if (e.dir || lib.isBinaryPath(e.path)) continue
       if (scope !== "/" && !e.path.startsWith(scope + "/")) continue
       const rel = relative("/", e.path)
       if (inc && !inc(rel)) continue
@@ -106,7 +105,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     out += text.slice(at)
     const b = p.buffers.get(f.path)
     // a closed file is written in its own line ending
-    if (b) b.text.set(out); else await p.fs.writeFile(f.path, toDisk(out, fromDisk(await readText(p.fs, f.path)).eol))
+    if (b) b.text.set(out); else await p.fs.writeFile(f.path, lib.toDisk(out, lib.fromDisk(await readText(p.fs, f.path)).eol))
     return n
   }
   const replaceAll = async (): Promise<void> => {
@@ -162,7 +161,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     </div>
     <div class="pj-se-list" role="tree" aria-label="Arama sonuçları">
       {() => results().map((f) => {
-        const k = kindOf(f.path), isClosed = () => closed().has(f.path)
+        const k = lib.kindOf(f.path), isClosed = () => closed().has(f.path)
         return <div class="pj-se-file" role="treeitem" aria-expanded={() => String(!isClosed())}>
           <div class="pj-se-fhead">
             <button type="button" class="pj-se-ftoggle" on:click={() => { const s = new Set(closed.peek()); if (s.has(f.path)) s.delete(f.path); else s.add(f.path); closed.set(s) }}>

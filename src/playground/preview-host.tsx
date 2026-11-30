@@ -13,7 +13,7 @@ import { x as xIcon, image, video, globe, history } from "march/icons";
 import type { ConsoleEvent, Probe, TestResult } from "./preview-runtime.ts";
 import { parseSourceMap, originalAt, blobFrames, type SourceMap } from "./source-map.ts";
 import { capturePicture, startRecording } from "./capture.ts";
-import { idle } from "./march-ide.tsx";
+import { idle } from "./idle.ts";
 
 type Parts = Record<string, Record<string, unknown>>;
 /** What the frame's runtime offers (preview-runtime.ts, reached through the frame's window). */

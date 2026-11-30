@@ -8,7 +8,8 @@ import { IconButton, Button, Alert, Spinner, toast } from "march/ui"
 import { TextInput } from "march/forms"
 import { x as xIcon, refresh, plus } from "march/icons"
 import type { TypeScriptService, AppFile } from "march/app-ui"
-import { readLf, type Project } from "./model.ts"
+import type { Project } from "./model.ts"
+import { lib } from "./late-lib.ts"
 import { validName, resolveVersion, typesOf, sizesOf } from "./packages.ts"
 
 const MANIFEST = "/march.project.json"
@@ -37,7 +38,7 @@ export function createPackages(o: PackagesOptions) {
     const b = p.buffers.get(MANIFEST)
     if (b && untrack(b.text) !== untrack(b.saved)) { error.set("march.project.json kaydedilmemiş: önce kaydedin ya da değişikliği geri alın."); return false }
     let m: Record<string, unknown>
-    try { m = JSON.parse((await readLf(p.fs, MANIFEST).catch(() => "")) || "{}") as Record<string, unknown> } catch { error.set("march.project.json okunamadı (geçersiz JSON)."); return false }
+    try { m = JSON.parse((await lib.readLf(p.fs, MANIFEST).catch(() => "")) || "{}") as Record<string, unknown> } catch { error.set("march.project.json okunamadı (geçersiz JSON)."); return false }
     const names = Object.keys(next).sort()
     if (names.length) m.dependencies = Object.fromEntries(names.map((n) => [n, next[n]!])); else delete m.dependencies
     const text = JSON.stringify(m, null, 2) + "\n"

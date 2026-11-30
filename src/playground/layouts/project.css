@@ -136,3 +136,7 @@
 .sc-pkgs-name { font-family: var(--m-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-pkgs-ver { font-family: var(--m-font-mono); color: var(--m-muted); }
 .sc-pkgs-size { color: var(--m-muted); font-variant-numeric: tabular-nums; min-inline-size: 5ch; text-align: end; }
+/* a late panel (late.tsx): fills its place; a spinner while its module loads */
+.pj-late { display: contents; }
+.pj-late-wait { display: flex; justify-content: center; padding: var(--m-space-4); }
+.pj-late-error { margin: var(--m-space-3); color: var(--m-danger); font-size: var(--m-text-sm); }

@@ -23,7 +23,7 @@ import type { IconPack, IconNames } from "../prop-helpers.ts";
 import type { IdeJson, IdeSource } from "../ide.ts";
 // the ide.json texts as t`…` (tools/gen-ide-texts.js): imported so the build collects them for translation
 import "../ide-texts.gen.tsx";
-import { idle } from "../march-ide.tsx";
+import { idle } from "../idle.ts";
 import { HUBS } from "../../topics.ts";
 import { IDE_PAGES } from "../ide-pages.ts";
 import { ExtensionsPanel, extensionOptions, extensionSpec, withExtensionSuggestions, NO_EXT, type ExtInfo, type OwnProp } from "../extensions-tab.tsx";
