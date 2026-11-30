@@ -45,8 +45,10 @@ export const PENDING = new Set([
   "march/app-ui",
   // the data layer (IndexedDB), the vault and the AI client: their examples come next
   "march/db", "march/vault", "march/ai",
+  // browser git: its examples follow the first release (they need a repository on march/fs)
+  "march/git",
   // large components outside their category barrel (march/components/<category>/<name>)
-  "march/components/composite/theme-editor", "march/components/data/data-grid",
+  "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
 ]);
 

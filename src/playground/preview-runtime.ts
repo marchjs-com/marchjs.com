@@ -241,6 +241,7 @@ const OWN_PARTS: Record<string, () => Promise<unknown>> = {
   "flow-canvas": () => import("march/components/composite/flow-canvas"),
   "flow-controls": () => import("march/components/composite/flow-controls"),
   "flow-palette": () => import("march/components/composite/flow-palette"),
+  "source-control": () => import("march/components/composite/source-control"),
 };
 // the managers (march/managers and each one's own path: viewport, consent, command, undo, storage…), each read on its first
 // import, as an example imports only the ones it uses
@@ -287,6 +288,8 @@ const MANAGER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
 const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/channel", () => import("march/channel")],
   ["march/net", () => import("march/net")],
+  // march/git: the browser git engine (SourceControl, the examples' own repositories)
+  ["march/git", () => import("march/git")],
   ["march/net/mock", () => import("march/net/mock")],
   ["march/errors", () => import("march/errors")],
   ["march/seo", () => import("march/seo")],
@@ -426,12 +429,14 @@ export function elementsAt(root: Element, file: string, line: number): Element[]
 /** `import { a as b, c } from "march/x";` → `const { a: b, c } = __marchPreview["march/x"];` (and `* as x`). */
 export function link(code: string): string {
   const mod = (path: string): string => `globalThis.__marchPreview[${JSON.stringify(path)}]`;
-  // only import statements (at the start of a line, as the bundler writes them): the same words inside a string (a
-  // message showing an import line) stay as they are
+  // only import statements: at the start of a line (as the bundler writes them) or right after a `;` (the release
+  // build is minified: its imports follow each other on one line); the same words inside a string (a message showing
+  // an import line) stay as they are
   return code
-    .replace(/^import\s*\{([^}]*)\}\s*from\s*["'](march(?:\/[^"']*)?)["'];?/gm, (_, names: string, path: string) => `const {${names.replace(/\s+as\s+/g, ": ")}} = ${mod(path)};`)
-    .replace(/^import\s*\*\s*as\s+([\w$]+)\s*from\s*["'](march(?:\/[^"']*)?)["'];?/gm, (_, name: string, path: string) => `const ${name} = ${mod(path)};`)
-    .replace(/^import\s*["']march(?:\/[^"']*)?["'];?/gm, "")
+    // (the statement's own `;` stays in the code: the next import of a minified line starts right after it)
+    .replace(/(^|;)\s*import\s*\{([^}]*)\}\s*from\s*["'](march(?:\/[^"']*)?)["']/gm, (_, at: string, names: string, path: string) => `${at}const {${names.replace(/\s+as\s+/g, ": ")}} = ${mod(path)}`)
+    .replace(/(^|;)\s*import\s*\*\s*as\s+([\w$]+)\s*from\s*["'](march(?:\/[^"']*)?)["']/gm, (_, at: string, name: string, path: string) => `${at}const ${name} = ${mod(path)}`)
+    .replace(/(^|;)\s*import\s*["']march(?:\/[^"']*)?["']/gm, "$1")
     // a dynamic import goes through the preview's network speed
     .replace(/(^|[^.\w$])import\s*\(/g, "$1globalThis.__marchPreview.__import(");
 }
