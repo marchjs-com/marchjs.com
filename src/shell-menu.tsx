@@ -10,8 +10,10 @@ import { viewport } from "march/managers/viewport";
 import { pages, setTrail } from "./app.tsx";
 import { ideOpen } from "./playground/ide-open.ts";
 import { MENU_GROUPS, SECTIONS, sectionOf, type NavSection } from "./nav-meta.ts";
-import { withMeta } from "./nav-pages.ts";
 import { NewBadge, addedOf, ageOf } from "./new-badge.tsx";
+// the topics' descriptions, March names and dates (nav-pages.ts › topics.ts) load with the menu, not in its file: the
+// shell imports this module when idle, and the await keeps that import waiting until they arrive
+const { withMeta } = await import("./nav-pages.ts");
 
 const SECTION_KEY = "sc.section";
 const HOME = "home";

@@ -215,6 +215,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ad ve değer çiftleri.`,
   // components/keyframes/ide.json
   t`Anahtar kareler, sürükleyerek zamanlama, kare başına eğri.`,
+  // components/language-picker/ide.json
+  t`Uygulamanın dilleri kendi adlarıyla; seçimi uygular ve hatırlar, ilk ziyarette tarayıcının dilini seçer.`,
   // components/layout/ide.json
   t`Değiştirilebilir sayfa çerçevesi`,
   // components/layout-window/ide.json

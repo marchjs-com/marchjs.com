@@ -169,6 +169,7 @@ export default {
   // passes let the planner split and re-check them.
   chunks: { minSize: 10 * 1024, fail: false, maxBuilds: 5, commonRoom: 6 * 1024, allow: {
     ...CHART_DEMOS,
+    "src/nav-pages.ts": "the menu's page metadata with every topic list (topics.ts): the side menu (shell-menu.tsx) awaits it, so the topic chunks, hosts of any small shared code, stay out of the menu's file",
     // lazy catalog modules of components with their own entry (no demo group): folded, they rode in the menu's and
     // every page's shared navigation chunk (nav-meta) at start-up
     "src/catalog/composite/source-control/demo.tsx": "SourceControl card's demo (3.6 KB): loaded when its card opens, not in the shared navigation chunk",
