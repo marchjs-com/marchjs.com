@@ -80,7 +80,7 @@ export async function extract() {
       if (file.endsWith(".ts")) {
         // a .ts module (data: the menu, the topics, option specs) is not JSX: its types go first (a generic `<T>` would
         // read as a tag), then the compiler collects its t`` texts and the read fields ({ label, title, hint… })
-        const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
+        const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText.replace(/(?<![\w$.])t `/g, "t`"); // TypeScript writes t`…` as t `…`
         r = compile(js, { filename: file.replace(/\.ts$/, ".js"), i18n: true });
         // fields the menu and the pages show from data that the compiler does not count as read ({ desc: "…" })
         for (const m of js.matchAll(new RegExp(`\\b(?:${DATA_KEYS.join("|")})\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`, "g"))) found.push(JSON.parse(`"${m[1]}"`));
