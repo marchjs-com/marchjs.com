@@ -47,12 +47,22 @@ function layoutIssues(t, scm) {
     if (!near(top.w, 0.75) || !near(bottom.w, 0.25)) out.push(`middle heights ${top.w} / ${bottom.w} (want .75 / .25)`);
     if (!top.n.tabs?.length || !top.n.tabs.every((x) => x.startsWith("f:"))) out.push(`editor group ${JSON.stringify(top.n)}`);
     const want = ["output", "problems", "terminal"];
-    if (!same(bottom.n.tabs, want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")}, output in front)`);
+    // the bottom group starts with these (Diller, AI, the key vault follow them)
+    if (!same(bottom.n.tabs?.slice(0, want.length), want) || bottom.n.active !== "output") out.push(`bottom group ${JSON.stringify(bottom.n)} (want ${want.join(", ")} first, output in front)`);
   }
   return out;
 }
 /** The activity bar's buttons follow the dock: a panel hidden through its group unmarks its button; pressing the
  *  button shows the panel and marks it; pressing it again hides it. Source Control when it runs, else Search. */
+async function consoleIssues() {
+  const out = [];
+  await b.ev(`${C}.openPanel("output")`); await sleep(600);
+  for (const [what, sel] of [["the Debug / Release switch", ".sc-console-tools .sc-build-mode"], ["Son derlemeyi göster", ".sc-console-tools .sc-console-out"]]) if (!(await b.ev(`!!document.querySelector(${JSON.stringify(sel)})`))) out.push(`Çıktı: no ${what}`);
+  const globe = `[...document.querySelectorAll(".sc-console-tools button")].find((x) => /dilleri|Derleme çıktısına/.test(x.getAttribute("aria-label") ?? ""))`;
+  if (!(await b.ev(`(() => { const g = ${globe}; g?.click(); return !!g })()`))) out.push("Çıktı: no languages button");
+  else { await sleep(600); if (!(await b.ev(`!!document.querySelector(".sc-console-langs .sc-lang")`))) out.push("Çıktı: the languages button did not show the languages"); await b.ev(`${globe}?.click()`); }
+  return out;
+}
 async function activityIssues() {
   const out = [], panels = (await b.ev(`${C}.panels()`)) ?? [];
   const id = panels.includes("act:scm") ? "act:scm" : "search";
@@ -179,11 +189,14 @@ for (const name of names) {
     if (probs.length) why.push(`${probs.length} problems: ${probs.slice(0, 6).join(" | ")}`);
     // every side panel once (an activity such as Source Control loads its module when it is first shown)
     const panels = (await b.ev(`${C}.panels()`)) ?? [];
+    // what each of the newer panels draws (its own root): an empty tab is a failure too
+    const ROOT = { langs: ".sc-lang", ai: ".m-ai" };
     for (const id of panels) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
+      if (ROOT[id] && !(await b.ev(`!!document.querySelector(${JSON.stringify(ROOT[id])})`))) why.push(`panel ${id}: nothing drawn`);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
