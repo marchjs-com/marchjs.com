@@ -233,6 +233,7 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/ide-shell/app-ui","Uygulama çalışma alanı"],
   ["/ide-shell/dock-layout","Kenetlenen paneller"],
   ["/ide-shell/network-throttle","Ağ hızı"],
+  ["/ide-shell/ui-designer","Arayüz tasarımcısı"],
   ["/ide-shell/property-grid","Özellik ızgarası"],
   ["/ide-shell/overflow-toolbar","Taşan araç çubuğu"],
   ["/ide-shell/status-bar","Durum çubuğu"],
