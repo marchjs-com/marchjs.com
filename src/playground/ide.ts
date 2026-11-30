@@ -34,6 +34,8 @@ export const LAYOUTS: Record<string, () => Promise<{ default: IdeLayout }>> = {
   component: () => import("./layouts/component.tsx"),
   // an example that fits the box it is in: the files' tabs and the preview only (example-ide.tsx)
   example: () => import("./example-ide.tsx"),
+  // a whole March Project: many files and folders on march/fs, the explorer, search, terminal, the app in the preview
+  project: () => import("./layouts/project.tsx"),
 };
 
 

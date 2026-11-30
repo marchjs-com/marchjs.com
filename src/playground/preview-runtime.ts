@@ -588,6 +588,43 @@ export async function run(code: string, el: HTMLElement, props: Record<string, P
   return [...cells.keys()];
 }
 /**
+ * Run a project's entry (layout: "project"): its default export (else its first exported component) is the app,
+ * drawn once into `el` at full size, as the page it is: no cells, no names, no props from a panel. The previous run
+ * (and the stylesheets its files adopted) goes first. Returns the app's name.
+ */
+export async function runApp(code: string, el: HTMLElement): Promise<string> {
+  await loadPacks(code);
+  resetConsole();
+  newRun();
+  stop();
+  // the stylesheets the last run's files adopted (a .css import) go with it: a removed rule must not stay
+  const own = (globalThis as { __marchSheets?: CSSStyleSheet[] }).__marchSheets ?? [];
+  if (own.length) { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => !own.includes(x)); own.length = 0; }
+  core.extensions.clear();
+  watchTree();
+  const url = URL.createObjectURL(new Blob([link(code)], { type: "text/javascript" }));
+  let mod: Record<string, unknown>;
+  try { mod = await import(/* @vite-ignore */ url) as Record<string, unknown>; }
+  catch (e) { URL.revokeObjectURL(url); throw e; }
+  const entry = (typeof mod["default"] === "function" ? ["App", mod["default"]] : Object.entries(mod).find(([k, v]) => /^[A-Z]/.test(k) && typeof v === "function")) as [string, Comp] | undefined;
+  if (!entry) { URL.revokeObjectURL(url); throw new Error("giriş dosyası bir bileşen dışa aktarmıyor (export default function App)"); }
+  el.replaceChildren();
+  el.dataset["cells"] = "app";
+  el.classList.add("m-overlay-scope", "sc-pv-app");
+  const stage = document.createElement("div");
+  stage.className = "sc-pv-app-root";
+  const toasts = document.createElement("div");
+  toasts.style.setProperty("display", "contents");
+  el.append(stage, toasts);
+  const dispose = draw(entry[1], stage, {}, {}, entry[0]);
+  toastStop = core.render(() => core.h(ui.ToastHost as never, { fallback: true }), toasts);
+  last = { url, cells: new Map([[entry[0], { C: entry[1], el: stage, dispose }]]) };
+  data = (mod["__marchData"] as Record<string, unknown> | undefined) ?? {};
+  watchData();
+  domWatch?.takeRecords(); domCounts.clear(); notifyProbes();
+  return entry[0];
+}
+/**
  * Run a line of JavaScript the Terminal was given, in the running preview: the module's data (its signals and
  * computed values: `count`, `count.set(5)`), March's modules (`march`, `ui`, `icons`, `theme`, `motion`) and what the
  * page gives in `scope` ($el, $props…) are in scope. An expression gives its value (awaited); a line of statements runs

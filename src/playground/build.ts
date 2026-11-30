@@ -25,6 +25,13 @@ export interface BuildResult { ok: boolean; code: string; map?: string; texts: s
   /** The bytes each file puts in the bundle (esbuild's metafile; before minifying). */
   inputs?: Record<string, number> }
 
+/** An import's file in the build's files: "./x.ts" from "src/a.tsx" is "src/x.ts", "../y" goes up; "/z" is the root. */
+export function inFiles(spec: string, importer: string): string {
+  if (!/^\.{1,2}\/|^\//.test(spec)) return spec;
+  const parts = spec.startsWith("/") ? [] : importer.split("/").slice(0, -1);
+  for (const p of spec.split("/")) { if (!p || p === ".") continue; if (p === "..") parts.pop(); else parts.push(p); }
+  return parts.join("/");
+}
 /** A free moment of the page (at the latest after 600 ms). */
 const free = (): Promise<void> => new Promise((r) => {
   const g = globalThis as typeof globalThis & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
@@ -92,13 +99,19 @@ export function createBuilder(log: BuildLog) {
     const compile = t.compile;
     const memory = {
       name: "playground-files",
-      setup(b: { onResolve: (o: object, f: (a: { path: string }) => object) => void; onLoad: (o: object, f: (a: { path: string }) => object) => void }) {
+      setup(b: { onResolve: (o: object, f: (a: { path: string; importer?: string }) => object) => void; onLoad: (o: object, f: (a: { path: string }) => object) => void }) {
         // march is the page's: left outside the bundle
         b.onResolve({ filter: /^(hadi-)?march(\/|$)/ }, (a) => ({ path: a.path.replace(/^hadi-/, ""), external: true }));
-        b.onResolve({ filter: /.*/ }, (a) => ({ path: a.path.replace(/^\.\//, ""), namespace: "files" }));
+        // a relative import is resolved from the importing file's folder (a project's src/data/x.ts); a flat workspace's
+        // files ("./Lab.tsx" from "Lab.test.tsx") resolve the same way, their folder being the root
+        b.onResolve({ filter: /.*/ }, (a: { path: string; importer?: string }) => ({ path: inFiles(a.path, a.importer ?? ""), namespace: "files" }));
         b.onLoad({ filter: /.*/, namespace: "files" }, (a) => {
           const source = files[a.path];
           if (source === undefined) return { errors: [{ text: `Dosya yok: ${a.path}` }] };
+          // a stylesheet becomes a module that adopts it (constructed sheets: no <style>, nothing for the CSP to refuse)
+          if (/\.css$/.test(a.path)) return { contents: `const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(source)}); (globalThis.__marchSheets ??= []).push(s); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; export default s;`, loader: "js" };
+          if (/\.json$/.test(a.path)) return { contents: source, loader: "json" };
+          if (/\.(md|txt|svg)$/.test(a.path)) return { contents: source, loader: "text" };
           const t1 = performance.now();
           try {
             const r = compile(source, { filename: a.path, sourceMarks: !release, i18n });

@@ -12,8 +12,10 @@ export interface PickItem<T> { label: string; hint?: string; group?: string; val
 export function rankPick<T>(items: readonly PickItem<T>[], typed: string): PickItem<T>[] {
   const q = typed.trim().toLowerCase()
   if (!q) return [...items]
-  const fit = (it: PickItem<T>): number => { const l = it.label.toLowerCase(); return l.startsWith(q) ? 0 : l.includes(q) ? 1 : (it.hint ?? "").toLowerCase().includes(q) ? 2 : 3 }
-  return items.filter((it) => fit(it) < 3).sort((a, b) => fit(a) - fit(b) || a.label.length - b.label.length)
+  // last: the letters in order anywhere in the label and its hint (fuzzy: "mntx" finds main.tsx)
+  const inOrder = (s: string): boolean => { let i = 0; for (const ch of s) if (ch === q[i]) i++; return i === q.length }
+  const fit = (it: PickItem<T>): number => { const l = it.label.toLowerCase(); return l.startsWith(q) ? 0 : l.includes(q) ? 1 : (it.hint ?? "").toLowerCase().includes(q) ? 2 : inOrder(l) ? 3 : inOrder(`${it.hint ?? ""}/${l}`.toLowerCase()) ? 4 : 5 }
+  return items.filter((it) => fit(it) < 5).sort((a, b) => fit(a) - fit(b) || a.label.length - b.label.length)
 }
 
 /**
