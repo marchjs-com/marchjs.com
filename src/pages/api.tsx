@@ -1,7 +1,8 @@
 // API: every runtime export of every package subpath. Left: the search ("/"), kind chips with their counts and the
 // exports package by package; right: with nothing picked, the most used exports and the packages (exports per path as
 // bars, a press filters the list to that path); with an export picked, its page: badges, name, summary, the import
-// line (copied), the coloured signature, parameter / props / member tables, the reactivity lab (signal, computed,
+// line (copied), the coloured signature, the long-form doc that teaches it (`mdTr` on the Turkish page, else `md`),
+// parameter / props / member tables (a prop's Turkish text on the Turkish page), the reactivity lab (signal, computed,
 // effect, batch, untrack) or the live example, related exports, the component page, and the previous / next bar.
 // Deep links: /api/<subpath>/<name> (subpath without "march/", the core entry is "core").
 // Data (tools/api-docs.js): public/api/index.<lang>.json (the search index, one file) and public/api/docs-<n>.json (the
@@ -27,10 +28,10 @@ type Kind = "component" | "function" | "class" | "const"
 type Item = [name: string, kind: Kind, summary: string, status: string, file: number]
 interface Sub { subpath: string; slug: string; items: Item[] }
 interface Index { icons: number; subpaths: Sub[] }
-interface Param { name: string; type: string; optional: boolean; rest?: boolean; default?: string; doc?: string }
+interface Param { name: string; type: string; optional: boolean; rest?: boolean; default?: string; doc?: string; tr?: string }
 interface Member { name: string; kind: "method" | "property" | "accessor"; static: boolean; readonly: boolean; signature: string; summary: string }
 interface Doc {
-  subpath: string; name: string; kind: Kind; doc: string; tr: string; md: string; status: string; since: string; demo: string; see: string[];
+  subpath: string; name: string; kind: Kind; doc: string; tr: string; md: string; mdTr?: string; status: string; since: string; demo: string; see: string[];
   signature: string; params?: Param[]; returns?: { type: string; doc: string }; props?: Param[];
   ctor?: { text: string; params: Param[] }[]; extends?: string[]; members?: Member[]; events?: string[];
   valueType?: string; value?: string;
@@ -275,6 +276,8 @@ function DocView(props: { subpath: string; name: string; file: number; lang: Lan
     if (d === undefined) return <p class="sc-apip-note">{T.loading}</p>
     if (d === null) return <p class="sc-apip-note">{T.notFound}</p>
     const summary = (props.lang === "tr" && d.tr) || d.doc
+    // the long-form doc that teaches the export, in the page's language (English when there is no Turkish one yet)
+    const md = (props.lang === "tr" && d.mdTr) || d.md
     const statics = (d.members ?? []).filter((m) => m.static), inst = (d.members ?? []).filter((m) => !m.static)
     const line = `import { ${d.name} } from "${d.subpath}"`
     const see = d.see.map((n) => ({ n, href: props.related(n) }))
@@ -293,17 +296,17 @@ function DocView(props: { subpath: string; name: string; file: number; lang: Lan
         </div>
       </header>
       <Block title={T.sig}><Signature text={d.signature} name={d.name} /></Block>
+      {md ? <div class="sc-apip-md"><Markdown source={md} /></div> : null}
       {d.extends?.length ? <Block title={T.ext}><p><code>{d.extends.join(", ")}</code></p></Block> : null}
       {d.ctor?.length ? <Block title={T.ctor}>{d.ctor.map((c) => <><Signature text={c.text} name={d.name} />{c.params.length ? <ParamTable rows={c.params} T={T} /> : null}</>)}</Block> : null}
       {d.params?.length && d.kind !== "component" ? <Block title={T.params}><ParamTable rows={d.params} T={T} returns={d.kind === "function" ? d.returns : undefined} /></Block> : null}
-      {d.props?.length ? <Block title={T.props}><ParamTable rows={d.props} T={T} /></Block> : null}
+      {d.props?.length ? <Block title={T.props}><ParamTable rows={d.props} T={T} tr={props.lang === "tr"} /></Block> : null}
       {d.returns && d.kind === "function" && !d.params?.length ? <Block title={T.returns}><p><code>{d.returns.type}</code>{d.returns.doc ? <> — {inline(d.returns.doc)}</> : null}</p></Block> : null}
       {statics.length ? <Block title={T.statics}><MemberTable rows={statics} T={T} /></Block> : null}
       {inst.length ? <Block title={T.members}><MemberTable rows={inst} T={T} /></Block> : null}
       {d.events?.length ? <Block title={T.events}><ul>{d.events.map((e) => <li>{e}</li>)}</ul></Block> : null}
       {d.value !== undefined ? <Block title={T.value}><ValueView value={d.value} T={T} /></Block> : null}
       {LAB.has(d.name) && d.subpath === "march" ? <Block title={T.lab} hint={T.labHint}><ReactivityLab focus={d.name as LabFocus} /></Block> : null}
-      {d.md ? <div class="sc-apip-md"><Markdown source={d.md} /></div> : null}
       <Example subpath={d.subpath} name={d.name} T={T} />
       {see.length ? <Block title={T.related}><div class="sc-apip-see">{see.map((x) => x.href ? <Link class="sc-apip-chip" href={x.href}><code>{x.n}</code></Link> : <span class="sc-apip-chip"><code>{x.n}</code></span>)}</div></Block> : null}
     </>
@@ -314,13 +317,14 @@ function Block(props: { title: string; hint?: string; children?: unknown }) {
   return <section class="sc-apip-block"><h2 class="sc-apip-label">{props.title}{props.hint ? <small>{props.hint}</small> : null}</h2>{props.children}</section>
 }
 
-function ParamTable(props: { rows: Param[]; T: Texts; returns?: { type: string; doc: string } | undefined }) {
+/** Parameters / props; `tr`: a prop's Turkish text (its `@tr`) where it has one. */
+function ParamTable(props: { rows: Param[]; T: Texts; tr?: boolean; returns?: { type: string; doc: string } | undefined }) {
   const T = props.T
   return <div class="sc-apip-table"><table>
     <thead><tr><th>{T.name}</th><th>{T.type}</th><th>{T.def}</th><th>{T.desc}</th></tr></thead>
     <tbody>
       {props.rows.map((r) => <tr><td><code class="sc-apip-pname">{`${r.rest ? "..." : ""}${r.name}`}</code>{r.optional ? <span class="sc-apip-opt"> {T.optional}</span> : null}</td>
-        <td><code>{r.type}</code></td><td>{r.default ? <code>{r.default}</code> : "—"}</td><td>{r.doc ? inline(r.doc) : "—"}</td></tr>)}
+        <td><code>{r.type}</code></td><td>{r.default ? <code>{r.default}</code> : "—"}</td><td>{((props.tr && r.tr) || r.doc) ? inline((props.tr && r.tr) || r.doc || "") : "—"}</td></tr>)}
       {props.returns ? <tr class="sc-apip-ret"><td><b>{T.returns}</b></td><td><code>{props.returns.type}</code></td><td>—</td><td>{props.returns.doc ? inline(props.returns.doc) : "—"}</td></tr> : null}
     </tbody>
   </table></div>
