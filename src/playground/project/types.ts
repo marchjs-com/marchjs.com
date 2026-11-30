@@ -48,5 +48,5 @@ export const scm = {
   status: signal<ReadonlyMap<string, GitFileStatus>>(new Map()),
   branch: signal<string | null>(null),
   /** .gitignore aware test when a repository is open (else the root .gitignore is read by the explorer itself). */
-  isIgnored: signal<((path: string) => boolean) | null>(null),
+  isIgnored: signal<((path: string, isDir?: boolean) => boolean) | null>(null),
 }

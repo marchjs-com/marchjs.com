@@ -169,7 +169,7 @@ export async function openProject(o: ProjectOrigin): Promise<Project> {
     const ig = gitignore(await readTextOr(fs, "/.gitignore", ""))
     const out: { path: string; dir: boolean }[] = []
     for await (const e of walk(fs, "/", { ignore: ALWAYS })) out.push({ path: e.path, dir: e.type === "dir" })
-    batch(() => { ignored.set(() => ig as never); paths.set(out); version.set(version.peek() + 1) })
+    batch(() => { ignored.set(ig); paths.set(out); version.set(version.peek() + 1) })
   }
   await Promise.all([readManifest(), readList()])
 
