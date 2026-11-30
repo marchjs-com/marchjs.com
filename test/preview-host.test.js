@@ -30,6 +30,6 @@ test("the component and the project preview show the same toolbar (one definitio
     assert.match(read(layout), /<AppPreview[^>]*toolbar=\{PREVIEW_TOOLBAR\}/, `${layout}: toolbar={PREVIEW_TOOLBAR}`);
     assert.match(read(layout), /<CaptureTools\b|captureTools\(\)/, `${layout}: the shared capture buttons`);
     assert.match(read(layout), /createConsole\(/, `${layout}: the shared Console`);
-    assert.match(read(layout), /<ConsoleTools/, `${layout}: the shared Console tools`);
+    assert.match(read(layout), /<ConsoleTools[ >]/, `${layout}: the shared Console tools`);
   }
 });
