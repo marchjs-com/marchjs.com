@@ -1,0 +1,22 @@
+/* The design view of a .tsx tab (project/designer.tsx): the Kod / Tasarım / Yan yana bar over the code editor and the
+   canvas with its inspector. "Yan yana" puts the code at the start and the canvas after it; narrow tabs stack them. */
+.pj-design { display: grid; grid-template-rows: auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; }
+.pj-design-bar { display: flex; align-items: center; gap: .75rem; padding: .25rem .5rem; border-block-end: 1px solid var(--m-border); background: var(--m-surface); min-inline-size: 0; }
+.pj-design-hint { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--m-text-2); font-size: var(--m-text-xs); }
+.pj-design-body { display: grid; grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
+.pj-design-code { min-inline-size: 0; min-block-size: 0; overflow: hidden; display: grid; }
+.pj-design-code > * { min-block-size: 0; }
+.pj-design.is-design .pj-design-code { display: none; }
+.pj-design.is-split .pj-design-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.pj-design.is-split .pj-design-code { border-inline-end: 1px solid var(--m-border); }
+.pj-design-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); min-inline-size: 0; min-block-size: 0; }
+.pj-design.is-split .pj-design-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(8rem, 40%); }
+.pj-design-insp { min-block-size: 0; overflow: auto; padding: .625rem; border-inline-start: 1px solid var(--m-border); background: var(--m-surface); }
+.pj-design.is-split .pj-design-insp { border-inline-start: 0; border-block-start: 1px solid var(--m-border); }
+.pj-design-frame { position: relative; inline-size: 100%; block-size: 100%; }
+.pj-design-frame > iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+.pj-design-wait { display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--m-text-2); }
+.pj-design-side { display: grid; block-size: 100%; min-block-size: 0; padding: .5rem; overflow: hidden; }
+.pj-design-side > .m-dzp, .pj-design-side > .m-dzl { min-block-size: 0; }
+@container (max-width: 40rem) { .pj-design.is-split .pj-design-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 48rem) { .pj-design-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .pj-design-insp { max-block-size: 40%; } }

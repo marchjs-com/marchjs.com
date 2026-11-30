@@ -412,15 +412,17 @@ export function resetConsole(): void { counts.clear(); timers.clear(); depth = 0
 // where each element is written (MarchIDE's build marks them: the compiler's sourceMarks): a component's usage line on
 // its root elements (m:src), over the line of its definition
 registerMProp("src", (el, v) => { if (v) el.setAttribute("data-m-src", String(v)); });
-/** The element the code wrote at a place of the preview (Alt+click): its file and line. */
+/** The element the code wrote at a place of the preview (Alt+click): its file and line (a mark is "file:line:col";
+ *  an older build's "file:line" reads too). */
 export function sourceAt(node: Node | null): { file: string; line: number } | null {
   const el = (node instanceof Element ? node : node?.parentElement)?.closest?.("[data-m-src]");
-  const m = el ? /^(.*):(\d+)$/.exec(el.getAttribute("data-m-src") ?? "") : null;
+  const m = el ? /^(.*?):(\d+)(?::\d+)?$/.exec(el.getAttribute("data-m-src") ?? "") : null;
   return m ? { file: m[1]!, line: Number(m[2]) } : null;
 }
 /** The elements the code wrote on a line of a file (the editor's caret line): to outline them. */
 export function elementsAt(root: Element, file: string, line: number): Element[] {
-  return [...root.querySelectorAll(`[data-m-src="${CSS.escape(`${file}:${line}`)}"]`)];
+  const at = `${file}:${line}`;
+  return [...root.querySelectorAll(`[data-m-src="${CSS.escape(at)}"], [data-m-src^="${CSS.escape(`${at}:`)}"]`)];
 }
 
 /** `import { a as b, c } from "march/x";` → `const { a: b, c } = __marchPreview["march/x"];` (and `* as x`). */

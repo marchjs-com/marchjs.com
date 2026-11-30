@@ -30,6 +30,7 @@ import { kindOf } from "../project/file-icons.ts"
 import { createPreviewHost, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 import { installScm } from "../project/scm.tsx"
+import { installDesigner } from "../project/designer.tsx"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
 
@@ -66,6 +67,8 @@ let lastMap: string | undefined
 const runErrors = createRunErrors({ map: () => lastMap, has: (f) => !!untrack(project)?.paths().some((e) => e.path === "/" + f), go: (f, line) => void openFile("/" + f, { line }) })
 const drawn = signal(false)
 let lastCode = ""
+/** The last bundle drawn (the design view's canvas runs the same). */
+const builtCode = signal("")
 const host = createPreviewHost({
   title: "Uygulama önizlemesi", allow: "microphone; camera; clipboard-write", idle: 0,
   onReady: (r) => r.onConsole(ideConsole.show),
@@ -80,6 +83,7 @@ const draw = async (code: string): Promise<void> => {
     if (code !== lastCode || !root) return
     const name = await r.runApp(code, root)
     drawn.set(true)
+    builtCode.set(code)
     print(`[${stamp()}] Önizleme çizildi (${name}) · ${Math.round(performance.now() - t0)} ms`, "success")
   } catch (e) {
     runErrors.show(e)
@@ -607,6 +611,9 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
+  // the design view of .tsx files (march/designer): a Kod / Tasarım / Yan yana switch in the tab, palette and layers
+  // as activities; its edits are typing in the buffer, so save, dirty and git work as before
+  onCleanup(installDesigner({ project: () => project(), kit: () => (kitReady(), kit ?? null), code: () => builtCode(), build: () => void buildNow(true), openFile: (path, o) => void openFile(path, o) }))
   // the whole project for TypeScript: again after every change (a new project: the old one's files go first)
   let trackedFor: Project | null = null, trackTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => {

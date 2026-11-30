@@ -37,7 +37,7 @@ export function ReactivityPanel(props: { rows: () => readonly ReactRow[]; dom: (
         <h4 class="sc-react-head">DOM güncellemeleri <Badge tone="neutral">{String(dom.reduce((s, [, n]) => s + n, 0))}</Badge></h4>
         {dom.length
           ? <table class="sc-react-table"><thead><tr><th>yer</th><th>değişiklik</th></tr></thead>
-              <tbody>{dom.slice(0, 30).map(([k, n]) => { const m = /^(.*):(\d+)$/.exec(k); return <tr><td>{place(m?.[1], m ? Number(m[2]) : undefined)}</td><td class="sc-react-n">{String(n)}</td></tr> })}</tbody></table>
+              <tbody>{dom.slice(0, 30).map(([k, n]) => { const m = /^(.*?):(\d+)(?::\d+)?$/.exec(k); return <tr><td>{place(m?.[1], m ? Number(m[2]) : undefined)}</td><td class="sc-react-n">{String(n)}</td></tr> })}</tbody></table>
           : <p class="m-muted">Önizlemede henüz bir değişiklik olmadı.</p>}
       </div>
     }}
