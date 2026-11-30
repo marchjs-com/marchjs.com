@@ -118,10 +118,10 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
   let attached = false
   // Each edit runs the page again (the same bundle as the preview). What the designer was looking at stays: the
   // scroll of the page and of its inner scrollers is read before and put back at once (before the browser paints, so
-  // nothing jumps), then again as lazy parts arrive; the selection is kept by the designer itself. The page runs with
-  // reduced motion (not saved: the visitor's own setting is untouched), so reveals, counters, tilts and the like show
-  // their final state and stay where they are while you design.
-  type Win = Window & { __marchPreview?: Record<string, { motion?: { config(p: object, o: object): unknown } } | undefined> }
+  // nothing jumps), then again as lazy parts arrive; the selection is kept by the designer itself. The page is flat
+  // (motion.flat(true), not saved: the visitor's own setting is untouched): nothing moves, and what changes as you
+  // scroll (story steps, sideways panels, marquees, slides, reveals) is laid out one after another, all selectable.
+  type Win = Window & { __marchPreview?: Record<string, { motion?: { flat?(on: boolean): boolean; config(p: object, o: object): unknown } } | undefined> }
   const scrollOf = (doc: Document): { win: [number, number]; els: [string, number, number][] } => ({
     win: [doc.defaultView?.scrollX ?? 0, doc.defaultView?.scrollY ?? 0],
     els: [...doc.querySelectorAll<HTMLElement>("[data-m-src]")].filter((e) => e.scrollTop || e.scrollLeft).map((e) => [e.getAttribute("data-m-src")!, e.scrollLeft, e.scrollTop]),
@@ -137,7 +137,9 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
     try {
       const r = await canvasHost.runtime(), root = canvasHost.root(), win = canvasHost.frame()?.contentWindow as Win | null
       if (!root || code !== untrack(host.code)) return
-      win?.__marchPreview?.["march/motion"]?.motion?.config({ reduce: "reduce" }, { persist: false })
+      // flat page: no motion, and scroll-driven parts (steps, sideways panels, marquees, slides) laid out one after another
+      const m = win?.__marchPreview?.["march/motion"]?.motion
+      if (m?.flat) m.flat(true); else m?.config({ reduce: "reduce" }, { persist: false })
       const doc = root.ownerDocument, before = scrollOf(doc)
       await r.runApp(code, root)
       putScroll(doc, before)
