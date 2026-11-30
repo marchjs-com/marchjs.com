@@ -15,6 +15,7 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/editors/json","JSON düzenleyici"],
   ["/editors/tree","JSON ağacı"],
   ["/editors/terminal","Terminal"],
+  ["/editors/source-control","Kaynak denetimi (git)"],
   ["/editors/debugger","Hata ayıklayıcı"],
   ["/editors/color","Renk seçici"],
   ["/editors/font","Yazı tipi seçici"],
