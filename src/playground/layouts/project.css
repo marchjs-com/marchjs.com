@@ -126,3 +126,13 @@
 /* Source Control (project/scm.tsx on project-scm): fills its panel, the list inside scrolls on its own */
 .pj-scm { display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; overflow: hidden; }
 .pj-scm > * { flex: 1; min-block-size: 0; }
+/* Paketler: march.project.json › dependencies */
+.sc-pkgs { block-size: 100%; overflow: auto; padding: var(--m-space-2) var(--m-space-3); display: flex; flex-direction: column; gap: var(--m-space-2); }
+.sc-pkgs-add { display: flex; gap: var(--m-space-2); }
+.sc-pkgs-add > :first-child { flex: 1; min-inline-size: 0; }
+.sc-pkgs-empty, .sc-pkgs-busy { margin: 0; color: var(--m-muted); font-size: var(--m-text-sm); display: flex; align-items: center; gap: var(--m-space-2); }
+.sc-pkgs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sc-pkgs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; align-items: center; gap: var(--m-space-2); padding: 2px 0; border-block-end: 1px solid var(--m-border); font-size: var(--m-text-sm); }
+.sc-pkgs-name { font-family: var(--m-font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-pkgs-ver { font-family: var(--m-font-mono); color: var(--m-muted); }
+.sc-pkgs-size { color: var(--m-muted); font-variant-numeric: tabular-nums; min-inline-size: 5ch; text-align: end; }

@@ -126,6 +126,33 @@ async function importIssues() {
   await b.ev(`${C}.remove(${JSON.stringify(f)})`); await b.ev(`${C}.remove(${JSON.stringify(lib)})`); await sleep(300);
   return out;
 }
+/** Paketler: a package added by name@version goes into march.project.json; a file importing it builds with the
+ *  package's code in the bundle and has no problem (its types reached the editor); removed, the import fails again
+ *  and the list is as it was. [] when all is well. */
+async function packageIssues() {
+  const f = "/src/__check-pkg.ts", out = [];
+  const before = (await b.ev(`${C}.packages()`)) ?? {};
+  const err = await b.ev(`${C}.addPackage("nanoid@5.0.9")`);
+  if (err) return [`packages: adding nanoid@5.0.9: ${err}`];
+  const deps = await b.ev(`${C}.packages()`);
+  if (deps?.nanoid !== "5.0.9") out.push(`packages: march.project.json › dependencies is ${JSON.stringify(deps)}`);
+  await b.ev(`${C}.writeRaw(${JSON.stringify(f)}, ${JSON.stringify('import { nanoid } from "nanoid"\nexport const id: string = nanoid(8)\nexport default function App() { return id }\n')})`); await sleep(500);
+  const built = await b.ev(`${C}.buildFile(${JSON.stringify(f)})`);
+  if (!built?.ok) out.push("packages: a file importing nanoid did not build");
+  else if (!(built.packages?.nanoid > 0)) out.push(`packages: nanoid's code is not in the bundle (${JSON.stringify(built.packages)})`);
+  await b.ev(`${C}.packageTypes()`);
+  await b.ev(`${C}.open(${JSON.stringify(f)})`);
+  let probs = [];
+  for (let k = 0; k < 16; k++) { await sleep(500); probs = ((await b.ev(`${C}.problems()`)) ?? []).filter((p) => p.includes("__check-pkg")); if (!probs.length && k >= 5) break; }
+  if (probs.length) out.push(`packages: problems in a file importing nanoid: ${probs.join(" | ")}`);
+  await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(300);
+  await b.ev(`${C}.removePackage("nanoid")`); await sleep(300);
+  const gone = await b.ev(`${C}.buildFile(${JSON.stringify(f)})`);
+  if (gone?.ok) out.push("packages: after removing nanoid its import still built");
+  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(300);
+  if (JSON.stringify((await b.ev(`${C}.packages()`)) ?? {}) !== JSON.stringify(before)) out.push("packages: the list did not go back");
+  return out;
+}
 async function outlineIssues() {
   const f = "/src/__check-outline.tsx", out = [];
   const raw = ["// Türkçe: İşığı ılık öğün 😀 — şemsiye", "const BRAND = { name: \"HADİ\", mark: \"✨\" }", "export function SiteNav(props: { brand: typeof BRAND }) {", "  const ünlü = \"çğış\"", "  return props", "}", "export default function App() { return SiteNav({ brand: BRAND }) }", ""].join("\r\n");
@@ -214,13 +241,13 @@ for (const name of names) {
     // every side panel once (an activity such as Source Control loads its module when it is first shown)
     const panels = (await b.ev(`${C}.panels()`)) ?? [];
     // what each of the newer panels draws (its own root): an empty tab is a failure too
-    const ROOT = { langs: ".sc-lang", ai: ".m-ai" };
+    const ROOT = { langs: ".sc-lang", packages: ".sc-pkgs", ai: ".m-ai" };
     for (const id of panels) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
       if (ROOT[id] && !(await b.ev(`!!document.querySelector(${JSON.stringify(ROOT[id])})`))) why.push(`panel ${id}: nothing drawn`);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()), ...(await importIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()), ...(await activityIssues()), ...(await consoleIssues()), ...(await importIssues()), ...(await packageIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);

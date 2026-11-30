@@ -28,6 +28,8 @@ export interface ProjectManifest {
   /** Seed data of the mock adapter (a file of the project). */
   mock?: { seed?: string };
   blocks?: string[];
+  /** Third-party packages: name → exact version (ESM from jsDelivr, put into the bundle; the Paketler panel). */
+  dependencies?: Record<string, string>;
 }
 /** Where a project's files come from. */
 export type ProjectOrigin =
