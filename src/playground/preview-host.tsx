@@ -261,10 +261,10 @@ function consoleTable(data: unknown, only?: readonly string[]): HTMLElement {
   const keys = only ?? [...new Set(rows.flatMap(([, v]) => (isObj(v) ? Object.keys(v) : Array.isArray(v) ? v.map((_, i) => String(i)) : [])))];
   const plain = rows.some(([, v]) => !isObj(v) && !Array.isArray(v));
   const cell = (v: unknown, k: string): string => (isObj(v) || Array.isArray(v) ? (k in (v as object) ? consoleText((v as Record<string, unknown>)[k]) : "") : "");
-  return <table class="sc-console-table">
+  return (<table class="sc-console-table">
     <thead><tr><th>(indeks)</th>{keys.map((k) => <th>{k}</th>)}{plain ? <th>Değer</th> : null}</tr></thead>
     <tbody>{rows.slice(0, 200).map(([i, v]) => <tr><th>{i}</th>{keys.map((k) => <td>{cell(v, k)}</td>)}{plain ? <td>{isObj(v) || Array.isArray(v) ? "" : consoleText(v)}</td> : null}</tr>)}</tbody>
-  </table> as HTMLElement;
+  </table>) as HTMLElement;
 }
 export interface IdeConsole {
   /** A line (a tone colours it); lines written before the panel is drawn wait for it. */

@@ -5,7 +5,7 @@ import { signal } from "march";
 import { Button, toast } from "march/ui";
 import {
   memoryFs, idbFs, deleteIdbFs, opfsFs, localFs, pickFolder, canPickFolder, folderPermission, rememberFolder, recallFolder,
-  subFs, mountFs, zipFs, toZip, crc32, gitignore, walk, copy, readText, writeText, readTextOr, exists, saveChecked, etag,
+  subFs, mountFs, zipFs, toZip, crc32, gitignore, ignoreRules, walk, copy, readText, writeText, readTextOr, exists, saveChecked, etag,
   normalize, join, dirname, basename, extname, isInside, relative, FsError, type FileSystem,
 } from "march/fs";
 import { examples } from "./types.ts";
@@ -73,6 +73,14 @@ if (h && await folderPermission(h) === "prompt") {
 ignored("/dist/out.js")    // true
 ignored("/src/main.tsx")   // false`,
       run: () => { const ig = gitignore("dist/\n*.log\n!keep.log"); return <Pure items={[["/dist/out.js", ig("/dist/out.js")], ["/a.log", ig("/a.log")], ["/keep.log", ig("/keep.log")], ["/src/main.tsx", ig("/src/main.tsx")]]} /> },
+    },
+    ignoreRules: {
+      code: `const root = ignoreRules("*.log"), pkg = ignoreRules("!keep.log", "/pkg")
+// the deepest .gitignore first; undefined: "this file says nothing", ask the next one
+const ignored = (p: string) => pkg(p) ?? root(p) ?? false
+ignored("/pkg/keep.log")    // false (re-included)
+ignored("/pkg/other.log")   // true`,
+      run: () => { const root = ignoreRules("*.log"), pkg = ignoreRules("!keep.log", "/pkg"); return <Pure items={[["/pkg/keep.log", pkg("/pkg/keep.log") ?? root("/pkg/keep.log")], ["/pkg/other.log", pkg("/pkg/other.log") ?? root("/pkg/other.log")], ["pkg: /a.ts", String(pkg("/a.ts"))]]} /> },
     },
     idbFs: {
       code: `const fs = idbFs("my-project")   // kept in this browser; other tabs see the changes

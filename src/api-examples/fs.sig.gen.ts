@@ -15,6 +15,7 @@ const sig: Record<string, Record<string, string>> = {
   "folderPermission": "function folderPermission(handle: DirHandle, mode: \"read\" | \"readwrite\" = \"readwrite\", request = false): Promise<PermissionState>",
   "gitignore": "function gitignore(text: string, base = \"/\"): IgnoreFn",
   "idbFs": "function idbFs(name: string): FileSystem &",
+  "ignoreRules": "function ignoreRules(text: string, base = \"/\"): (path: string, isDir?: boolean) => boolean | undefined",
   "isInside": "const isInside = (path: string, dir: string): boolean =>",
   "join": "const join = (...parts: string[]): string =>",
   "localFs": "function localFs(root: DirHandle, o: { kind?: string; poll?: number; pollIgnore?: IgnoreFn } = {}): FileSystem &",
