@@ -47,6 +47,21 @@ function layoutIssues(t, scm) {
   }
   return out;
 }
+/** Ctrl+K opens the site's command palette from the code editor and from inside the preview frame (the frame's keys
+ *  go to the page: preview-host.tsx). [] when all is well. */
+async function paletteIssues() {
+  const out = [];
+  const open = () => b.ev(`!!document.querySelector(".m-palette")`);
+  const shut = async () => { await b.ev(`document.querySelector(".m-pal-input")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`); await sleep(400); };
+  const press = (target) => `(() => { const el = ${target}; if (!el) return false; el.focus?.(); el.dispatchEvent(new (el.ownerDocument.defaultView.KeyboardEvent)("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true })); return true })()`;
+  for (const [where, target] of [["the code editor", `[...document.querySelectorAll("textarea.m-ced-input")].find((t) => t.offsetParent)`], ["the preview", `document.querySelector(".pj-pv-host iframe")?.contentDocument?.body`]]) {
+    if (!(await b.ev(press(target)))) { out.push(`Ctrl+K: no ${where} to press it in`); continue; }
+    await sleep(500);
+    if (!(await open())) out.push(`Ctrl+K in ${where} did not open the command palette`);
+    await shut();
+  }
+  return out;
+}
 /** Picking an outline item selects exactly its name in the editor, also in a CRLF file with Turkish letters and emoji
  *  before the symbols (the editor holds LF; every offset must be counted in that text). [] when all is well. */
 async function outlineIssues() {
@@ -138,7 +153,7 @@ for (const name of names) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()), ...(await paletteIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
