@@ -181,6 +181,7 @@ const closeNow = async (path: string): Promise<boolean> => {
         <Button variant="primary" data-autofocus="" onClick={() => close("save")}>Kaydet</Button>,
       ],
     })
+    print(`[${stamp()}] ${relative("/", path)}: ${answer === "save" ? "kaydedilip kapatılıyor" : answer === "discard" ? "kaydedilmeden kapatılıyor" : "açık kaldı (Vazgeç)"}`, "muted")
     if (answer === "cancel") return false
     if (answer === "save") { await saveFile(path); if (untrack(b.conflict)) return false } else p!.revert(path)
   }
