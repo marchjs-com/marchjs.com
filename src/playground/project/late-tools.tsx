@@ -140,6 +140,8 @@ export function checkHooks(c: CheckContext) {
     close: (path: string) => { void c.closeTab(path) },
     /** A file's saved text. */
     saved: (path: string) => untrack(c.project)?.buffers.get(path)?.saved.peek() ?? null,
+    /** A file's text as the editors hold it (typed, not saved yet; design edits are typing). */
+    text: (path: string) => untrack(c.project)?.buffers.get(path)?.text.peek() ?? null,
     /** The preview toolbar's themes (ids), and choosing one as its picker does. */
     themes: () => c.themes(),
     setTheme: (id: string) => c.setTheme(id),
