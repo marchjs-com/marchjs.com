@@ -1,11 +1,14 @@
 // Top bar tools: the search button in the middle (opens the command palette, Ctrl K), then at the end the page's own
-// title extras and actions (portal targets), the slow 3G indicator, the theme button (preview cards of every theme,
-// the accent list), the four HADİ accents as dots, light / dark and the GitHub link (the source). A lazy chunk with a
+// title extras and actions (portal targets), the slow 3G indicator, the language picker (src/lang: the languages the
+// site is translated into), the theme button (preview cards of every theme, the accent list), the four HADİ accents as
+// dots, light / dark and the GitHub link (the source). A lazy chunk with a
 // placeholder of the same size.
 import { PaletteButton, ThemeMenu, ThemeToggle, Swatch, Button, IconButton, accent, setAccent } from "march/ui";
 import { github } from "march/icons/simple-icons";
 import { REPO } from "./repo.ts";
-import { PortalTarget } from "march";
+import { PortalTarget, t } from "march";
+import { LanguagePicker } from "march/components/navigation/language-picker";
+import { LANGS } from "./lang/langs.ts";
 import type { ColorToken } from "march/theme";
 import { slow } from "./slow.ts";
 
@@ -22,7 +25,9 @@ export default function ShellTools() {
       <PortalTarget name="title" class="sc-target-title" />
       <PortalTarget name="toolbar" class="sc-target-toolbar" label="Sayfa eylemleri" />
       {() => (slow() ? <Button size="sm" variant="secondary" title="Yavaş 3G benzetimi açık: kapatmak için tıkla" on:click={() => slow.set(false)}>Yavaş 3G</Button> : null)}
-      <ThemeMenu label="Tema" view="cards" current modes={false} labels={{ theme: "Temalar", accent: "Vurgu rengi" }} />
+      {/* the language was applied at start-up (src/lang/site-lang.ts): the picker only switches and remembers */}
+      <LanguagePicker languages={LANGS} auto={false} label="Dil" size="sm" class="sc-lang" />
+      <ThemeMenu label="Tema" view="cards" current modes={false} labels={{ theme: t`Temalar`, accent: t`Vurgu rengi` }} />
       <div class="sc-accents" role="group" aria-label="Vurgu rengi">
         {DOTS.map((d) => <Swatch color={d.color} size="xs" shape="circle" checker={false} label={d.label} selected={() => accent() === d.color}
           onClick={() => setAccent(accent() === d.color ? "primary" : d.color)} />)}

@@ -118,7 +118,7 @@ function Cli() {
 
 const kb = (bytes: number): string => `${Math.round(bytes / 1024)} KB`
 const BUDGETS: readonly { label: string; bytes: number; text: string }[] = [
-  { label: "Giriş", bytes: S.budget.entry, text: "İlk yüklenen dosya: çekirdek ve kabuk" },
+  { label: "Giriş dosyası", bytes: S.budget.entry, text: "İlk yüklenen dosya: çekirdek ve kabuk" },
   { label: "Açılış", bytes: S.budget.boot, text: "İlk ekran için gelen her şey" },
   { label: "Sayfa", bytes: S.budget.route, text: "Bir sayfanın en fazla getirebileceği" },
 ]

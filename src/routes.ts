@@ -2,6 +2,7 @@
 // the shell pieces), not part of the entry: adding a page adds a line here and a chunk, never entry bytes
 // (test/entry-pages.test.js checks it).
 import type { RouteTarget } from "march/router";
+import { t } from "march";
 import { PAGES, SUB_PAGES } from "./nav.ts";
 import { HUB_BASES } from "./topic-titles.gen.ts";
 import { SHELL, setPages } from "./app.tsx";
@@ -50,4 +51,4 @@ const titleOf = (p: string): string | undefined => (p.startsWith("/navigation/ro
 // paths and titles only: descriptions, groups and icons (nav-meta.ts) load with the side menu, not at start-up
 setPages([...PAGES, ...SUB_PAGES.map((p) => ({ ...p, sub: true }))], titleOf);
 /** Document title of a route. */
-export const pageTitle = (to: RouteTarget): string => { const t = to.path !== "/" && titleOf(to.path); return t ? `${t} · MarchJS` : "MarchJS · Vitrin"; };
+export const pageTitle = (to: RouteTarget): string => { const title = to.path !== "/" && titleOf(to.path); return title ? `${t(title)} · MarchJS` : t`MarchJS · Vitrin`; };
