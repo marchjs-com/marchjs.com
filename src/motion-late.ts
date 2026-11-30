@@ -1,7 +1,7 @@
 // Motion extras of the shell (loaded as their own lazy part after the shell): transition: names, <For animate> FLIP,
 // page transitions and the "everything is paused" notice, all on the motion engine.
 import "march/motion/install";
-import { h, render } from "march";
+import { h, render, t } from "march";
 import { pageTransitions, motion } from "march/motion";
 import { installWave } from "./wave.ts";
 import { Button } from "march/ui";
@@ -17,5 +17,5 @@ installWave();
 const host = document.createElement("div");
 document.body.append(host);
 render(() => h("div", { class: "sc-paused", role: "status", hidden: () => !motion.paused() },
-  h("span", {}, "Tüm animasyonlar durduruldu: her sayfada"),
-  h(Button, { variant: "primary", size: "sm", onClick: () => motion.resumeAll() }, "Sürdür")), host);
+  h("span", {}, () => t`Tüm animasyonlar durduruldu: her sayfada`),
+  h(Button, { variant: "primary", size: "sm", onClick: () => motion.resumeAll() }, () => t`Sürdür`)), host);
