@@ -27,11 +27,11 @@ import { SearchPanel } from "../project/search.tsx"
 import { viewersPlugin } from "../project/viewers.tsx"
 import { projectShell } from "../project/terminal.ts"
 import { kindOf } from "../project/file-icons.ts"
+import { createPreviewHost, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 import { installScm } from "../project/scm.tsx"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
-const stamp = (): string => new Date().toLocaleTimeString("tr-TR", { hour12: false })
 
 // ------------------------------------------------------------------------------------------------- the project
 const project = signal<Project | null>(null)
@@ -53,65 +53,37 @@ const panelId = (path: string): string => `f:${path}`
 const pathOf = (id: string): string | null => (id.startsWith("f:") ? id.slice(2) : null)
 
 // ------------------------------------------------------------------------------------------------- output and build
-let output: TerminalApi | null = null
-const outLines: [string, "success" | "warn" | "error" | "info" | "muted" | undefined][] = []
-const print = (text: string, tone?: "success" | "warn" | "error" | "info" | "muted"): void => {
-  if (output) output.print(text, tone ? { tone } : undefined); else { outLines.push([text, tone]); if (outLines.length > 400) outLines.shift() }
-}
+// the Console, the preview frame, the run-error box and the preview toolbar are the ones every workspace shares
+// (preview-host.tsx): the build's steps and the app's console.log / warn / error land in Çıktı
+const ideConsole = createConsole({ onUncaught: (e) => runErrors.show(e) })
+const print = (text: string, tone?: Tone): void => ideConsole.print(text, tone)
 const builder = createBuilder((text, tone) => print(text, tone))
 const building = signal(false)
 const lastBuildOk = signal<boolean | null>(null)
 const autoRun = signal(true)
-const runError = signal<string | null>(null)
-
-// ------------------------------------------------------------------------------------------------- the preview frame
-type Runtime = { runApp(code: string, el: HTMLElement): Promise<string>; stop(): void; loadTheme(id: string): Promise<boolean>; onConsole(cb: (e: { kind: string; args: unknown[] }) => void): void }
-let frame: HTMLIFrameElement | null = null
-let runtime: Promise<{ r: Runtime; root: HTMLElement }> | null = null
+/** The last good build's source map (an error's place in the project's files). */
+let lastMap: string | undefined
+const runErrors = createRunErrors({ map: () => lastMap, has: (f) => !!untrack(project)?.paths().some((e) => e.path === "/" + f), go: (f, line) => void openFile("/" + f, { line }) })
 const drawn = signal(false)
 let lastCode = ""
-const newFrame = (host: HTMLElement): void => {
-  const f = document.createElement("iframe")
-  f.className = "sc-pv-frame pj-frame"
-  f.title = "Uygulama önizlemesi"
-  f.allow = "microphone; camera; clipboard-write"
-  f.src = appUrl("playground/preview.html")
-  frame?.remove()
-  frame = f; runtime = null
-  let loads = 0
-  f.addEventListener("load", () => { if (frame !== f || ++loads === 1) return; runtime = null; if (lastCode) void draw(lastCode) })
-  host.append(f)
-  if (lastCode) void draw(lastCode)
-}
-const getRuntime = (): Promise<{ r: Runtime; root: HTMLElement }> => (runtime ??= (async () => {
-  for (;;) {
-    const f = frame
-    const win = f?.contentWindow as (Window & { __marchRuntime?: Runtime }) | null | undefined
-    const root = win?.document.querySelector<HTMLElement>(".sc-pv-root")
-    if (win?.__marchRuntime && root) {
-      win.__marchRuntime.onConsole((e) => {
-        const text = e.args.map((a) => (typeof a === "string" ? a : (() => { try { return JSON.stringify(a) } catch { return String(a) } })())).join(" ")
-        print(`[${stamp()}] ${e.kind === "error" ? "✖" : e.kind === "warn" ? "⚠" : "›"} ${text}`, e.kind === "error" ? "error" : e.kind === "warn" ? "warn" : "muted")
-      })
-      return { r: win.__marchRuntime, root }
-    }
-    await new Promise((res) => setTimeout(res, 50))
-  }
-})())
+const host = createPreviewHost({
+  title: "Uygulama önizlemesi", allow: "microphone; camera; clipboard-write", idle: 0,
+  onReady: (r) => r.onConsole(ideConsole.show),
+  onReload: () => { if (lastCode) void draw(lastCode) },
+})
 const draw = async (code: string): Promise<void> => {
   lastCode = code
-  runError.set(null)
+  runErrors.clear()
   const t0 = performance.now()
   try {
-    const { r, root } = await getRuntime()
-    if (code !== lastCode) return
+    const r = await host.runtime(), root = host.root()
+    if (code !== lastCode || !root) return
     const name = await r.runApp(code, root)
     drawn.set(true)
     print(`[${stamp()}] Önizleme çizildi (${name}) · ${Math.round(performance.now() - t0)} ms`, "success")
   } catch (e) {
-    const msg = String((e as Error)?.message ?? e)
-    runError.set(msg)
-    print(`[${stamp()}] ✖ Çalışma hatası: ${msg}`, "error")
+    runErrors.show(e)
+    print(`[${stamp()}] ✖ Çalışma hatası: ${String((e as Error)?.message ?? e)}`, "error")
   }
 }
 /** Builds the project from its entry (saved files; `typed`: what is in the editors) and draws it in the preview. */
@@ -126,7 +98,7 @@ const buildNow = async (typed = false): Promise<void> => {
     const r = await builder.build(files, entry)
     if (!r) return
     lastBuildOk.set(r.ok)
-    if (r.ok) await draw(r.code)
+    if (r.ok) { lastMap = r.map; await draw(r.code) }
   } finally { building.set(false) }
 }
 let buildTimer: ReturnType<typeof setTimeout> | undefined
@@ -532,20 +504,22 @@ const outlinePanel = () => {
       </button></li>)}</ul>
     : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
 }
-const preview = () => <AppPreview toolbar={{ theme: true, accent: true, mode: true, fullscreen: true, device: true, network: true }}
+const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system"), previewLang = signal("")
+const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={() => [{ value: "", label: "Varsayılan Dil" }]}
   tools={<>
     <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
     <IconButton icon={zap} size="sm" variant={() => (autoRun() ? "secondary" : "ghost")} pressed={autoRun} label="Kaydedince çalıştır" onClick={() => autoRun.set(!autoRun.peek())} />
     {() => (building() ? <Spinner size="sm" label="Derleniyor" /> : null)}
+    <CaptureTools host={host} name={() => untrack(project)?.manifest()?.name ?? "proje"} say={(text, tone) => print(`[${stamp()}] ${text}`, tone)} />
   </>}>
-  <div class="sc-pv-host pj-pv-host" m:no-select ref={(host: HTMLElement) => { if (!frame || !host.contains(frame)) newFrame(host) }}>
+  <div class="sc-pv-host pj-pv-host" m:no-select ref={(box: HTMLElement) => host.attach(box)}>
     {() => (drawn() ? null : <div class="sc-playground-empty sc-pv-wait"><b>Önizleme</b><span>{() => (opening() ? "Proje açılıyor…" : building() ? "Derleniyor…" : "Kaydedince burada çalışır")}</span></div>)}
   </div>
-  {() => (runError() ? <div class="sc-pv-error" role="alert"><div class="sc-pv-error-head"><b>Çalışma hatası</b><IconButton icon={xIcon} size="sm" variant="ghost" label="Kapat" onClick={() => runError.set(null)} /></div><pre class="sc-pv-error-msg">{runError()}</pre></div> : null)}
+  {runErrors.Box}
 </AppPreview>
 const shell = projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
 const terminalPanel = () => <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
-const outputPanel = () => <Terminal readonly scheme="dark" height="100%" label="Çıktı" class="sc-console" ref={(a: TerminalApi) => { output = a; for (const [t, tone] of outLines.splice(0)) a.print(t, tone ? { tone } : undefined) }} />
+const outputPanel = () => ideConsole.Panel({})
 
 const BASE: AppPanel[] = [
   { id: "explorer", title: "Gezgin", icon: filesIcon, content: explorer, min: [180, 120] },
@@ -626,6 +600,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   effect(() => { const p = project(); if (!p) return; p.manifest(); untrack(() => scheduleBuild(200)) })
   // an external change to a source file rebuilds (the disk, git, another tab)
   effect(() => { const c = project()?.lastExternal(); if (c && /\.(tsx?|jsx?|css|json)$/.test(c.path)) untrack(() => { print(`[${stamp()}] ↻ ${relative("/", c.path)} dışarıda değişti`, "info"); if (autoRun.peek()) scheduleBuild(250) }) })
+<<<<<<< HEAD
   onCleanup(() => { clearTimeout(buildTimer); void runtime?.then(({ r }) => r.stop()) })
   // Source Control (march/git): the "scm" activity, the explorer's git letters, the branch in the status bar
   onCleanup(installScm({
@@ -633,6 +608,9 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
     vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
   }))
+=======
+  onCleanup(() => { clearTimeout(buildTimer); void host.pending()?.then((r) => r.stop()) })
+>>>>>>> project-ide
   // the whole project for TypeScript: again after every change (a new project: the old one's files go first)
   let trackedFor: Project | null = null, trackTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => {
@@ -656,7 +634,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     drawn: () => drawn(),
     building: () => building(),
     buildOk: () => lastBuildOk(),
-    runError: () => runError(),
+    runError: () => runErrors.current()?.title ?? null,
     /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
     panels: () => ["explorer", "search", "outline", ...activities().map((a) => `act:${a.id}`)],
     openPanel: (id: string) => { dock?.open(id) },
@@ -724,7 +702,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
         <span class="pj-project-menu"><Menu label="Proje" icon={packageBox} size="sm" items={projectMenu} /></span>
         <IconButton icon={save} size="sm" variant={() => (anyDirty() ? "primary" : "ghost")} disabled={() => !anyDirty()} label="Hepsini kaydet (Ctrl+Shift+S)" onClick={() => void saveAll()} />
         <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
-        <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => { const host = frame?.parentElement; if (host) newFrame(host) }} />
+        <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => host.reload()} />
       </>}
       side={<ActivityBar items={activityItems} value={side} label="Etkinlikler" tooltips onChange={(id: string | null) => { side.set(id); if (id) dock?.open(id) }} />}
       status={<StatusBar items={status} label="Durum" />}
