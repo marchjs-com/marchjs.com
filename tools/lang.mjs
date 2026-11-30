@@ -134,6 +134,9 @@ export function ship(keys, out) {
       const targets = secs.includes("core") ? ["core"] : [...new Set(secs.map((s) => map[s]))];
       for (const b of targets) { if (!files.has(b)) files.set(b, {}); files.get(b)[k] = v; }
     }
+    // texts the language file has beyond the collected keys (a value a component shows, written in by hand): with the
+    // frame's, so wherever they are shown they are there
+    for (const [k, v] of Object.entries(dict)) if (!(k in keys) && typeof v === "string" && v !== k) files.get("core")[k] = v;
     const dir = join(out, "lang", code);
     mkdirSync(dir, { recursive: true });
     for (const [b, m] of files) {

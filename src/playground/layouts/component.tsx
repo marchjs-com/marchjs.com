@@ -1803,8 +1803,8 @@ function topicOfIde(id: string): { title: string; name?: string } | null {
 }
 /** The bar's title: "MarchIDE · Düğme (Button)", the March name in brackets when it differs from the title. */
 const ideTitle = (id: string): string => {
-  const t = topicOfIde(id)
-  return t ? `MarchIDE · ${t.title}${t.name && t.name !== t.title ? ` (${t.name})` : ""}` : "MarchIDE"
+  const topic = topicOfIde(id)
+  return topic ? `MarchIDE · ${t(topic.title)}${topic.name && topic.name !== topic.title ? ` (${topic.name})` : ""}` : "MarchIDE"
 }
 
 export default function ComponentLayout(props: { ide: () => IdeJson; id: () => string; ready?: (id: string) => void }) {

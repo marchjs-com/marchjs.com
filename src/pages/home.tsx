@@ -187,7 +187,7 @@ export default function Home() {
         <div class="sc-hero-copy">
           <span class="sc-hero-pill">
             <Badge tone="primary">Açık kaynak</Badge>
-            {`MIT · ${S.dependencies} bağımlılık · TypeScript`}
+            {t`MIT · ${S.dependencies} bağımlılık · TypeScript`}
           </span>
           {title.view}
           <p class="sc-hero-lead">Sinyallerle çalışan, sıfır bağımlılıklı TypeScript arayüz çatısı. <span class="sc-hero-lead-wide">Sağdaki kartları tut, sürükle; bir renge dokun: hepsi gerçek.</span>
