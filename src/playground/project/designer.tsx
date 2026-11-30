@@ -111,7 +111,7 @@ const propsOf = async (name: string): Promise<readonly PropInfo[]> => {
 
 // ------------------------------------------------------------------------------------------------- the plugin
 /** Adds "Tasarım modu" to layout: "project"; `open()` shows it (loading march/designer the first time). */
-export function installDesigner(host: DesignHost): { open: () => void; dispose: () => void } {
+export function installDesigner(host: DesignHost): { open: () => void; close: () => void; toggle: () => void; active: () => boolean; dispose: () => void } {
   // the canvas: its own frame running the project's last bundle (the same build as the preview)
   const canvasHost = createPreviewHost({ title: "Tasarım tuvali: derlenmiş sayfa", allow: "clipboard-write", idle: 0, onReload: () => void draw() })
   const box = <div class="pj-design-frame" /> as HTMLElement
@@ -154,6 +154,8 @@ export function installDesigner(host: DesignHost): { open: () => void; dispose: 
   const page = (): Element => { if (!attached) { attached = true; canvasHost.attach(box); queueMicrotask(() => void draw()) } return box }
   const stopDraw = effect(() => { host.code(); untrack(() => void draw()) })
   const shown = signal(false)
+  type Svc = { open(): void; close(): void; toggle(): void }
+  const svc = (): Svc | undefined => untrack(host.kit)?.service<Svc>("design")
   let loading: Promise<void> | null = null
   const ensure = (): Promise<void> => (loading ??= loadDesigner().then((m) => {
     const kit = untrack(host.kit)
@@ -169,19 +171,24 @@ export function installDesigner(host: DesignHost): { open: () => void; dispose: 
       categories: CATEGORIES,
       storageKey: "sc.design.favorites",
       onEdit: () => host.build(),
-      reveal: (path, line) => { hide(); host.openFile(path, { line }) },
-      show: (id) => { shown.set(true); setTimeout(() => { const d = untrack(host.dock); d?.open(id); d?.focusMode(id) }, 0) },
-      hide: () => { untrack(host.dock)?.unfocus(); shown.set(false) },
+      // "show in code": leave design mode (the layout comes back as it was), then the caret on the element
+      reveal: (path, line) => { svc()?.close(); host.openFile(path, { line }) },
+      // entering saves the arrangement, leaving puts it back exactly (the plugin does it with the dock)
+      dock: () => untrack(host.dock),
+      show: () => shown.set(true),
+      hide: () => shown.set(false),
     }))
   }, (e: unknown) => { loading = null; toast(`Tasarım modu yüklenemedi: ${String((e as Error)?.message ?? e)}`, { kind: "danger" }) }))
-  const hide = (): void => { untrack(host.dock)?.unfocus(); shown.set(false) }
   const open = (): void => {
     if (!untrack(host.file)) toast("Önce tasarlanacak bir .tsx dosyası aç (ör. src/main.tsx)")
-    void ensure().then(() => untrack(host.kit)?.service<{ open(): void }>("design")?.open())
+    void ensure().then(() => setTimeout(() => svc()?.open(), 0))
   }
-  const offKey = hotkeys.bind("mod+shift+d", () => { if (untrack(shown)) hide(); else open() }, { inInputs: true, description: "Tasarım modu", group: "MarchIDE" })
+  const close = (): void => { svc()?.close() }
+  /** The toolbar button and Ctrl+Shift+D: in and out of design mode. */
+  const toggle = (): void => { if (untrack(shown)) close(); else open() }
+  const offKey = hotkeys.bind("mod+shift+d", toggle, { inInputs: true, description: "Tasarım modu", group: "MarchIDE" })
   return {
-    open,
+    open, close, toggle, active: () => shown(),
     dispose: () => { stopDraw(); offKey?.(); canvasHost.dispose(); untrack(host.kit)?.remove("march.design-mode") },
   }
 }

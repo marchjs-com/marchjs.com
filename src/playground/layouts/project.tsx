@@ -735,13 +735,13 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
         <span class="pj-project-menu"><Menu label="Proje" icon={packageBox} size="sm" items={projectMenu} /></span>
         <IconButton icon={save} size="sm" variant={() => (anyDirty() ? "primary" : "ghost")} disabled={() => !anyDirty()} label="Hepsini kaydet (Ctrl+Shift+S)" onClick={() => void saveAll()} />
         <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
-        <IconButton icon={layoutIcon} size="sm" variant="ghost" label="Tasarım modu: sayfayı sürükle bırak tasarla (Ctrl+Shift+D)" onClick={() => design.open()} />
+        <IconButton icon={layoutIcon} size="sm" variant={() => (design.active() ? "secondary" : "ghost")} pressed={() => design.active()} label={() => (design.active() ? "Tasarımdan çık: kod ve önizleme (Ctrl+Shift+D)" : "Tasarım modu: sayfayı sürükle bırak tasarla (Ctrl+Shift+D)")} onClick={() => design.toggle()} />
         <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => host.reload()} />
       </>}
       side={<ActivityBar items={activityItems} value={side} label="Etkinlikler" tooltips onChange={(id: string | null) => { side.set(id); if (id) dock?.open(id) }} />}
       status={<StatusBar items={status} label="Durum" />}
       panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v3" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
-      onClose={(id: string) => { const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
+      onClose={(id: string) => { if (id === "design") { design.close(); return false } const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
       kit={(k: AppKit) => { kit = k; tsSvc = k.service<TypeScriptService>("typescript") ?? null; kitReady.set(kitReady.peek() + 1) }} />
     {() => (open().length ? null : project() && !opening() ? <div class="pj-hint" role="note"><Icon of={fileText} /><span>Gezginden bir dosya seç ya da Ctrl+P ile ara</span></div> : null)}
   </div>
