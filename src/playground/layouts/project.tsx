@@ -21,7 +21,8 @@ import { ProblemsPanel, lineColOf, type IdeProblem } from "../problems-panel.tsx
 import { QuickPick, type PickItem } from "../quick-pick.tsx"
 import { idle } from "../march-ide.tsx"
 import type { IdeJson } from "../ide.ts"
-import { openProject, readRecents, reopen, forgetRecent, starter, isBinaryPath, type Project, type ProjectOrigin, type Buffer } from "../project/model.ts"
+import { nameRange, offsetOf } from "../project/text.ts"
+import { readLf, openProject, readRecents, reopen, forgetRecent, starter, isBinaryPath, type Project, type ProjectOrigin, type Buffer } from "../project/model.ts"
 import { Explorer } from "../project/explorer.tsx"
 import { SearchPanel } from "../project/search.tsx"
 import { viewersPlugin } from "../project/viewers.tsx"
@@ -153,9 +154,7 @@ const openFile = async (path: string, o: { preview?: boolean; side?: boolean; li
   if (untrack(active) !== path) active.set(path)
   if (o.range) goTo.set({ ...goTo.peek(), [path]: o.range })
   else if (o.line) {
-    const text = untrack(p.buffers.get(path)!.text), lines = text.split("\n")
-    let at = 0; for (let i = 0; i < o.line - 1 && i < lines.length; i++) at += lines[i]!.length + 1
-    goTo.set({ ...goTo.peek(), [path]: { from: at } })
+    goTo.set({ ...goTo.peek(), [path]: { from: offsetOf(untrack(p.buffers.get(path)!.text), o.line) } })
   }
   queueMicrotask(() => {
     const id = panelId(path)
@@ -179,7 +178,8 @@ const closeNow = async (path: string): Promise<boolean> => {
   const p = untrack(project), b = p?.buffers.get(path)
   if (b && untrack(b.text) !== untrack(b.saved)) {
     // three answers: save, don't save, or keep the tab (Vazgeç, Esc, ×): dismissing never throws the edits away
-    const answer = await openDialog<"save" | "discard" | "cancel">(() => <p class="m-dialog-msg">Kaydetmezsen değişiklikler gider.</p>, {
+    // (the call apart from its await: March's compiler before 0.3.1 awaited only the callee of `await f<T>(…)`)
+    const asked = openDialog<"save" | "discard" | "cancel">(() => <p class="m-dialog-msg">Kaydetmezsen değişiklikler gider.</p>, {
       size: "sm", role: "alertdialog", title: `${basename(path)} kaydedilsin mi?`, dismissValue: "cancel",
       footer: (close) => [
         <Button variant="ghost" onClick={() => close("cancel")}>Vazgeç</Button>,
@@ -187,6 +187,8 @@ const closeNow = async (path: string): Promise<boolean> => {
         <Button variant="primary" data-autofocus="" onClick={() => close("save")}>Kaydet</Button>,
       ],
     })
+    const answer = await asked
+    print(`[${stamp()}] ${relative("/", path)}: ${answer === "save" ? "kaydedilip kapatılıyor" : answer === "discard" ? "kaydedilmeden kapatılıyor" : "açık kaldı (Vazgeç)"}`, "muted")
     if (answer === "cancel") return false
     if (answer === "save") { await saveFile(path); if (untrack(b.conflict)) return false } else p!.revert(path)
   }
@@ -254,7 +256,7 @@ async function syncTracked(p: Project): Promise<void> {
   for (const [path, t] of tracked) if (!keep.has(path)) { t.stop(); tracked.delete(path); setProblems(path, [], "") }
   for (const path of want) {
     const b = p.buffers.get(path)
-    const disk = b ? untrack(b.saved) : await readText(p.fs, path).catch(() => "")
+    const disk = b ? untrack(b.saved) : await readLf(p.fs, path).catch(() => "")
     if (untrack(project) !== p) return
     const known = tracked.get(path)
     if (known) { if (untrack(known.disk) !== disk) known.disk.set(disk); continue }
@@ -305,19 +307,20 @@ const searchFocus = signal(0)
 const pickFiles = signal(false)
 const fileItems = (): PickItem<string>[] => (project()?.paths() ?? []).filter((e) => !e.dir).map((e) => ({ label: basename(e.path), hint: relative("/", dirname(e.path)) || "kök", value: e.path }))
 const symbolItems = signal<PickItem<{ from: number; to: number }>[] | null>(null)
-const outline = signal<{ name: string; kind: string; depth: number; from: number; line: number }[]>([])
+const outline = signal<{ name: string; kind: string; depth: number; from: number; line: number; range: { from: number; to: number } }[]>([])
 const readOutline = async (): Promise<void> => {
   const p = untrack(project), path = untrack(active)
   const b = path ? p?.buffers.get(path) : null
   if (!b || !tsSvc || !/\.[jt]sx?$/.test(path!)) { outline.set([]); return }
   const text = untrack(b.text)
   const list = await tsSvc.symbols(path!, text).catch(() => [])
-  outline.set(list.map((x) => ({ name: x.name, kind: x.kind, depth: x.depth, from: x.from, line: lineColOf(text, x.from).line })))
+  // the name itself is selected (text.ts › nameRange): an unnamed `export default` starts at its keyword
+  outline.set(list.map((x) => ({ name: x.name, kind: x.kind, depth: x.depth, from: x.from, line: lineColOf(text, x.from).line, range: nameRange(text, x.from, x.name, x.to) })))
 }
 const KIND_TR: Record<string, string> = { function: "işlev", "local function": "işlev", const: "sabit", let: "değişken", var: "değişken", class: "sınıf", method: "metot", property: "özellik", interface: "arayüz", type: "tür", alias: "tür", enum: "enum", module: "modül" }
 const openSymbols = async (): Promise<void> => {
   await readOutline()
-  symbolItems.set(untrack(outline).map((x) => ({ label: `${"  ".repeat(x.depth)}${x.name}`, hint: `${KIND_TR[x.kind] ?? x.kind} · ${x.line}`, value: { from: x.from, to: x.from + x.name.length } })))
+  symbolItems.set(untrack(outline).map((x) => ({ label: `${"  ".repeat(x.depth)}${x.name}`, hint: `${KIND_TR[x.kind] ?? x.kind} · ${x.line}`, value: x.range })))
 }
 
 // ------------------------------------------------------------------------------------------------- status
@@ -501,9 +504,8 @@ const explorer = () => <Explorer follow={follow} setFollow={(v) => follow.set(v)
   searchIn: (dir) => { searchScope.set(dir); dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) },
 }} />
 const outlinePanel = () => {
-  effect(() => { active(); bufVersion(); kitReady(); void readOutline() })
   return <div class="pj-outline">{() => (outline().length
-    ? <ul role="tree" aria-label="Ana hat">{outline().map((x) => <li role="treeitem"><button type="button" class="pj-outline-row" on:click={() => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: { from: x.from, to: x.from + x.name.length } }); dock?.open(panelId(p)) } }}>
+    ? <ul role="tree" aria-label="Ana hat">{outline().map((x) => <li role="treeitem"><button type="button" class="pj-outline-row" on:click={() => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: x.range }); dock?.open(panelId(p)) } }}>
         <span class="pj-outline-indent" ref={(el: HTMLElement) => el.style.setProperty("inline-size", `${x.depth * 12}px`)} /><span class={`pj-outline-kind is-${x.kind.replace(/\s/g, "-")}`}>{(KIND_TR[x.kind] ?? x.kind).slice(0, 1).toUpperCase()}</span><span>{x.name}</span><span class="m-muted">{x.line}</span>
       </button></li>)}</ul>
     : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
@@ -619,6 +621,10 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     openFile: (path, o) => void openFile(path, o ?? {}), code: () => builtCode(), build: () => void buildNow(true),
   })
   onCleanup(design.dispose)
+  // the outline (panel, Ctrl+Shift+O): read again when the file in front changes, a moment after typing stops (the offsets follow the text)
+  let outlineTimer: ReturnType<typeof setTimeout> | undefined
+  effect(() => { const a = active(); bufVersion(); kitReady(); if (a) project()?.buffers.get(a)?.text(); clearTimeout(outlineTimer); outlineTimer = setTimeout(() => void readOutline(), 250) })
+  onCleanup(() => clearTimeout(outlineTimer))
   // the whole project for TypeScript: again after every change (a new project: the old one's files go first)
   let trackedFor: Project | null = null, trackTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => {
@@ -661,6 +667,18 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     frameVar: (name: string) => { const d = host.frame()?.contentDocument; return d ? getComputedStyle(d.documentElement).getPropertyValue(name).trim() : null },
     /** Removes a file (the check's own, afterwards). */
     remove: (path: string) => untrack(project)?.fs.rm(path),
+    /** Writes a file as it is on disk (a CRLF file, say). */
+    writeRaw: (path: string, text: string) => untrack(project)?.fs.writeFile(path, text),
+    /** The outline of the file in front: each symbol's name and the range a pick selects. */
+    outlineItems: () => outline().map((x) => ({ name: x.name, ...x.range })),
+    /** Picks an outline item as its row's click does. */
+    pickOutline: (i: number) => { const x = outline()[i], p = active(); if (x && p) { goTo.set({ ...goTo.peek(), [p]: x.range }); dock?.open(panelId(p)) } },
+    /** The text selected in the editor of the file in front. */
+    selection: () => {
+      const b = untrack(project)?.buffers.get(untrack(active) ?? "")
+      const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
+      return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
+    },
     /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
     layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
   }

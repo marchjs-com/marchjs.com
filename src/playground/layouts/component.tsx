@@ -1628,12 +1628,6 @@ const watchPreview = (el: HTMLElement): void => {
     e.preventDefault(); e.stopPropagation()
     goToLine(at.file, at.line)
   }, true)
-  // the IDE's shortcuts (Ctrl+S, Ctrl+K, F5…) while the focus is in the preview: the frame's keys go to the page too
-  el.ownerDocument.addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || !(e.ctrlKey || e.metaKey || /^F\d{1,2}$/.test(e.key))) return
-    const copy = new KeyboardEvent("keydown", { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, shiftKey: e.shiftKey, repeat: e.repeat, bubbles: true, cancelable: true })
-    if (!document.dispatchEvent(copy)) e.preventDefault()
-  })
 }
 // the other way: the caret's line in the file in front outlines what that line draws in the preview
 let litNow: Element[] = []
