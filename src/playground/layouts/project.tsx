@@ -10,7 +10,7 @@ import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup } from "march"
 import { appUrl } from "march/base"
 import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, type TerminalApi, type MenuItem } from "march/ui"
-import { AppUI, AppPreview, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
+import { AppUI, AppPreview, definePlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
 import { Icon, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
@@ -299,6 +299,8 @@ const setStatus: ProjectContext["status"] = (item) => {
 
 // ------------------------------------------------------------------------------------------------- opening projects
 let shownId = ""
+/** An example's own files (path → text): "compare with the example" shows what the user changed. */
+const originals = new Map<string, string>()
 const useProject = async (origin: ProjectOrigin, label: string): Promise<void> => {
   opening.set(label); openError.set("")
   try {
@@ -321,6 +323,33 @@ const useProject = async (origin: ProjectOrigin, label: string): Promise<void> =
     openError.set(String((e as Error)?.message ?? e))
   } finally { opening.set(null) }
 }
+/** The editor commands (Ctrl+Shift+P finds them; the dock's tab menu has close / maximize). */
+const tabCommands = definePlugin({
+  id: "project.tabs", title: "Sekmeler",
+  activate(c) {
+    const cur = (): string | null => untrack(active)
+    c.command({ id: "project.pin", title: "Sekmeyi sabitle / bırak", run: () => { const a = cur(); if (a) togglePin(a) } })
+    c.command({ id: "project.split", title: "Dosyayı yanda aç", shortcut: "mod+\\", run: () => { const a = cur(); if (a) void openFile(a, { side: true }) } })
+    c.command({ id: "project.closeOthers", title: "Diğer sekmeleri kapat", run: () => void (async () => { const a = cur(); for (const t of open.peek()) if (t.path !== a && !t.pinned) await closeTab(t.path) })() })
+    c.command({ id: "project.closeSaved", title: "Kaydedilmiş sekmeleri kapat", run: () => { const p = untrack(project); if (!p) return; const dirty = new Set(p.dirty()); for (const t of open.peek()) if (!dirty.has(t.path) && !t.pinned) void closeTab(t.path) } })
+    c.command({ id: "project.closeAll", title: "Bütün sekmeleri kapat", run: () => void (async () => { for (const t of [...open.peek()]) if (!t.pinned) await closeTab(t.path) })() })
+    c.command({ id: "project.reveal", title: "Açık dosyayı gezginde göster", run: () => { follow.set(true); dock?.open("explorer") } })
+    c.command({ id: "project.revert", title: "Dosyayı kaydedilmiş haline döndür", run: () => { const a = cur(); if (a) untrack(project)?.revert(a) } })
+    c.command({ id: "project.compareSaved", title: "Kaydedilmiş hali ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; if (a && b) openDiff({ title: `${basename(a)}: kaydedilmiş ↔ şimdiki`, left: { path: a, text: untrack(b.saved) }, right: { path: a, text: untrack(b.text) } }) } })
+    c.command({ id: "project.compareExample", title: "Örneğin aslı ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; const o = a ? originals.get(a) : undefined; if (!a || !b) return; if (o === undefined) { toast("Bu dosya örnekte yok (sonradan eklendi)"); return } openDiff({ title: `${basename(a)}: örnek ↔ seninki`, left: { path: a, text: o }, right: { path: a, text: untrack(b.text) } }) } })
+    c.command({ id: "project.changes", title: "Örneğe göre değişen dosyalar", run: () => void (async () => {
+      const p = untrack(project); if (!p || p.origin !== "example") { toast("Bu bir örnek proje değil"); return }
+      const now = await p.sources({ typed: true }), changed: string[] = []
+      for (const [path, text] of originals) { const cur2 = now[path.slice(1)]; if (cur2 === undefined) changed.push(`− ${path.slice(1)}`); else if (cur2 !== text) changed.push(`~ ${path.slice(1)}`) }
+      for (const k of Object.keys(now)) if (!originals.has("/" + k)) changed.push(`+ ${k}`)
+      print(`[${stamp()}] Örneğe göre ${changed.length} değişiklik${changed.length ? ":\n  " + changed.join("\n  ") : ""}`, "info"); dock?.open("output")
+    })() })
+    c.command({ id: "project.new", title: "Yeni proje…", run: () => void newProject() })
+    c.command({ id: "project.openFolder", title: "Bilgisayardan klasör aç…", run: () => void openLocal() })
+    c.command({ id: "project.importZip", title: "Zip içe aktar…", run: importZip })
+    c.command({ id: "project.exportZip", title: "Projeyi zip olarak indir", run: () => void exportZip() })
+  },
+})
 const originLabel = (k: Project["origin"]): string => ({ example: "örnek · bu tarayıcıda", browser: "bu tarayıcıda", local: "bilgisayarındaki klasör", zip: "zip", new: "yeni" } as Record<string, string>)[k] ?? k
 /** Asks about unsaved edits before leaving the project. */
 const leaveOk = async (): Promise<boolean> => {
@@ -504,6 +533,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     shownId = id
     untrack(() => void (async () => {
       await leaveOk()
+      originals.clear(); for (const s of ide.sources) originals.set("/" + s.name.replace(/^\/+/, ""), s.code)
       await useProject({ kind: "example", id, files: ide.sources.map((s) => ({ name: s.name, code: s.code })) }, id)
       props.ready?.(id)
     })())
@@ -531,6 +561,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   onCleanup(() => { clearTimeout(buildTimer); void runtime?.then(({ r }) => r.stop()) })
 
   const PLUGINS = [
+    tabCommands,
     typeScriptPlugin({ worker: appUrl("playground/ts-worker.js"), typescript: appUrl("playground/ts/typescript.js"), lib: appUrl("playground/ts/"),
       // the project's other files, so an import of ./data/x.ts is known (read once when the service starts)
       env: async () => { const p = untrack(project); const out: Record<string, string> = {}; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
