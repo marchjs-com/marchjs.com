@@ -47,6 +47,26 @@ function layoutIssues(t, scm) {
   }
   return out;
 }
+/** Picking an outline item selects exactly its name in the editor, also in a CRLF file with Turkish letters and emoji
+ *  before the symbols (the editor holds LF; every offset must be counted in that text). [] when all is well. */
+async function outlineIssues() {
+  const f = "/src/__check-outline.tsx", out = [];
+  const raw = ["// Türkçe: İşığı ılık öğün 😀 — şemsiye", "const BRAND = { name: \"HADİ\", mark: \"✨\" }", "export function SiteNav(props: { brand: typeof BRAND }) {", "  const ünlü = \"çğış\"", "  return props", "}", "export default function App() { return SiteNav({ brand: BRAND }) }", ""].join("\r\n");
+  await b.ev(`${C}.writeRaw(${JSON.stringify(f)}, ${JSON.stringify(raw)})`); await sleep(500);
+  await b.ev(`${C}.open(${JSON.stringify(f)})`); await sleep(2500);
+  const items = (await b.ev(`${C}.outlineItems()`)) ?? [];
+  if (items.length < 4) out.push(`outline: only ${items.length} items for ${f}`);
+  for (let i = 0; i < items.length; i++) {
+    await b.ev(`${C}.pickOutline(${i})`); await sleep(400);
+    const sel = await b.ev(`${C}.selection()`);
+    // an unnamed default export selects nothing (a caret at its keyword): every named one selects its name
+    if (sel !== items[i].name && !(sel === "" && items[i].from === items[i].to)) out.push(`outline: picking "${items[i].name}" selected ${JSON.stringify(sel)}`);
+  }
+  // the file went back to disk with its own line ending (saved unchanged: still CRLF)
+  await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(400);
+  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(300);
+  return out;
+}
 /** Closing a dirty new file with each answer of the "save?" dialog finishes, and the page stays responsive (a
  *  preview tab is open first, made the way a user makes one: a click on a file in the explorer). [] when all is well. */
 async function closeIssues() {
@@ -116,7 +136,7 @@ for (const name of names) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
     }
     // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
-    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()));
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()), ...(await outlineIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
