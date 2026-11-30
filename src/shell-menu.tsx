@@ -4,7 +4,7 @@
 // from here too (the start-up trail knows only the page title).
 import { signal, effect, untrack, computed } from "march";
 import { NavSidebar, ActivityBar, type Crumb } from "march/ui";
-import { tx } from "./lang/tx.ts";
+import { tx } from "./lang/site-lang.ts";
 import { home } from "march/icons";
 import { Link, path, navigate, type Href } from "march/router";
 import { viewport } from "march/managers/viewport";

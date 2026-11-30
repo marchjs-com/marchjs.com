@@ -7,7 +7,7 @@
 // lang.json the texts the build found. No tab has a close mark (groups still collapse to strips).
 import "./component.css";
 import { h, render as mount, createRoot, signal, computed, effect, untrack, batch, onCleanup, SX, locale, t } from "march";
-import { live } from "../../lang/tx.ts";
+import { live } from "../../lang/site-lang.ts";
 import { registry } from "../../catalog/registry.gen.ts";
 import type { PlaygroundOption } from "../../catalog/spec.ts";
 import { appUrl } from "march/base";

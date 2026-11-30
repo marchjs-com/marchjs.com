@@ -5,7 +5,7 @@
 // Files (tools/lang.mjs ship): lang/<code>/core.json (the frame, the menu, the home page, and which file each section
 // reads) and one file per section of the site. Only the active language's files are downloaded, each once. Turkish, the
 // language the texts are written in, also takes March's own Turkish pack (the components' texts).
-import { messages, locale, effect } from "march";
+import { messages, locale, effect, t } from "march";
 import { loadLocale, startLocale, setFallbackLocale } from "march/i18n";
 import { appUrl } from "march/base";
 import { DEFAULT_LANG, LANGS } from "./langs.ts";
@@ -76,4 +76,37 @@ export function followSections(of: (path: string) => string, path: () => string)
     const code = locale(), file = files[of(path())];
     if (file && LANGS.includes(code)) void want(code, file);
   });
+}
+
+// Lists the site hands to March components (a rail's items, the menu, a trail, a key-value list, MarchIDE's panels):
+// the component draws their texts itself, so the i18n build cannot reach them. tx() and live() show those fields in
+// the active language. They live here, in start-up's chunk, so a page or a lazy part that imports them pulls in no
+// other chunk (in a chunk of their own, the packer may group them with the side menu).
+
+/** The fields of a list item that people read. */
+// (not `group`: a menu matches its groups by name)
+const FIELDS = ["label", "sub", "title", "desc", "description", "short", "hint"] as const;
+
+/** The items with their read fields in the active language (other fields, and nested `siblings`, as they are or the same
+ * way). `extra`: more fields to show translated (a key-value list's `value`). */
+export function tx<T extends object>(items: readonly T[], extra: readonly string[] = []): T[] {
+  return items.map((it) => {
+    const out = { ...it } as Record<string, unknown>;
+    for (const f of [...FIELDS, ...extra]) if (typeof out[f] === "string" && out[f]) out[f] = t(out[f] as string);
+    if (Array.isArray(out.siblings)) out.siblings = tx(out.siblings as object[]);
+    if (Array.isArray(out.children)) out.children = tx(out.children as object[]);
+    return out as T;
+  });
+}
+
+/** The same items, kept: their read fields become getters that answer in the active language. For a list a component
+ * keeps by identity (a panel list: a new object would draw the panel again). */
+export function live<T extends object>(items: T[]): T[] {
+  for (const it of items) {
+    for (const f of FIELDS) {
+      const src = (it as Record<string, unknown>)[f];
+      if (typeof src === "string" && src) Object.defineProperty(it, f, { get: () => t(src), enumerable: true, configurable: true });
+    }
+  }
+  return items;
 }

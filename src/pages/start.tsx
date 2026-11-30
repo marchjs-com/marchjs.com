@@ -1,7 +1,7 @@
 // İlk Adımlar (/start): how to begin with March. The examples are MarchIDE's "example" layout (playground/example-ide.tsx):
 // the files' tabs and the preview, fitting their panel. The code in the tabs is what the preview builds and draws, and it
 // can be edited there. March needs no install to use: a page loads it from cdn.marchjs.com.
-import { tx } from "../lang/tx.ts";
+import { tx } from "../lang/site-lang.ts";
 import { LinkCard, Grid, KeyValue, Button as CtaButton } from "march/ui";
 import { code as codeIcon, globe, sparkles } from "march/icons";
 import { CodePanel } from "../code-panel.tsx";
