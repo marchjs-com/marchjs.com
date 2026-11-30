@@ -1,6 +1,6 @@
 // The explorer's and the tabs' file-type icons: one March icon and a colour token per kind of file, by name first
 // (march.project.json, README, .gitignore…), then by extension. Folders have their own (open / closed).
-import { folder, fileText, code, braces, image, film, music, book, settings, gitBranch, packageBox, palette, globe, hash, lock, terminal, files, type IconProp } from "march/icons"
+import { folder, fileText, code, braces, image, film, music, book, settings, gitBranch, packageBox, palette, globe, hash, lock, terminal, files, sparkles, type IconProp } from "march/icons"
 import { basename, extname } from "march/fs"
 
 export interface FileKind { icon: IconProp; tone: string; label: string }
@@ -27,6 +27,15 @@ const BY_EXT: Record<string, FileKind> = {
   ".yml": K(settings, "muted", "YAML"), ".yaml": K(settings, "muted", "YAML"), ".toml": K(settings, "muted", "TOML"),
   ".lock": K(lock, "muted", "lock"), ".woff2": K(hash, "muted", "font"), ".ttf": K(hash, "muted", "font"),
 }
+// the kinds march/editors opens visually ("x.theme.json"): by their double ending
+const BY_KIND: [RegExp, FileKind][] = [
+  [/\.theme\.json$/, K(palette, "brand-purple", "Tema")], [/\.palette\.json$/, K(palette, "brand-purple", "Palet")],
+  [/\.(anim|easing)\.json$/, K(sparkles, "info", "Animasyon")], [/\.flow\.json$/, K(gitBranch, "info", "Akış")],
+  [/\.i18n\.json$/, K(globe, "info", "Çeviri")], [/(^|\/)openapi\.json$|\.api\.json$/, K(braces, "success", "OpenAPI")],
+  [/\.(srt|vtt|lrc)$/, K(film, "brand-purple", "Altyazı")], [/\.led\.json$/, K(hash, "danger", "LED")],
+  [/\.chart\.json$/, K(hash, "success", "Grafik")], [/\.mock\.json$/, K(files, "warning", "Örnek veri")],
+  [/\.editor\.json$/, K(settings, "brand-purple", "Form düzenleyici")], [/\.(seo|routes|db|icons)\.json$/, K(settings, "info", "Form")],
+]
 const OTHER = K(fileText, "muted", "file")
 export const FOLDER = K(folder, "warning", "folder")
 
@@ -37,5 +46,6 @@ export function kindOf(path: string): FileKind {
   if (name.startsWith(".env")) return BY_NAME[".env"]!
   if (/\.test\.[jt]sx?$/.test(name)) return K(code, "success", "test")
   if (name.endsWith(".d.ts")) return K(code, "muted", "types")
+  for (const [re, k] of BY_KIND) if (re.test(name)) return k
   return BY_EXT[extname(name)] ?? OTHER
 }
