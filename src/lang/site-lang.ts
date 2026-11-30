@@ -47,12 +47,30 @@ export function startLang(): Promise<string> {
   return startLocale({ available: LANGS, default: DEFAULT_LANG });
 }
 
-/** The route table's chunk: the exact section of a path, and each section's file downloaded when a page of it opens. */
+/** A language's file of a section, downloaded once (also while another request for it is on the way). */
+const loading = new Map<string, Promise<void>>();
+function want(code: string, file: string): Promise<void> {
+  const k = `${code}/${file}`;
+  let p = loading.get(k);
+  if (!p) {
+    p = have.has(k) ? Promise.resolve() : get(code, file).then((x) => { if (x.m) messages(code, x.m); });
+    loading.set(k, p);
+  }
+  return p;
+}
+
+/** The active language's texts of a section ("forms", "ide"): the route table waits for them before it draws a page of
+ * that section, so a component that reads a text once (a key-value list, a panel title) gets it translated. */
+export function sectionReady(section: string): Promise<void> {
+  const code = locale.peek(), file = files[section];
+  return file && LANGS.includes(code) ? want(code, file) : Promise.resolve();
+}
+
+/** The route table's chunk: the exact section of a path, and after a language switch the open section's file. */
 export function followSections(of: (path: string) => string, path: () => string): void {
   sectionOf = of;
   effect(() => {
     const code = locale(), file = files[of(path())];
-    if (!file || have.has(`${code}/${file}`) || !LANGS.includes(code)) return;
-    void get(code, file).then((p) => { if (p.m) messages(code, p.m); });
+    if (file && LANGS.includes(code)) void want(code, file);
   });
 }
