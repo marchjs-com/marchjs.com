@@ -7,6 +7,7 @@
 // files are not built twice (a tab shown again).
 import { signal } from "march";
 import { appUrl } from "march/base";
+import { packagesPlugin } from "./project/packages.ts";
 
 type Tone = "success" | "warn" | "error" | "info" | "muted";
 /** Where the build reports (the Console panel: a read-only Terminal). */
@@ -71,7 +72,7 @@ export function createBuilder(log: BuildLog) {
   // every build kept by what went in (the entry and the files' texts): a tab shown again with the same code is not
   // built again, its last result comes back at once
   const memo = new Map<string, BuildResult>();
-  const keyOf = (files: Record<string, string>, entry: string, release = false): string => JSON.stringify([entry, release, Object.entries(files).sort(([a], [b]) => a.localeCompare(b))]);
+  const keyOf = (files: Record<string, string>, entry: string, release = false, packages: Readonly<Record<string, string>> = {}): string => JSON.stringify([entry, release, Object.entries(files).sort(([a], [b]) => a.localeCompare(b)), Object.entries(packages).sort(([a], [b]) => a.localeCompare(b))]);
   /** The kept result of these files, if they were built before (its texts become lang.json's). */
   function cached(files: Record<string, string>, entry: string, release = false): BuildResult | null {
     const r = memo.get(keyOf(files, entry, release));
@@ -87,8 +88,9 @@ export function createBuilder(log: BuildLog) {
    * `release: true`: nothing of the files' names or places in it (no data-m-src, no signal names, no source map, no
    * comments), minified; the default (debug) keeps them for the tools (Alt+click, the inspector, error places).
    */
-  async function build(files: Record<string, string>, entry: string, opts: { i18n?: boolean; release?: boolean } = {}): Promise<BuildResult | null> {
-    const i18n = opts.i18n !== false, release = !!opts.release, key = keyOf(files, entry, release);
+  async function build(files: Record<string, string>, entry: string, opts: { i18n?: boolean; release?: boolean; packages?: Readonly<Record<string, string>> } = {}): Promise<BuildResult | null> {
+    const i18n = opts.i18n !== false, release = !!opts.release, key = keyOf(files, entry, release, opts.packages);
+    const sources = files; // (the try block below names its output `files`)
     const n = bump(entry), stale = (): boolean => runs.get(entry) !== n;
     let t: { compile: MarchCompile; esbuild: Esbuild };
     try { t = await load(); } catch (err) { tools = null; say(`Derleme araçları yüklenemedi: ${String((err as Error)?.message ?? err)}`, "error"); return null; }
@@ -127,7 +129,7 @@ export function createBuilder(log: BuildLog) {
       },
     };
     try {
-      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [memory], logLevel: "silent", outfile: "preview.js", metafile: true,
+      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [packagesPlugin(opts.packages ?? {}, (path) => path in sources), memory], logLevel: "silent", outfile: "preview.js", metafile: true,
         ...(release ? { minify: true, legalComments: "none", sourcemap: false } : { sourcemap: "external" }) });
       const files = out.outputFiles ?? [], code = files.find((f) => !f.path.endsWith(".map"))?.text ?? "", map = files.find((f) => f.path.endsWith(".map"))?.text;
       const inputs: Record<string, number> = {};
