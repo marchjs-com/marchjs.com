@@ -9,7 +9,7 @@
 import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot } from "march"
 import { appUrl } from "march/base"
-import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, openDialog, type TerminalApi, type MenuItem } from "march/ui"
+import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
 import { AppUI, AppPreview, definePlugin, vaultPlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
@@ -642,6 +642,11 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     close: (path: string) => { void closeTab(path) },
     /** A file's saved text. */
     saved: (path: string) => untrack(project)?.buffers.get(path)?.saved.peek() ?? null,
+    /** The preview toolbar's themes (ids), and choosing one as its picker does. */
+    themes: () => colorThemes().map((t) => t.id),
+    setTheme: (id: string) => previewTheme.set(id),
+    /** A CSS variable as the app in the preview frame sees it (on its <html>). */
+    frameVar: (name: string) => { const d = host.frame()?.contentDocument; return d ? getComputedStyle(d.documentElement).getPropertyValue(name).trim() : null },
     /** Removes a file (the check's own, afterwards). */
     remove: (path: string) => untrack(project)?.fs.rm(path),
     /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */

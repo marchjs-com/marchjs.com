@@ -73,6 +73,19 @@ async function closeIssues() {
   await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(500);
   return out;
 }
+/** The preview toolbar's theme picker applies the whole theme in the frame (not only light / dark): choosing another
+ *  theme changes the app's --m-primary, and choosing the page's theme again brings it back. */
+async function themeIssues() {
+  const themes = (await b.ev(`${C}.themes()`)) ?? [];
+  const before = await b.ev(`${C}.frameVar("--m-primary")`);
+  for (const id of themes) {
+    await b.ev(`${C}.setTheme(${JSON.stringify(id)})`); await sleep(1500);
+    const now = await b.ev(`${C}.frameVar("--m-primary")`);
+    if (now && now !== before) { await b.ev(`${C}.setTheme("")`); await sleep(1000); const back = await b.ev(`${C}.frameVar("--m-primary")`); return back === before ? [] : [`theme: back to the page's theme, --m-primary is ${back} (was ${before})`]; }
+  }
+  await b.ev(`${C}.setTheme("")`);
+  return [`theme: no theme of the picker (${themes.join(", ")}) changed the preview's --m-primary (${before})`];
+}
 const failed = [];
 const t0 = performance.now();
 for (const name of names) {
@@ -102,8 +115,8 @@ for (const name of names) {
     for (const id of panels) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
     }
-    // once (the first project): closing a dirty new file with each answer
-    if (name === names[0]) why.push(...(await closeIssues()));
+    // once (the first project): closing a dirty new file with each answer, and the preview's theme picker
+    if (name === names[0]) why.push(...(await closeIssues()), ...(await themeIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
