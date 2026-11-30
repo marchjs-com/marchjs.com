@@ -49,4 +49,6 @@
 .sc-win-pad ul { margin: var(--m-space-2) 0 0; padding-inline-start: 1.1rem; }
 .sc-win-pad p { margin: 0 0 var(--m-space-1); }
 .sc-win-reopen { position: absolute; inset-block-start: var(--m-space-3); inset-inline-end: var(--m-space-3); }
-.sc-grid-note { margin-block: var(--m-space-2) 0; text-align: center; font-size: var(--m-text-sm); color: var(--m-muted); }
+
+/* the five-modes example: a taller IDE (five grids under each other) */
+.lay-tall { --ex-height: 40rem; }

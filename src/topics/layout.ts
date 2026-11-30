@@ -3,8 +3,7 @@
 import type { Topic } from "./types.ts";
 
 export const TOPICS: readonly Topic[] = [
-  { slug: "grid-live", title: "Canlı karşılaştırma", desc: "Kart sayısını, sütunu ve kapsayıcı genişliğini değiştir; seçili mod tam genişlikte, altında beşi yan yana.", group: "Örnekler" },
-  { slug: "grid-modes", title: "Beş mod yan yana", desc: "Aynı kart ve sütun sayısıyla; her kutu sabit bir sanal genişlikte (sütun başına 10rem) çizilip sığacak…", group: "Örnekler" },
+  { slug: "grid-live", title: "Izgaranın son satırı", desc: "Canlı karşılaştırma ve beş mod yan yana: sütun, kart sayısı, kapsayıcı genişliği; fill ve balance.", group: "Örnekler" },
   { slug: "grid", title: "Izgara", name: "Grid", desc: "Sütun sayısı, son satırın davranışı ve dengeleme.", group: "Yerleşim" },
   { slug: "stack", title: "Yığın, araç çubuğu ve ayraç", name: "Stack · Toolbar · Divider", desc: "Satır ya da sütun, boşluk belirteçleri (0–8), hizalama ve satır kaydırma; etiketli araç çubuğu ve ayraçlar.", group: "Yerleşim" },
   { slug: "joined", title: "Bitişik bütün", name: "Joined", desc: "İçine ne konursa kendi çerçevesini, köşesini, gölgesini bırakır; bütünün tek çerçevesi ve köşesi, aralarda çizgi; dikey ya da yatay.", group: "Yerleşim" },
