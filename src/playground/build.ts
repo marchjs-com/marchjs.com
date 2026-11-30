@@ -25,6 +25,13 @@ export interface BuildResult { ok: boolean; code: string; map?: string; texts: s
   /** The bytes each file puts in the bundle (esbuild's metafile; before minifying). */
   inputs?: Record<string, number> }
 
+/** An import's file in the build's files: "./x.ts" from "src/a.tsx" is "src/x.ts", "../y" goes up; "/z" is the root. */
+export function inFiles(spec: string, importer: string): string {
+  if (!/^\.{1,2}\/|^\//.test(spec)) return spec;
+  const parts = spec.startsWith("/") ? [] : importer.split("/").slice(0, -1);
+  for (const p of spec.split("/")) { if (!p || p === ".") continue; if (p === "..") parts.pop(); else parts.push(p); }
+  return parts.join("/");
+}
 /** A free moment of the page (at the latest after 600 ms). */
 const free = (): Promise<void> => new Promise((r) => {
   const g = globalThis as typeof globalThis & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
@@ -64,7 +71,7 @@ export function createBuilder(log: BuildLog) {
   // every build kept by what went in (the entry and the files' texts): a tab shown again with the same code is not
   // built again, its last result comes back at once
   const memo = new Map<string, BuildResult>();
-  const keyOf = (files: Record<string, string>, entry: string, release = false): string => JSON.stringify([entry, release, Object.entries(files).sort(([a], [b]) => a.localeCompare(b))]);
+  const keyOf = (files: Record<string, string>, entry: string, release = false, packages: Readonly<Record<string, string>> = {}): string => JSON.stringify([entry, release, Object.entries(files).sort(([a], [b]) => a.localeCompare(b)), Object.entries(packages).sort(([a], [b]) => a.localeCompare(b))]);
   /** The kept result of these files, if they were built before (its texts become lang.json's). */
   function cached(files: Record<string, string>, entry: string, release = false): BuildResult | null {
     const r = memo.get(keyOf(files, entry, release));
@@ -80,8 +87,13 @@ export function createBuilder(log: BuildLog) {
    * `release: true`: nothing of the files' names or places in it (no data-m-src, no signal names, no source map, no
    * comments), minified; the default (debug) keeps them for the tools (Alt+click, the inspector, error places).
    */
-  async function build(files: Record<string, string>, entry: string, opts: { i18n?: boolean; release?: boolean } = {}): Promise<BuildResult | null> {
-    const i18n = opts.i18n !== false, release = !!opts.release, key = keyOf(files, entry, release);
+  async function build(files: Record<string, string>, entry: string, opts: { i18n?: boolean; release?: boolean; packages?: Readonly<Record<string, string>> } = {}): Promise<BuildResult | null> {
+    const i18n = opts.i18n !== false, release = !!opts.release, key = keyOf(files, entry, release, opts.packages);
+    const sources = files; // (the try block below names its output `files`)
+    // a project's npm packages (march.project.json › dependencies): their plugin comes with the project IDE's late
+    // panels, loaded only for a project that has packages (an example page never downloads it)
+    const deps = opts.packages ?? {};
+    const pkg = Object.keys(deps).length ? (await import("./project/late-panels.tsx")).packagesPlugin(deps, (path: string) => path in sources) : null;
     const n = bump(entry), stale = (): boolean => runs.get(entry) !== n;
     let t: { compile: MarchCompile; esbuild: Esbuild };
     try { t = await load(); } catch (err) { tools = null; say(`Derleme araçları yüklenemedi: ${String((err as Error)?.message ?? err)}`, "error"); return null; }
@@ -92,13 +104,20 @@ export function createBuilder(log: BuildLog) {
     const compile = t.compile;
     const memory = {
       name: "playground-files",
-      setup(b: { onResolve: (o: object, f: (a: { path: string }) => object) => void; onLoad: (o: object, f: (a: { path: string }) => object) => void }) {
+      setup(b: { onResolve: (o: object, f: (a: { path: string; importer?: string }) => object) => void; onLoad: (o: object, f: (a: { path: string }) => object) => void }) {
         // march is the page's: left outside the bundle
         b.onResolve({ filter: /^(hadi-)?march(\/|$)/ }, (a) => ({ path: a.path.replace(/^hadi-/, ""), external: true }));
-        b.onResolve({ filter: /.*/ }, (a) => ({ path: a.path.replace(/^\.\//, ""), namespace: "files" }));
+        // a relative import is resolved from the importing file's folder (a project's src/data/x.ts); a flat workspace's
+        // files ("./Lab.tsx" from "Lab.test.tsx") resolve the same way, their folder being the root
+        b.onResolve({ filter: /.*/ }, (a: { path: string; importer?: string }) => ({ path: inFiles(a.path, a.importer ?? ""), namespace: "files" }));
         b.onLoad({ filter: /.*/, namespace: "files" }, (a) => {
           const source = files[a.path];
-          if (source === undefined) return { errors: [{ text: `Dosya yok: ${a.path}` }] };
+          if (source === undefined) return { errors: [{ text: /^[@\w][^:]*$/.test(a.path) && !a.path.includes(".") ? `Paket yok: "${a.path}". Projede Paketler panelinden ekleyin (march.project.json › dependencies).` : `Dosya yok: ${a.path}` }] };
+          // a stylesheet becomes a module that adopts it (constructed sheets: no <style>, nothing for the CSP to refuse);
+          // it is kept by its path too, so an editor can replace its rules in the running page without a rebuild
+          if (/\.css$/.test(a.path)) return { contents: `const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(source)}); (globalThis.__marchSheets ??= []).push(s); (globalThis.__marchSheetsByPath ??= {})[${JSON.stringify(a.path.replace(/^\//, ""))}] = s; document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; export default s;`, loader: "js" };
+          if (/\.json$/.test(a.path)) return { contents: source, loader: "json" };
+          if (/\.(md|txt|svg)$/.test(a.path)) return { contents: source, loader: "text" };
           const t1 = performance.now();
           try {
             const r = compile(source, { filename: a.path, sourceMarks: !release, i18n });
@@ -114,7 +133,7 @@ export function createBuilder(log: BuildLog) {
       },
     };
     try {
-      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [memory], logLevel: "silent", outfile: "preview.js", metafile: true,
+      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [...(pkg ? [pkg] : []), memory], logLevel: "silent", outfile: "preview.js", metafile: true,
         ...(release ? { minify: true, legalComments: "none", sourcemap: false } : { sourcemap: "external" }) });
       const files = out.outputFiles ?? [], code = files.find((f) => !f.path.endsWith(".map"))?.text ?? "", map = files.find((f) => f.path.endsWith(".map"))?.text;
       const inputs: Record<string, number> = {};

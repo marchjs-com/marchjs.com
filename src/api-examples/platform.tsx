@@ -87,7 +87,7 @@ function ThemeBox(p: { def: () => ThemeDef; children?: unknown }) {
   effect(() => { for (const [k, v] of themeVars(p.def(), resolvedTheme() === "dark")) el.style.setProperty(k, v) })
   return el
 }
-import { aurora, noirGold, ember, voyage, graphite, paper, mint, candy, spaceTokens } from "march/theme";
+import { aurora, noirGold, ember, voyage, graphite, paper, mint, candy, studio, spaceTokens } from "march/theme";
 const preset = (def: ThemeDef, code: string) => ({
   code,
   run: () => <Stack><ThemeBox def={() => def} /><Row><Out label="id" value={def.id} /><Out label="köşe" value={`${def.radius}px`} /><Out label="hep koyu" value={String(!!def.alwaysDark)} /></Row></Stack>,
@@ -560,6 +560,8 @@ candy.style.accent   // "gradient": filled buttons go from the accent to the spe
       code: `spaceTokens(4, "compact")   // { "space-1": "0.2188rem", …, "control-h": "1.9688rem", … }`,
       run: () => <Row>{(["compact", "normal", "comfortable"] as const).map((d) => <Out label={d} value={`space-4 ${spaceTokens(4, d)["space-4"]}`} />)}</Row>,
     },
+    studio: { ...preset(studio, `import { studio } from "march/theme"
+studio.light.primary   // navy panels, orange focus, compact: a theme for IDE-like apps`) },
     night: { ...preset(night, `import { night } from "march/theme"
 night.dark.bg`) },
     onBrandFill: {

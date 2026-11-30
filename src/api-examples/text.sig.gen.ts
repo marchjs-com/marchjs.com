@@ -33,7 +33,7 @@ const sig: Record<string, Record<string, string>> = {
   "neon": "const neon: Anim = (el, o) =>",
   "odometer": "const odometer = (el: El, o: TextOptions = {}): TextAnimation =>",
   "order": "function order(n: number, from: StaggerFrom = \"start\"): number[]",
-  "parseNumber": "function parseNumber(t: string):",
+  "parseNumber": "function parseNumber(t: string, locale?: string):",
   "perspective": "const perspective: Anim = (el, o) =>",
   "pixelate": "const pixelate: Anim = (el, o) =>",
   "pop": "const pop: Anim = (el, o) =>",

@@ -18,3 +18,7 @@ body { margin: 0; min-block-size: 100%; display: grid; place-items: center; padd
 /* a Hierarchy row pointed at; the caret's line in the editor */
 .sc-pv-root [data-ide-hl] { outline: 2px solid var(--m-accent, var(--m-primary-solid)); outline-offset: 3px; }
 .sc-src-lit { outline: 2px dashed color-mix(in srgb, var(--m-primary) 70%, transparent); outline-offset: 2px; }
+/* a project's app (runApp): one full-size page, scrolling as the page it is */
+.sc-pv-root.sc-pv-app { display: block; min-block-size: 100%; }
+.sc-pv-app-root { min-block-size: 100%; }
+body:has(> .sc-pv-app) { display: block; padding: 0; }

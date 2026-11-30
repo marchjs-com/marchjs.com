@@ -52,7 +52,10 @@ const HYDRATE = "takes over a prerendered page: loaded only on a page's first lo
 const ROUTER_DEMO = "the router demo's layout (nested routes, outlets): loaded with /navigation/router only";
 const COMPONENT_PAGE = "the component pages' layout (prop table, options, cards): loaded with a component page";
 const argued = (rows) => Object.fromEntries(Object.entries(rows).map(([k, [n, why]]) => [k, { limit: kb(n), why }]));
+// the page's inline IDE examples carry the shared preview host (playground/preview-host.tsx: frame, Console, run errors)
+const PREVIEW_HOST = "a page of many live demos plus the inline IDE example's shared preview host (frame, Console, run errors: playground/preview-host.tsx, 30 Nov 2026)";
 const SHOWCASE_ROUTES = Object.fromEntries(Object.entries(argued({
+  "/animation": [65, PREVIEW_HOST],
   "/charts": [75, PAGE],
   "/feedback": [65, PAGE],
   "/home": [70, PAGE],
@@ -72,9 +75,8 @@ const SHOWCASE_ROUTES = Object.fromEntries(Object.entries(argued({
   "/web": [70, PAGE],
 })).map(([k, v]) => [k, v.limit]));
 const SHOWCASE_PARTS = argued({
-  "src/api-examples/gen/part-02.ex.tsx": [30, API_EX],
-  "src/api-examples/gen/part-05.ex.tsx": [30, API_EX],
-  "src/api-examples/gen/part-14.ex.tsx": [30, API_EX],
+  "src/playground/layouts/project.tsx": [30, "MarchIDE's project layout: the editor, explorer, tabs, preview and Console a project opens with (its hidden panels load later: project/late-panels.tsx; 25.1 KB measured 30 Nov 2026)"],
+  "src/api-examples/gen/part-12.ex.tsx": [30, API_EX],
   "src/bench/apps/react.ts": [85, BENCH],
   "src/bench/apps/svelte-app.ts": [30, BENCH],
   "src/bench/apps/vue.ts": [35, BENCH],
@@ -167,6 +169,12 @@ export default {
   // passes let the planner split and re-check them.
   chunks: { minSize: 10 * 1024, fail: false, maxBuilds: 5, commonRoom: 6 * 1024, allow: {
     ...CHART_DEMOS,
+    "src/nav-pages.ts": "the menu's page metadata with every topic list (topics.ts): the side menu (shell-menu.tsx) awaits it, so the topic chunks, hosts of any small shared code, stay out of the menu's file",
+    // lazy catalog modules of components with their own entry (no demo group): folded, they rode in the menu's and
+    // every page's shared navigation chunk (nav-meta) at start-up
+    "src/catalog/composite/source-control/demo.tsx": "SourceControl card's demo (3.6 KB): loaded when its card opens, not in the shared navigation chunk",
+    "src/catalog/composite/flow-palette/playground.ts": "FlowPalette card's Options panel: loaded when its card opens, not in the shared navigation chunk",
+    "src/catalog/composite/flow-canvas/playground.ts": "FlowCanvas card's Options panel: loaded when its card opens, not in the shared navigation chunk",
     ...BENCH_SMALL,
     "src/web/product.tsx": "Web siteleri sample page: loaded only when /sites/product opens it, never with the blocks page",
     "src/web/product-more.tsx": "lower half of the product sample: loaded when it comes near the viewport",

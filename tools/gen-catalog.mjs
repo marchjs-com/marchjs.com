@@ -135,6 +135,15 @@ export async function generate() {
     `/** Every component as a card needs it (registry.gen.ts has more). */\nexport const cards: readonly CardEntry[] = [\n` +
     list.map((c) => `  { ${JSON.stringify(pick(c)).slice(1, -1)}, ${load(c)} },\n`).join("") + `];\n` +
     `/** The Code-tab snippet of a folder (one lazy module for every card). */\nexport const cardCode = (folder: string): Promise<string> => import("./cards-code.gen.ts").then((m) => m.code[folder] ?? "");\n`;
+  // the same cards without their loaders, for what reads only the list (MarchIDE's design mode palette): a module of
+  // its own, loaded lazily, so the IDE does not carry cards.gen.ts with every demo loader
+  files["cards-info.gen.ts"] = HEAD + `/** f: folder, n: name, s: summary, w: showcase page, a: API reference page under /api. */
+` +
+    `export const cards: readonly { f: string; n: string; s: string; w?: string; a?: string }[] = [
+` +
+    list.map((c) => { const { f, n, s, w, a } = pick(c); return `  ${JSON.stringify({ f, n, s, w, a })},
+`; }).join("") + `];
+`;
   // the class of each component's root element (March publishes it as `root`; before 0.3.6: meta.root, else the first
   // class the component's stylesheet styles in the installed sources): how a card finds the parts of a composite
   const rootClass = (c) => {

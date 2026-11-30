@@ -6,7 +6,7 @@ import "./web.css";
 import { computed, signal, effect, onCleanup } from "march";
 import { Link, query, navigate } from "march/router";
 import { colorThemes, loadTheme, ThemeSwatch } from "march/ui";
-import { Icon, arrowLeft, arrowRight, maximize, minimize, externalLink, rotateCw } from "march/icons";
+import { Icon, arrowLeft, arrowRight, maximize, minimize, externalLink, rotateCw, code } from "march/icons";
 import { DevicePreview, previewFrame } from "march/components/layout/device-preview";
 import { appUrl } from "march/base";
 import { lazy } from "march/lazy";
@@ -75,6 +75,7 @@ function SampleView(props: { sample: Sample }) {
     <div class="sc-sample-bar" role="toolbar" aria-label="Önizleme">
       <Link href="/sites/landing" class="sc-sample-back"><Icon of={arrowLeft} /><span>Açılış sayfaları</span></Link>
       <strong class="sc-sample-name">{s.title}</strong>
+      <Link href={`/ide/projects/landing-${s.view}` as never} class="sc-sample-ide" title="Bu siteyi çok dosyalı bir March Projesi olarak MarchIDE'de aç: dosyalar, düzenleyici, canlı önizleme"><Icon of={code} /><span>IDE'de aç</span></Link>
       <div class="sc-seg" role="radiogroup" aria-label="Cihaz">
         {DEVICES.map((d) => <button type="button" role="radio" class="sc-seg-btn" aria-checked={() => String(device() === d.id)} on:click={() => setQuery("device", d.id === "desktop" ? null : d.id)}>{d.label}</button>)}
       </div>

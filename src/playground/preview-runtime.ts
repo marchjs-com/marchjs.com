@@ -289,6 +289,7 @@ const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/channel", () => import("march/channel")],
   ["march/net", () => import("march/net")],
   // march/git: the browser git engine (SourceControl, the examples' own repositories)
+  ["march/fs", () => import("march/fs")],
   ["march/git", () => import("march/git")],
   ["march/net/mock", () => import("march/net/mock")],
   ["march/errors", () => import("march/errors")],
@@ -323,6 +324,9 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone
+  if (!MODULES["march/designer"] && /["']march\/designer["']/.test(code)) MODULES["march/designer"] = await import("march/designer");
+  if (!MODULES["march/designer/core"] && /["']march\/designer\/core["']/.test(code)) MODULES["march/designer/core"] = await import("march/designer/core");
   // march/table too (Table, createTable, column: sorting, filters, selection, virtual rows)
   if (!MODULES["march/table"] && /["']march\/table["']/.test(code)) MODULES["march/table"] = await import("march/table");
   // march/schema too (schema(), field types, validation: a form from one definition)
@@ -415,15 +419,17 @@ export function resetConsole(): void { counts.clear(); timers.clear(); depth = 0
 // where each element is written (MarchIDE's build marks them: the compiler's sourceMarks): a component's usage line on
 // its root elements (m:src), over the line of its definition
 registerMProp("src", (el, v) => { if (v) el.setAttribute("data-m-src", String(v)); });
-/** The element the code wrote at a place of the preview (Alt+click): its file and line. */
+/** The element the code wrote at a place of the preview (Alt+click): its file and line (a mark is "file:line:col";
+ *  an older build's "file:line" reads too). */
 export function sourceAt(node: Node | null): { file: string; line: number } | null {
   const el = (node instanceof Element ? node : node?.parentElement)?.closest?.("[data-m-src]");
-  const m = el ? /^(.*):(\d+)$/.exec(el.getAttribute("data-m-src") ?? "") : null;
+  const m = el ? /^(.*?):(\d+)(?::\d+)?$/.exec(el.getAttribute("data-m-src") ?? "") : null;
   return m ? { file: m[1]!, line: Number(m[2]) } : null;
 }
 /** The elements the code wrote on a line of a file (the editor's caret line): to outline them. */
 export function elementsAt(root: Element, file: string, line: number): Element[] {
-  return [...root.querySelectorAll(`[data-m-src="${CSS.escape(`${file}:${line}`)}"]`)];
+  const at = `${file}:${line}`;
+  return [...root.querySelectorAll(`[data-m-src="${CSS.escape(at)}"], [data-m-src^="${CSS.escape(`${at}:`)}"]`)];
 }
 
 /** `import { a as b, c } from "march/x";` → `const { a: b, c } = __marchPreview["march/x"];` (and `* as x`). */
@@ -591,6 +597,43 @@ export async function run(code: string, el: HTMLElement, props: Record<string, P
   // the first drawing is no update: what the observer holds of it goes
   domWatch?.takeRecords(); domCounts.clear(); notifyProbes();
   return [...cells.keys()];
+}
+/**
+ * Run a project's entry (layout: "project"): its default export (else its first exported component) is the app,
+ * drawn once into `el` at full size, as the page it is: no cells, no names, no props from a panel. The previous run
+ * (and the stylesheets its files adopted) goes first. Returns the app's name.
+ */
+export async function runApp(code: string, el: HTMLElement): Promise<string> {
+  await loadPacks(code);
+  resetConsole();
+  newRun();
+  stop();
+  // the stylesheets the last run's files adopted (a .css import) go with it: a removed rule must not stay
+  const own = (globalThis as { __marchSheets?: CSSStyleSheet[] }).__marchSheets ?? [];
+  if (own.length) { document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => !own.includes(x)); own.length = 0; }
+  core.extensions.clear();
+  watchTree();
+  const url = URL.createObjectURL(new Blob([link(code)], { type: "text/javascript" }));
+  let mod: Record<string, unknown>;
+  try { mod = await import(/* @vite-ignore */ url) as Record<string, unknown>; }
+  catch (e) { URL.revokeObjectURL(url); throw e; }
+  const entry = (typeof mod["default"] === "function" ? ["App", mod["default"]] : Object.entries(mod).find(([k, v]) => /^[A-Z]/.test(k) && typeof v === "function")) as [string, Comp] | undefined;
+  if (!entry) { URL.revokeObjectURL(url); throw new Error("giriş dosyası bir bileşen dışa aktarmıyor (export default function App)"); }
+  el.replaceChildren();
+  el.dataset["cells"] = "app";
+  el.classList.add("m-overlay-scope", "sc-pv-app");
+  const stage = document.createElement("div");
+  stage.className = "sc-pv-app-root";
+  const toasts = document.createElement("div");
+  toasts.style.setProperty("display", "contents");
+  el.append(stage, toasts);
+  const dispose = draw(entry[1], stage, {}, {}, entry[0]);
+  toastStop = core.render(() => core.h(ui.ToastHost as never, { fallback: true }), toasts);
+  last = { url, cells: new Map([[entry[0], { C: entry[1], el: stage, dispose }]]) };
+  data = (mod["__marchData"] as Record<string, unknown> | undefined) ?? {};
+  watchData();
+  domWatch?.takeRecords(); domCounts.clear(); notifyProbes();
+  return entry[0];
 }
 /**
  * Run a line of JavaScript the Terminal was given, in the running preview: the module's data (its signals and

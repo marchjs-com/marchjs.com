@@ -17,12 +17,8 @@ import { ideBundle } from "./examples.ts";
 import { ideOf, isIdePage } from "./ide-pages.ts";
 import { ideOpen } from "./ide-open.ts";
 
-/** Resolves when the browser has a free moment (at the latest after `ms`): heavy work waits for the page's own
- * transition and paints instead of blocking them. */
-export const idle = (ms = 500): Promise<void> => new Promise((r) => {
-  const g = globalThis as typeof globalThis & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
-  if (g.requestIdleCallback) g.requestIdleCallback(() => r(), { timeout: ms }); else setTimeout(r, 50);
-});
+import { idle } from "./idle.ts"
+export { idle }
 
 /** The page's ide.json (from the examples' one file, which the site starts loading when idle on any page) and the files
  * it names (the built-in files for ""): the workspace's files, or a message saying what is wrong. */

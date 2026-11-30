@@ -49,7 +49,6 @@ import e44 from "./flow/flow--flow-canvas.x.tsx";
 import e45 from "./flow/flow--flow-controls.x.tsx";
 import e46 from "./flow/flow--flow-palette.x.tsx";
 import e47 from "./flow/flow--flow-timeline.x.tsx";
-import e48 from "./flow/flow--minimap.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/data#aggregate": e0,
   "march/data#aggregates": e1,
@@ -99,6 +98,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march/flow#FlowControls": e45,
   "march/flow#FlowPalette": e46,
   "march/flow#FlowTimeline": e47,
-  "march/flow#Minimap": e48,
 };
 export default examples;
