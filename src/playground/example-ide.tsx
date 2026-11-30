@@ -60,8 +60,10 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   })
   const box = (<div class="ex-ide" role="group" aria-label={props.label}>
     <div class="ex-code">
-      <Tabs label={`${props.label}: dosyalar`} tabs={props.files.map((f) => ({ id: f.name, label: f.name, content: () =>
-        <CodeEditor value={texts.get(f.name)!} lang={ext(f.name)} message={false} aria-label={f.name} /> }))} />
+      <Tabs label={`${props.label}: dosyalar`} tabs={props.files.map((f) => ({ id: f.name, label: f.name, content: () => {
+        const text = texts.get(f.name)!
+        return <CodeEditor value={text()} onChange={(v: string) => text.set(v)} lang={ext(f.name)} message={false} aria-label={f.name} />
+      } }))} />
     </div>
     <div class="ex-side">
       {host}
