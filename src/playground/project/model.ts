@@ -56,7 +56,7 @@ const dec = new TextDecoder("utf-8", { fatal: true })
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|bmp|woff2?|ttf|otf|mp3|wav|ogg|m4a|flac|mp4|webm|mov|pdf|zip|gz|wasm)$/i
 export const isBinaryPath = (p: string): boolean => BINARY.test(p)
 /** What `walk` skips in the explorer and search unless asked: git internals and installed packages. */
-const ALWAYS: IgnoreFn = (p, isDir) => isDir && /(^|\/)(\.git|node_modules)$/.test(p)
+const ALWAYS: IgnoreFn = (p, isDir) => !!isDir && /(^|\/)(\.git|node_modules)$/.test(p)
 
 export function readRecents(): Recent[] {
   try { return JSON.parse(localStorage.getItem(RECENTS) ?? "[]") as Recent[] } catch { return [] }
