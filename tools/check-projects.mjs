@@ -5,8 +5,9 @@
 // type checked), the Problems list is empty, and every side panel (Explorer, Search, Outline, Source Control and any
 // other registered activity) opens without a console error or an uncaught exception. A fresh project must start with
 // 0 problems, closes a dirty new file with each answer of the "save?" dialog (save, don't save, Esc) without
-// freezing (the first project), in the default arrangement: Explorer | Search | Outline at the left (19 %), the editors over Output |
-// Problems | Terminal | Source Control in the middle (41 %, 75 / 25), the preview alone at the right (40 %).
+// freezing (the first project), in the default arrangement: Explorer | Search | Outline at the left (19 %) over
+// Source Control (55 / 45, when it runs), the editors over Output | Problems | Terminal in the middle (41 %, 75 / 25),
+// the preview alone at the right (40 %).
 //   node tools/check-projects.mjs                       every project
 //   node tools/check-projects.mjs landing-product      those projects
 // Browser: $BROWSER_PATH, else Edge / Chrome in the usual places (tools/lib/headless.mjs).
