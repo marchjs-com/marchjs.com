@@ -58,6 +58,11 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   const undo: Step[] = []
   let api: TreeViewApi | undefined, box: HTMLElement | undefined
   let copyDrop = false
+  // a reveal from code (the file in front, a renamed or new item) selects its row without opening anything: only the
+  // user's own selection opens a file. Opening from a reveal fed a loop (reveal → open → the dock's front tab changes
+  // → reveal …) that froze the page when a preview tab was replaced while another tab closed
+  let revealing = false
+  const reveal = (path: string): boolean => { revealing = true; try { const ok = !!api?.reveal(path); if (ok) selected.set([path]); return ok } finally { revealing = false } }
 
   const fs = (): FileSystem | null => host.project()?.fs ?? null
   // the nodes: built from the project's path list (live); a folder's id is its path, a file's too
@@ -165,7 +170,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     } else {
       await run("Yeniden adlandır", async () => { await f.rename(r.path, to); host.moved(r.path, to); return async () => { await f.rename(to, r.path); host.moved(to, r.path) } })
     }
-    queueMicrotask(() => api?.reveal(to))
+    queueMicrotask(() => reveal(to))
   }
   const remove = async (paths = untrack(selected)): Promise<void> => {
     const f = fs()
@@ -199,7 +204,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   }
   const duplicate = async (path: string): Promise<void> => {
     const f = fs(); if (!f) return
-    await run("Çoğalt", async () => { const to = await freeName(dirname(path), basename(path)); await fsCopy(f, path, f, to); queueMicrotask(() => api?.reveal(to)); return () => f.rm(to, { recursive: true }) })
+    await run("Çoğalt", async () => { const to = await freeName(dirname(path), basename(path)); await fsCopy(f, path, f, to); queueMicrotask(() => reveal(to)); return () => f.rm(to, { recursive: true }) })
   }
   const move = async (ids: string[], targetId: string, pos: "before" | "after" | "inside"): Promise<void> => {
     const f = fs(); if (!f) return
@@ -346,7 +351,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     const a = host.active(), on = props.follow()
     void nodes()
     if (!a || !on) return
-    queueMicrotask(() => { if (api?.reveal(a)) selected.set([a]) })
+    queueMicrotask(() => { reveal(a) })
   })
   // a cut item is drawn faded
   effect(() => {
@@ -375,7 +380,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     <ContextMenu label="Dosya işlemleri" items={menuFor} class="pj-ex-tree">
       {() => (host.project() ? <TreeView nodes={nodes} height="fill" rowHeight={26} selection="multiple" draggable search={query} label="Proje dosyaları"
         api={(a: TreeViewApi) => { api = a }}
-        onSelect={(ids: string[]) => { selected.set(ids); if (ids.length === 1 && !isDir(ids[0]!)) host.open(ids[0]!, { preview: true }) }}
+        onSelect={(ids: string[]) => { selected.set(ids); if (!revealing && ids.length === 1 && !isDir(ids[0]!)) host.open(ids[0]!, { preview: true }) }}
         onActivate={(n: TreeViewNode) => { if (!(n.data as { dir: boolean }).dir) host.open(n.id, { preview: false }) }}
         canDrop={(_ids: string[], target: TreeViewNode, pos: string) => pos !== "inside" || !!(target.data as { dir: boolean }).dir}
         onMove={(ids: string[], targetId: string, pos: "before" | "after" | "inside") => void move(ids, targetId, pos)}
@@ -387,7 +392,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
       const initial = r.isNew ? basename(r.path) : basename(r.path)
       return <div class="pj-ex-rename" ref={(el: HTMLElement) => { el.style.setProperty("inset-block-start", `${r.top}px`); el.style.setProperty("inset-inline-start", `${r.left}px`); el.style.setProperty("inline-size", `${r.width}px`) }}>
         <TextInput value={initial} aria-label={r.isNew === "dir" ? "Klasör adı" : r.isNew ? "Dosya adı" : "Yeni ad"} autofocus
-          ref={(inp: HTMLInputElement) => queueMicrotask(() => { const dot = initial.lastIndexOf("."); inp.setSelectionRange?.(0, dot > 0 ? dot : initial.length) })}
+          ref={(inp: HTMLInputElement) => queueMicrotask(() => { inp.focus(); const dot = initial.lastIndexOf("."); inp.setSelectionRange?.(0, dot > 0 ? dot : initial.length) })}
           onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); void commitName((e.target as HTMLInputElement).value) } else if (e.key === "Escape") { e.preventDefault(); renaming.set(null) } }}
           onBlur={(e: FocusEvent) => { if (untrack(renaming) === r) void commitName((e.target as HTMLInputElement).value) }} />
       </div>

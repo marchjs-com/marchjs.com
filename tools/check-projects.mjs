@@ -4,7 +4,8 @@
 // app builds and is drawn in the preview without a run error, and, with every code file opened (each opened file is
 // type checked), the Problems list is empty, and every side panel (Explorer, Search, Outline, Source Control and any
 // other registered activity) opens without a console error or an uncaught exception. A fresh project must start with
-// 0 problems, in the default arrangement: Explorer | Search | Outline at the left (19 %), the editors over Output |
+// 0 problems, closes a dirty new file with each answer of the "save?" dialog (save, don't save, Esc) without
+// freezing (the first project), in the default arrangement: Explorer | Search | Outline at the left (19 %), the editors over Output |
 // Problems | Terminal | Source Control in the middle (41 %, 75 / 25), the preview alone at the right (40 %).
 //   node tools/check-projects.mjs                       every project
 //   node tools/check-projects.mjs landing-product      those projects
@@ -46,6 +47,32 @@ function layoutIssues(t, scm) {
   }
   return out;
 }
+/** Closing a dirty new file with each answer of the "save?" dialog finishes, and the page stays responsive (a
+ *  preview tab is open first, made the way a user makes one: a click on a file in the explorer). [] when all is well. */
+async function closeIssues() {
+  const out = [], f = "/src/__check-close.tsx";
+  const alive = async () => (await b.ev("1 + 1", 4000)) === 2;
+  const button = (label) => `(() => { const d = [...document.querySelectorAll('[role=alertdialog], [role=dialog]')].pop(); const x = d && [...d.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(label)}); if (x) x.click(); return !!x })()`;
+  await b.ev(`document.querySelector('.m-tv-row[data-id="/src/styles.css"]')?.click()`); await sleep(800);
+  for (const [answer, how] of [["save", "Kaydet"], ["discard", "Kaydetme"], ["cancel", "Escape"]]) {
+    await b.ev(`${C}.newDirty(${JSON.stringify(f)}, "sdf")`); await sleep(800);
+    await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(600);
+    const asked = how === "Escape"
+      ? await b.ev(`(() => { const d = [...document.querySelectorAll('[role=alertdialog]')].pop(); if (!d) return false; d.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); return true })()`)
+      : await b.ev(button(how));
+    if (!asked) { out.push(`close (${answer}): no "save?" dialog`); continue }
+    await sleep(1500);
+    if (!(await alive())) { out.push(`close (${answer}): the page stopped responding`); return out }
+    const open = ((await b.ev(`${C}.tabs()`)) ?? []).includes(f), saved = await b.ev(`${C}.saved(${JSON.stringify(f)})`);
+    if (answer === "cancel" ? !open : open) out.push(`close (${answer}): the tab is ${open ? "still open" : "gone"}`);
+    if (answer === "save" && saved !== "sdf") out.push(`close (save): saved text ${JSON.stringify(saved)}`);
+    if (answer === "discard" && saved !== "") out.push(`close (discard): saved text ${JSON.stringify(saved)}`);
+    // the kept tab of "cancel" goes without its edits, for the next round
+    if (open) { await b.ev(`${C}.close(${JSON.stringify(f)})`); await sleep(500); await b.ev(button("Kaydetme")); await sleep(800) }
+  }
+  await b.ev(`${C}.remove(${JSON.stringify(f)})`); await sleep(500);
+  return out;
+}
 const failed = [];
 const t0 = performance.now();
 for (const name of names) {
@@ -75,6 +102,8 @@ for (const name of names) {
     for (const id of panels) {
       await b.ev(`${C}.openPanel(${JSON.stringify(id)})`); await sleep(2500);
     }
+    // once (the first project): closing a dirty new file with each answer
+    if (name === names[0]) why.push(...(await closeIssues()));
     const errs = b.errs.slice(errsFrom).filter(Boolean);
     if (errs.length) why.push(`${errs.length} console errors: ${errs.slice(0, 4).join(" | ")}`);
     if (!why.length) console.log(`✔ ${route} (${files.length} code files, ${((performance.now() - t1) / 1000).toFixed(1)} s)`);
