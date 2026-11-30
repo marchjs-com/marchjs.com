@@ -116,10 +116,40 @@ export function installDesigner(host: DesignHost): { open: () => void; dispose: 
   const canvasHost = createPreviewHost({ title: "Tasarım tuvali: derlenmiş sayfa", allow: "clipboard-write", idle: 0, onReload: () => void draw() })
   const box = <div class="pj-design-frame" /> as HTMLElement
   let attached = false
+  // Each edit runs the page again (the same bundle as the preview). What the designer was looking at stays: the
+  // scroll of the page and of its inner scrollers is read before and put back at once (before the browser paints, so
+  // nothing jumps), then again as lazy parts arrive; the selection is kept by the designer itself. The page runs with
+  // reduced motion (not saved: the visitor's own setting is untouched), so reveals, counters, tilts and the like show
+  // their final state and stay where they are while you design.
+  type Win = Window & { __marchPreview?: Record<string, { motion?: { config(p: object, o: object): unknown } } | undefined> }
+  const scrollOf = (doc: Document): { win: [number, number]; els: [string, number, number][] } => ({
+    win: [doc.defaultView?.scrollX ?? 0, doc.defaultView?.scrollY ?? 0],
+    els: [...doc.querySelectorAll<HTMLElement>("[data-m-src]")].filter((e) => e.scrollTop || e.scrollLeft).map((e) => [e.getAttribute("data-m-src")!, e.scrollLeft, e.scrollTop]),
+  })
+  const putScroll = (doc: Document, s: ReturnType<typeof scrollOf>): void => {
+    const w = doc.defaultView
+    if (w && (w.scrollX !== s.win[0] || w.scrollY !== s.win[1])) w.scrollTo({ left: s.win[0], top: s.win[1], behavior: "instant" as ScrollBehavior })
+    for (const [mark, x, y] of s.els) { const e = doc.querySelector<HTMLElement>(`[data-m-src="${CSS.escape(mark)}"]`); if (e) { e.scrollLeft = x; e.scrollTop = y } }
+  }
   const draw = async (): Promise<void> => {
     const code = untrack(host.code)
     if (!code || !attached) return
-    try { const r = await canvasHost.runtime(), root = canvasHost.root(); if (root && code === untrack(host.code)) await r.runApp(code, root) } catch { /* the Output panel shows the error */ }
+    try {
+      const r = await canvasHost.runtime(), root = canvasHost.root(), win = canvasHost.frame()?.contentWindow as Win | null
+      if (!root || code !== untrack(host.code)) return
+      win?.__marchPreview?.["march/motion"]?.motion?.config({ reduce: "reduce" }, { persist: false })
+      const doc = root.ownerDocument, before = scrollOf(doc)
+      await r.runApp(code, root)
+      putScroll(doc, before)
+      // again while lazy parts arrive, unless the designer has scrolled since (then the page is where they want it)
+      let seen = doc.defaultView?.scrollY ?? 0
+      for (const ms of [50, 150, 400, 900]) setTimeout(() => {
+        const y = doc.defaultView?.scrollY ?? 0
+        if (code !== untrack(host.code) || (y !== seen && y !== before.win[1])) { seen = -1; return }
+        if (seen < 0) return
+        putScroll(doc, before); seen = doc.defaultView?.scrollY ?? 0
+      }, ms)
+    } catch { /* the Output panel shows the error */ }
   }
   const page = (): Element => { if (!attached) { attached = true; canvasHost.attach(box); queueMicrotask(() => void draw()) } return box }
   const stopDraw = effect(() => { host.code(); untrack(() => void draw()) })
