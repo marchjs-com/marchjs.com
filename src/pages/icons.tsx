@@ -67,7 +67,8 @@ import type { IconDef } from "march/icons"
 import { Button, Segmented, Stack, TextInput, toast } from "march/ui"
 
 // a pack is a module of its own: each icon one export, only the ones a page imports go into its bundle
-const PACKS: Record<string, { name: string; icons: Record<string, unknown> }> = {
+interface Pack { name: string; icons: Record<string, unknown> }
+const PACKS: Record<string, Pack> = {
   lucide: { name: "Lucide", icons: lucide },
   tabler: { name: "Tabler", icons: tabler },
   phosphor: { name: "Phosphor", icons: phosphor },
