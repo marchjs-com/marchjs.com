@@ -242,6 +242,46 @@ const OWN_PARTS: Record<string, () => Promise<unknown>> = {
   "flow-controls": () => import("march/components/composite/flow-controls"),
   "flow-palette": () => import("march/components/composite/flow-palette"),
 };
+// the managers (march/managers and each one's own path: viewport, consent, command, undo, storage…), each read on its first
+// import, as an example imports only the ones it uses
+const MANAGER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/managers", () => import("march/managers")],
+  ["march/managers/viewport", () => import("march/managers/viewport")],
+  ["march/managers/consent", () => import("march/managers/consent")],
+  ["march/managers/consent/ui", () => import("march/managers/consent/ui")],
+  ["march/managers/command", () => import("march/managers/command")],
+  ["march/managers/command/ui", () => import("march/managers/command/ui")],
+  ["march/managers/channels", () => import("march/managers/channels")],
+  ["march/managers/idle", () => import("march/managers/idle")],
+  ["march/managers/sync", () => import("march/managers/sync")],
+  ["march/managers/device", () => import("march/managers/device")],
+  ["march/managers/location", () => import("march/managers/location")],
+  ["march/managers/notification", () => import("march/managers/notification")],
+  ["march/managers/permission", () => import("march/managers/permission")],
+  ["march/managers/window", () => import("march/managers/window")],
+  ["march/managers/scroll", () => import("march/managers/scroll")],
+  ["march/managers/session", () => import("march/managers/session")],
+  ["march/managers/presence", () => import("march/managers/presence")],
+  ["march/managers/clipboard", () => import("march/managers/clipboard")],
+  ["march/managers/undo", () => import("march/managers/undo")],
+  ["march/managers/undo/history", () => import("march/managers/undo/history")],
+  ["march/managers/dirty", () => import("march/managers/dirty")],
+  ["march/managers/storage", () => import("march/managers/storage")],
+  ["march/managers/cache", () => import("march/managers/cache")],
+  ["march/managers/config", () => import("march/managers/config")],
+  ["march/managers/flags", () => import("march/managers/flags")],
+  ["march/managers/log", () => import("march/managers/log")],
+  ["march/managers/perf", () => import("march/managers/perf")],
+  ["march/managers/rate", () => import("march/managers/rate")],
+  ["march/managers/layer", () => import("march/managers/layer")],
+  ["march/managers/focus", () => import("march/managers/focus")],
+  ["march/managers/hotkey", () => import("march/managers/hotkey")],
+  ["march/managers/announcer", () => import("march/managers/announcer")],
+  ["march/managers/accessibility", () => import("march/managers/accessibility")],
+  ["march/managers/accessibility/ui", () => import("march/managers/accessibility/ui")],
+  ["march/managers/shortcut-hint", () => import("march/managers/shortcut-hint")],
+  ["march/managers/shortcut-hint/ui", () => import("march/managers/shortcut-hint/ui")],
+];
 // the input mask subpaths, each read on its first import
 const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/mask", () => import("march/mask")],
@@ -265,6 +305,7 @@ async function loadPacks(code: string): Promise<void> {
   // march/mask too (the input mask engine, its presets and validators, and the use:mask behavior): their own entries,
   // not in the ui barrel, so a `licenseKey` from march/mask/presets is the preset and not undefined
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/table too (Table, createTable, column: sorting, filters, selection, virtual rows)
   if (!MODULES["march/table"] && /["']march\/table["']/.test(code)) MODULES["march/table"] = await import("march/table");
   // march/schema too (schema(), field types, validation: a form from one definition)
