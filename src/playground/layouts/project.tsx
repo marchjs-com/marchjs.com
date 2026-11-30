@@ -789,6 +789,10 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
       return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
     },
+    /** What completion offers at `caret` in `path` holding `text`: each item's label and the import line it adds. */
+    complete: async (path: string, text: string, caret: number) => { const r = await tsSvc?.complete(path, { value: text, caret, before: text.slice(0, caret), forced: true, typed: "" } as never); return (r?.items ?? []).map((i) => ({ label: i.label, head: (i as { head?: string }).head ?? null })) },
+    /** The Ctrl+. fixes for "cannot find name" between `from` and `to`: each fix's inserted text. */
+    fixes: async (path: string, text: string, from: number, to: number) => ((await tsSvc?.fixes(path, text, from, to, [2304])) ?? []).map((x) => x.edits.map((e) => e.text).join("")),
     /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
     layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
   }
