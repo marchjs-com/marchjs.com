@@ -1,8 +1,11 @@
 // İlk Adımlar (/start): how to begin with March. Each panel is the live result with its code right beside it, in colour;
 // that code is cut from this file (the // <code:id> marks, tools/gen-page-code.mjs), so it is always the code that runs.
 // March needs no install to use: a page loads it from cdn.marchjs.com, and MarchIDE builds and exports in the browser.
-import { LinkCard, Grid, KeyValue } from "march/ui";
+import { LinkCard, Grid, KeyValue, Button as CtaButton } from "march/ui";
+import { code as codeIcon, globe, sparkles } from "march/icons";
 import { CodePanel } from "../code-panel.tsx";
+import { HOME_STATS } from "../home-stats.gen.ts";
+import "./start.css";
 import { CODE } from "./start.code.gen.ts";
 // <code:plain>
 import { signal, h } from "march"
@@ -80,44 +83,54 @@ const NEXT = [
 export default function Start() {
   const plain = CODE["plain"]!, counter = CODE["counter"]!, theme = CODE["theme"]!
   return <div class="sc-page">
-    <header class="sc-page-head">
-      <span class="sc-kicker">İlk Adımlar</span>
-      <h1 class="sc-h1">March ile başla</h1>
-      <p class="sc-lead">March, sinyallerle çalışan bir arayüz çatısıdır. Bileşen bir kez çalışır; bir değer değişince yalnız onu gösteren DOM düğümü güncellenir, sanal DOM yoktur. Çalışmak için hiçbir pakete ihtiyacı yoktur: bir sayfa onu cdn.marchjs.com'dan yükler. Kurulum, paket yöneticisi ya da derleme aracı gerekmez.</p>
+    <header class="st-hero">
+      <span class="st-kicker">İlk Adımlar</span>
+      <h1 class="st-title">March ile <span class="st-grad">başla</span></h1>
+      <p class="st-lead">Sinyallerle çalışan bir arayüz çatısı. Bileşen bir kez çalışır; bir değer değişince yalnız onu gösteren DOM düğümü güncellenir, sanal DOM yoktur. Kurulum, paket yöneticisi ya da derleme aracı gerekmez: bir sayfa March'ı cdn.marchjs.com'dan yükler.</p>
+      <div class="st-cta">
+        <CtaButton variant="primary" size="lg" href="/ide-live" icon={sparkles}>MarchIDE'yi aç</CtaButton>
+        <CtaButton variant="secondary" size="lg" href="#cdn" icon={globe}>CDN ile başla</CtaButton>
+      </div>
+      <dl class="st-stats">
+        <div><dt>hazır bileşen</dt><dd>{HOME_STATS.components}</dd></div>
+        <div><dt>dışa aktarım</dt><dd>{HOME_STATS.exports}</dd></div>
+        <div><dt>alt yol (modül)</dt><dd>{HOME_STATS.subpaths}</dd></div>
+        <div><dt>çalışma zamanı bağımlılığı</dt><dd>{HOME_STATS.dependencies}</dd></div>
+      </dl>
     </header>
 
-    <CodePanel id="tarayicida" title="1. Hiçbir şey kurmadan: MarchIDE" blocks={[]} text={<>
+    <CodePanel id="tarayicida" step={1} title="Hiçbir şey kurmadan: MarchIDE" blocks={[]} text={<>
       <p>En hızlı yol tarayıcı. MarchIDE bu sitenin içinde çalışır: düzenleyici, canlı önizleme, testler, konsol ve özellik paneli bir arada. Yazdığın March kodunu tarayıcıda derler ve sonucu hemen gösterir. Bitince sayfayı dışa aktarırsın; çıktı, March'ı CDN'den yükleyen sıradan HTML ve JavaScript dosyalarıdır ve istediğin yerde barındırırsın.</p>
       <p>Bu sitedeki her bileşen sayfası da bir MarchIDE'dir: örneği değiştir, Özellikler panelinden seçenekleri dene, kodun canlı hâlini gör.</p>
     </>}>
       <Grid cols={2} gap={3}>
-        <LinkCard href="/ide-live" title="MarchIDE'yi aç" description="Boş bir sayfayla başla, yaz, dışa aktar" />
-        <LinkCard href="/buttons/button" title="Bir bileşenle başla" description="Button sayfası: örnekler, seçenekler, canlı kod" />
+        <LinkCard href="/ide-live" title="MarchIDE'yi aç" description="Boş bir sayfayla başla, yaz, dışa aktar" icon={sparkles} tone="primary" />
+        <LinkCard href="/buttons/button" title="Bir bileşenle başla" description="Button sayfası: örnekler, seçenekler, canlı kod" icon={codeIcon} tone="info" />
       </Grid>
     </CodePanel>
 
-    <CodePanel id="cdn" title="2. Tek bir HTML dosyası, CDN'den" blocks={[{ code: HTML_PAGE, lang: "html", label: "index.html" }, { code: plain.tsx, lang: "ts", label: "counter.js" }]} text={<>
+    <CodePanel id="cdn" step={2} title="Tek bir HTML dosyası, CDN'den" blocks={[{ code: HTML_PAGE, lang: "html", label: "index.html" }, { code: plain.tsx, lang: "ts", label: "counter.js" }]} text={<>
       <p>Derleme olmadan da çalışır. March'ın her modülü cdn.marchjs.com'da tarayıcının doğrudan yüklediği bir ES modülüdür; tek bir stil dosyası temayı ve bileşen stillerini getirir. Import map, kodundaki <code>"march"</code> ve <code>"march/ui"</code> adlarını bu adreslere bağlar.</p>
       <p>Derleyici olmayınca March dilinin kısaltmaları da yoktur; aynı bileşen düz JavaScript'le yazılır: <code>signal(0)</code> bir değer tutar, <code>n.set(…)</code> onu değiştirir, <code>h()</code> bir öğe ya da bileşen oluşturur. Çocuk olarak verilen <code>n</code> canlı metindir: değer değişince yalnız o metin güncellenir. Soldaki sayaç tam bu kodla çizildi. <code>latest/</code> en yeni sürümü izler; yayındaki bir sitede sürümü sabitle (<code>https://cdn.marchjs.com/0.3.45/march.js</code>).</p>
     </>}>
       <CounterPlain />
     </CodePanel>
 
-    <CodePanel id="march-dili" title="3. March diliyle aynı bileşen" blocks={[{ code: counter.tsx, lang: "tsx", label: "Counter.tsx" }]} text={<>
+    <CodePanel id="march-dili" step={3} title="March diliyle aynı bileşen" blocks={[{ code: counter.tsx, lang: "tsx", label: "Counter.tsx" }]} text={<>
       <p>MarchIDE'de (ya da March derleyicisiyle) aynı sayaç daha kısa yazılır. <code>$</code> ile başlayan bir değişken bir sinyaldir: <code>let $n = 0</code> onu oluşturur, <code>$n++</code> günceller, JSX içindeki <code>{"{$n}"}</code> canlı metindir. <code>const $double = $n * 2</code> türetilmiş bir değerdir; <code>$n</code> değişince kendiliğinden yeniden hesaplanır.</p>
       <p>Bileşen fonksiyonu yalnız bir kez çalışır; tıklamada yeniden çalışan bir şey yoktur, yalnız iki <code>strong</code> içindeki metin değişir. Derleyici bu kodu 2. bölümdeki düz JavaScript'in karşılığına çevirir.</p>
     </>}>
       <Counter />
     </CodePanel>
 
-    <CodePanel id="tema" title="4. Bileşenler ve tema" blocks={[{ code: theme.tsx, lang: "tsx", label: "ThemedCards.tsx" }]} text={<>
-      <p>March 240'tan fazla hazır bileşenle gelir: düğmeler, formlar, tablolar, grafikler, katmanlar, düzen. Hepsi tasarım tokenlarıyla çizilir, bu yüzden bir tema bütün bileşenleri birlikte değiştirir.</p>
+    <CodePanel id="tema" step={4} title="Bileşenler ve tema" blocks={[{ code: theme.tsx, lang: "tsx", label: "ThemedCards.tsx" }]} text={<>
+      <p>March {HOME_STATS.components} hazır bileşenle gelir: düğmeler, formlar, tablolar, grafikler, katmanlar, düzen. Hepsi tasarım tokenlarıyla çizilir, bu yüzden bir tema bütün bileşenleri birlikte değiştirir.</p>
       <p>Bir temayı bütün sayfaya üst çubuktaki menüden uygularsın; <code>m:theme</code> ise yalnız bir bölümü başka bir temada çizer. Soldaki iki kart aynı bileşenlerdir, yalnız temaları farklıdır.</p>
     </>}>
       <ThemedCards />
     </CodePanel>
 
-    <CodePanel id="bagimlilik" title="Bağımlılık yok" blocks={[]} text={<>
+    <CodePanel id="bagimlilik" title="Neden kurulum yok?" blocks={[]} text={<>
       <p>March'ın çalışma zamanında hiçbir bağımlılığı yoktur; tarayıcıdan başka bir şeye ihtiyaç duymaz. Kendi bilgisayarında bir derleme hattı kurmak istersen (esbuild eklentisi, sayfa başına parçalar, boyut bütçeleri) yolu GitHub deposundaki README'de anlatılır. Bu isteğe bağlıdır; March'ı kullanmak için gerekmez.</p>
     </>}>
       <KeyValue items={[
