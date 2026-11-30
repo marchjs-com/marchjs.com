@@ -25,7 +25,8 @@ import { nameRange, offsetOf } from "../project/text.ts"
 import { readLf, openProject, readRecents, reopen, forgetRecent, starter, isBinaryPath, type Project, type ProjectOrigin, type Buffer } from "../project/model.ts"
 import { Explorer } from "../project/explorer.tsx"
 import { SearchPanel } from "../project/search.tsx"
-import { viewersPlugin } from "../project/viewers.tsx"
+import { viewersPlugin, TEXT } from "../project/viewers.tsx"
+import { projectEditors } from "../project/editors.tsx"
 import { projectShell } from "../project/terminal.ts"
 import { kindOf } from "../project/file-icons.ts"
 import { createPreviewHost, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
@@ -44,6 +45,8 @@ const active = signal<string | null>(null)
 const open = signal<readonly { path: string; pinned?: boolean; preview?: boolean }[]>([])
 const follow = signal(true)
 const bufVersion = signal(0)
+// the file-type editors (march/editors): built-in ones and the project's own *.editor.json form editors
+const editors = createRoot(() => projectEditors({ project: () => project(), version: () => bufVersion() }))
 /** Where each file's caret goes next (a problem, a search hit, a symbol). */
 const goTo = signal<Record<string, { from: number; to?: number }>>({})
 let dock: DockApi | undefined, kit: AppKit | undefined
@@ -229,9 +232,9 @@ function EditorHost(props: { path: string }) {
   return <div class="pj-editor">
     <ConflictBar b={b} />
     <div class="pj-editor-body">{() => {
-      kitReady(); kit?.fileTypes()
-      const type = b.binary && !/\.(svg)$/i.test(props.path) ? kit?.typeOf(props.path) : kit?.typeOf(props.path)
-      return untrack(() => (type ? type.mount(f) : <pre class="m-app-plain">{() => f.text()}</pre>))
+      kitReady(); kit?.typesOf(props.path)
+      // the best type that takes the file (a type whose mount returns null passes it on: march/editors), else plain text
+      return untrack(() => kit?.mount(f) ?? <pre class="m-app-plain">{() => f.text()}</pre>)
     }}</div>
   </div>
 }
@@ -244,6 +247,9 @@ function EditorHost(props: { path: string }) {
 const tracked = new Map<string, { disk: Signal<string>; stop(): void }>()
 type Signal<T> = ReturnType<typeof signal<T>>
 const CODE = /\.[cm]?[jt]sx?$/
+/** What the code editor opens: code, and every text file (.env, captions, YAML…) so the `</>` text view of a visual
+ *  editor is always editable. */
+const CODE_TEXT = (p: string): boolean => /\.(m?[jt]sx?|css|html?|json|sh)$/i.test(p) || TEXT.test(p) || /\.(srt|vtt|lrc|txt|csv)$|(^|\/)\.env(\.[\w.-]+)?$/i.test(p)
 async function syncTracked(p: Project): Promise<void> {
   const svc = tsSvc
   if (!svc) return
@@ -508,6 +514,8 @@ const explorer = () => <Explorer follow={follow} setFollow={(v) => follow.set(v)
   },
   removed: (paths) => { for (const t of open.peek()) if (paths.some((d) => isInside(t.path, d))) { const p = untrack(project); p?.buffers.delete(t.path); files.delete(t.path) } open.set(open.peek().filter((t) => !paths.some((d) => isInside(t.path, d)))) },
   searchIn: (dir) => { searchScope.set(dir); dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) },
+  newFiles: () => editors.newFiles(),
+  starter: (path) => editors.starter(path),
 }} />
 const outlinePanel = () => {
   return <div class="pj-outline">{() => (outline().length
@@ -695,9 +703,10 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     typeScriptPlugin({ worker: appUrl("playground/ts-worker.js"), typescript: appUrl("playground/ts/typescript.js"), lib: appUrl("playground/ts/"),
       // the project's other files, so an import of ./data/x.ts is known (read once when the service starts)
       env: async () => { const p = untrack(project); const out: Record<string, string> = { "/march-project-assets.d.ts": ASSET_TYPES }; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
-    codeEditorPlugin({ save: (f) => void saveFile(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }),
+    codeEditorPlugin({ match: CODE_TEXT, save: (f) => void saveFile(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }),
     marchLanguagePlugin({ catalog: (): Promise<MarchCatalog> => fetch(appUrl("api/index.tr.json")).then((r) => r.json() as Promise<MarchCatalog>) }),
     viewersPlugin({ read: (path) => untrack(project)!.fs.readFile(path), binary: (path) => isBinaryPath(path) || !!untrack(project)?.buffers.get(path)?.binary, edit: (f) => { const t = kit?.fileTypes().find((x) => x.id !== "markdown" && (typeof x.match === "function" ? x.match("x.ts") : x.match.test("x.ts"))); return t ? t.mount(f) : null } }),
+    editors.plugin,
   ]
   hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: "Dosyaya git", group: "MarchIDE" })
   hotkeys.bind("mod+shift+f", () => { dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) }, { inInputs: true, description: "Projede ara", group: "MarchIDE" })

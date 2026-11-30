@@ -9,10 +9,11 @@ import { signal, computed, effect, untrack, onCleanup, batch } from "march"
 import { IconButton, TextInput, toast, confirm, Badge, Spinner } from "march/ui"
 import { TreeView, type TreeViewNode, type TreeViewApi } from "march/components/data/tree-view"
 import { ContextMenu } from "march/components/overlays/context-menu"
-import { Icon, plus, folder as folderIcon, refresh, chevronsUpDown, upload, filter as filterIcon, target, x as xIcon } from "march/icons"
+import { Icon, plus, sparkles, folder as folderIcon, refresh, chevronsUpDown, upload, filter as filterIcon, target, x as xIcon } from "march/icons"
 import { join, dirname, basename, extname, normalize, relative, walk, copy as fsCopy, zipFs, toZip, isInside, type FileSystem } from "march/fs"
 import type { MenuItem } from "march/ui"
 import { kindOf, FOLDER } from "./file-icons.ts"
+import { QuickPick } from "../quick-pick.tsx"
 import { scm, type GitFileStatus } from "./types.ts"
 import type { Project } from "./model.ts"
 
@@ -30,6 +31,10 @@ export interface ExplorerHost {
   removed(paths: readonly string[]): void;
   /** "Find in folder". */
   searchIn(dir: string): void;
+  /** Every "new file" starter of the file types (march/editors), for "Türden yeni dosya". */
+  newFiles?(): readonly { title: string; name: string; group: string; description?: string }[];
+  /** The starting text of a new file by its name (a .theme.json starts as a theme), or nothing. */
+  starter?(path: string): string | undefined;
 }
 
 const GIT_LETTER: Record<GitFileStatus, string> = { modified: "M", added: "A", deleted: "D", untracked: "U", renamed: "R", conflicted: "!", ignored: "" }
@@ -136,11 +141,14 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   }
 
   // --- actions
-  const startNew = (kind: "file" | "dir"): void => {
+  const startNew = (kind: "file" | "dir", name?: string): void => {
     const dir = targetDir()
     if (dir !== "/") api?.expand([dir])
-    placeEditor({ path: join(dir, kind === "file" ? "yeni-dosya.tsx" : "yeni-klasör"), isNew: kind })
+    placeEditor({ path: join(dir, name ?? (kind === "file" ? "yeni-dosya.tsx" : "yeni-klasör")), isNew: kind })
   }
+  // "Türden yeni dosya": every starter of the file types; a pick proposes its name in the name box
+  const pickType = signal(false)
+  const typeItems = () => (host.newFiles?.() ?? []).map((n) => ({ label: n.title, hint: `${n.group} · ${n.name}`, value: n.name }))
   const startRename = (path?: string): void => { const p = path ?? untrack(selected)[0]; if (p) placeEditor({ path: p }) }
   /** The inline name box over the row (or, for a new item, over its folder's first row). */
   const placeEditor = (o: { path: string; isNew?: "file" | "dir" }): void => {
@@ -164,7 +172,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     const to = join(dirname(r.path), name)
     if (await f.stat(to)) { say(`${relative("/", to)} zaten var`, "error"); return }
     if (r.isNew === "file") {
-      await run("Yeni dosya", async () => { await f.writeFile(to, ""); host.open(to, { preview: false }); return () => f.rm(to) })
+      await run("Yeni dosya", async () => { await f.writeFile(to, host.starter?.(to) ?? ""); host.open(to, { preview: false }); return () => f.rm(to) })
     } else if (r.isNew === "dir") {
       await run("Yeni klasör", async () => { await f.mkdir(to); return () => f.rm(to, { recursive: true }) })
     } else {
@@ -311,6 +319,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     return [
       ...(one && !dir ? [{ label: "Aç", onSelect: () => host.open(one, { preview: false }) }, { label: "Yanda aç", shortcut: "Ctrl+Enter", onSelect: () => host.open(one, { side: true }) }, "-" as const] : []),
       { label: "Yeni dosya", shortcut: "", icon: plus, onSelect: () => startNew("file") },
+      ...(host.newFiles ? [{ label: "Türden yeni dosya…", icon: sparkles, onSelect: () => pickType.set(true) }] : []),
       { label: "Yeni klasör", icon: folderIcon, onSelect: () => startNew("dir") },
       { label: "Dosya yükle…", icon: upload, onSelect: () => pickUpload(into) },
       { label: "Zip'i buraya aç…", onSelect: () => pickZip(into) },
@@ -364,11 +373,14 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     on:dragover={(e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); (e.currentTarget as HTMLElement).classList.add("is-drop") } }}
     on:dragleave={(e: DragEvent) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) (e.currentTarget as HTMLElement).classList.remove("is-drop") }}
     on:drop={(e: DragEvent) => { if (!e.dataTransfer?.types.includes("Files")) return; e.preventDefault(); (e.currentTarget as HTMLElement).classList.remove("is-drop"); void dropFromComputer(e) }}>
+    <QuickPick open={() => pickType()} onClose={() => pickType.set(false)} title="Türden yeni dosya" placeholder="Tema, animasyon, akış, çeviri, altyazı, LED…" items={typeItems} empty="Kayıtlı dosya türü yok."
+      onPick={(name: string) => { pickType.set(false); startNew("file", name) }} />
     <div class="pj-ex-head">
       <span class="pj-ex-title">{() => host.project()?.title() ?? "Proje"}</span>
       {() => (busy() ? <Spinner size="sm" label={busy()} /> : null)}
       <span class="pj-fill" />
       <IconButton icon={plus} size="sm" variant="ghost" label="Yeni dosya" onClick={() => startNew("file")} />
+      {host.newFiles ? <IconButton icon={sparkles} size="sm" variant="ghost" label="Türden yeni dosya (tema, animasyon, akış, çeviri…)" onClick={() => pickType.set(true)} /> : null}
       <IconButton icon={folderIcon} size="sm" variant="ghost" label="Yeni klasör" onClick={() => startNew("dir")} />
       <IconButton icon={upload} size="sm" variant="ghost" label="Bilgisayardan dosya yükle" onClick={() => pickUpload()} />
       <IconButton icon={filterIcon} size="sm" variant="ghost" pressed={showFilter} label="Süz" onClick={() => { showFilter.set(!showFilter.peek()); if (!showFilter.peek()) query.set("") }} />
