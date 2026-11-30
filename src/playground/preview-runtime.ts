@@ -282,6 +282,18 @@ const MANAGER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/managers/shortcut-hint", () => import("march/managers/shortcut-hint")],
   ["march/managers/shortcut-hint/ui", () => import("march/managers/shortcut-hint/ui")],
 ];
+// the service subpaths (typed channels, the network layer and its mock, errors, SEO, forms, base), each read on its
+// first import
+const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/channel", () => import("march/channel")],
+  ["march/net", () => import("march/net")],
+  ["march/net/mock", () => import("march/net/mock")],
+  ["march/errors", () => import("march/errors")],
+  ["march/seo", () => import("march/seo")],
+  ["march/forms", () => import("march/forms")],
+  ["march/base", () => import("march/base")],
+  ["march/lazy", () => import("march/lazy")],
+];
 // the input mask subpaths, each read on its first import
 const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/mask", () => import("march/mask")],
@@ -305,6 +317,7 @@ async function loadPacks(code: string): Promise<void> {
   // march/mask too (the input mask engine, its presets and validators, and the use:mask behavior): their own entries,
   // not in the ui barrel, so a `licenseKey` from march/mask/presets is the preset and not undefined
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/table too (Table, createTable, column: sorting, filters, selection, virtual rows)
   if (!MODULES["march/table"] && /["']march\/table["']/.test(code)) MODULES["march/table"] = await import("march/table");
