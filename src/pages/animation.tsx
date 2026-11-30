@@ -186,8 +186,11 @@ const GALLERY_CSS = `.gallery { display: grid; grid-template-columns: repeat(aut
 .name { font-size: .8rem; overflow-wrap: anywhere; }
 `
 const TIMELINE_TSX = `import { onCleanup } from "march"
-import { timeline, type Playback, type PresetName } from "march/motion"
+import { installPresets, timeline, type Playback, type PresetName } from "march/motion"
 import { Button, Field, Slider, Stack } from "march/ui"
+
+// the ready keyframes by name ("fadeDown", "pop"…): installed once
+installPresets()
 
 interface Step { id: number; label: string; at: number; dur: number; frames: PresetName }
 const TOTAL = 2400
