@@ -31,7 +31,8 @@ let seq = 0
 // one builder for every example on the page: esbuild starts once per page (a second start fails), and each example builds
 // its own entry, so the builds of two examples never cancel each other
 let lastError = ""
-const builder = createBuilder((text, tone) => { if (tone === "error") lastError = text.replace(/^\[[^\]]*\]\s*/, "") })
+// the first error of a build is the one worth showing (the last line is only the summary: "1 hata")
+const builder = createBuilder((text, tone) => { if (tone === "error" && !lastError) lastError = text.replace(/^\[[^\]]*\]\s*/, "").replace(/^✖\s*/, "") })
 
 /** `entry`: the file whose exported components the preview draws (default: the first one the builder takes). */
 export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: string; label: string }) {

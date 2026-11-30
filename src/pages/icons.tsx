@@ -10,7 +10,7 @@ import { ExampleIde } from "../playground/example-ide.tsx";
 const ALL = Object.entries(ICONS) as [string, IconDef][];
 
 const MARCH_SET_TSX = `import * as icons from "march/icons"
-import { Icon, type IconDef } from "march/icons"
+import type { IconDef } from "march/icons"
 import { Button, Segmented, Stack, TextInput, toast } from "march/ui"
 
 // every March icon: the module's exports that are icon definitions (a name and its paths)
@@ -25,17 +25,22 @@ export function MarchIcons() {
       <TextInput bind:value={$q} placeholder={ALL.length + " ikonda ara"} aria-label="İkon ara" />
       <Segmented bind:value={$size} aria-label="Boyut" options={[{ value: "md", label: "16" }, { value: "lg", label: "20" }, { value: "xl", label: "24" }]} />
     </Stack>
-    <div class="icons">{() => shown().map(([name, d]) =>
-      <Button variant="ghost" class="icon" title={name} on:click={() => toast("import { " + name + " } from \\"march/icons\\"")}>
-        <Icon of={d} size={$size as "md" | "lg" | "xl"} /><small>{name}</small>
-      </Button>)}
+    <div class={"icons size-" + $size}>{() => shown().map(([name, d]) =>
+      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast("import { " + name + " } from \\"march/icons\\"")}>{name}</Button>)}
     </div>
   </Stack>
 }
 `
 const MARCH_SET_CSS = `.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--m-space-1); }
-.icons .icon { display: flex; flex-direction: column; align-items: center; gap: 4px; block-size: auto; min-block-size: 4.5rem; padding: var(--m-space-2); }
-.icons .icon small { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--m-muted); font-size: var(--m-text-xs); }
+/* a cell: the icon over its name, the name cut with … when long */
+.icons .icon { flex-direction: column; justify-content: center; gap: 6px; block-size: auto; min-inline-size: 0; padding: var(--m-space-3) var(--m-space-1);
+  color: var(--m-muted); font-size: var(--m-text-xs); font-weight: 400; white-space: nowrap; overflow: hidden; }
+.icons .icon:hover { color: var(--m-text); }
+.icons .icon > :last-child { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
+.icons .icon svg { color: var(--m-text); }
+.size-md .icon svg { inline-size: 16px; block-size: 16px; }
+.size-lg .icon svg { inline-size: 20px; block-size: 20px; }
+.size-xl .icon svg { inline-size: 24px; block-size: 24px; }
 `
 const BY_NAME_TSX = `import { Button, Stack } from "march/ui"
 
@@ -58,7 +63,7 @@ import * as phosphor from "march/icons/phosphor"
 import * as heroicons from "march/icons/heroicons"
 import * as material from "march/icons/material-symbols"
 import * as remix from "march/icons/remix"
-import { Icon, type IconDef } from "march/icons"
+import type { IconDef } from "march/icons"
 import { Button, Segmented, Stack, TextInput, toast } from "march/ui"
 
 // a pack is a module of its own: each icon one export, only the ones a page imports go into its bundle
@@ -81,10 +86,8 @@ export function IconPacks() {
   return <Stack gap={3}>
     <Segmented bind:value={$pack} aria-label="Paket" options={Object.entries(PACKS).map(([id, p]) => ({ value: id, label: p.name }))} />
     <TextInput bind:value={$q} placeholder={all().length + " ikonda ara"} aria-label="Pakette ara" />
-    <div class="icons">{() => shown().map(([name, d]) =>
-      <Button variant="ghost" class="icon" title={name} on:click={() => toast("import { " + name + " } from \\"march/icons/" + $pack + "\\"")}>
-        <Icon of={d} size="lg" /><small>{name}</small>
-      </Button>)}
+    <div class="icons size-lg">{() => shown().map(([name, d]) =>
+      <Button variant="ghost" class="icon" icon={d} title={name} on:click={() => toast("import { " + name + " } from \\"march/icons/" + $pack + "\\"")}>{name}</Button>)}
     </div>
   </Stack>
 }
