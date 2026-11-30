@@ -148,6 +148,7 @@
  "layout/resize-handle": "/layout/resize-handle",
  "landing/reveal": "/web/reveal",
  "composite/rich-text-editor": "/editors/rich-text",
+ "composite/source-control": "/editors/source-control",
  "landing/roadmap": "/web/roadmap",
  "forms/row-tools": "/forms/row-tools",
  "data/scheduler": "/big-data/scheduler",

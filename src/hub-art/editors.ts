@@ -43,6 +43,13 @@ export const art: ArtSet = {
     ["ln", 32, 35.5, 24, { o: 0.7 }], ["fill", 62, 33, 16, 10, 5, { color: "blue", mv: { scale: 1.2 } }], ["ln", 86, 35.5, 44],
     ["ln", 32, 54.5, 30, { o: 0.7 }], ["fill", 68, 52, 16, 10, 5, { color: "orange", mv: { scale: 1.2 } }], ["ln", 92, 54.5, 26],
   ],
+  // A commit graph beside a changes list.
+  "source-control": [
+    ["path", "M20 10v60", { o: 0.5 }], ["path", "M20 22c0 8 16 8 16 16v14c0 8-16 8-16 16", { color: "blue", o: 0.8 }],
+    ["dot", 20, 14, 4], ["dot", 36, 40, 4, { color: "blue", mv: { scale: 1.3 } }], ["dot", 20, 66, 4],
+    ["ln", 50, 12, 52], ["ln", 50, 38, 70, { o: 0.6 }], ["ln", 50, 64, 44],
+    ["fill", 126, 9, 14, 8, 4, { color: "green" }], ["fill", 126, 35, 14, 8, 4, { color: "orange" }],
+  ],
   terminal: [
     ["box", 8, 6, 134, 68, 9], ["dot", 18, 15, 2.5, { o: 0.5 }], ["dot", 27, 15, 2.5, { o: 0.5 }], ["dot", 36, 15, 2.5, { o: 0.5 }],
     ["path", "M8 24h134", { o: 0.4 }], ["path", "m18 33 5 4-5 4"], ["ln", 30, 34.5, 42, { o: 0.7 }],
