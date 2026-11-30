@@ -98,7 +98,7 @@ export default function Layout(props: { params?: { rest?: string } }) {
         <ExampleIde label="Son satır" files={[{ name: "GridLastRow.tsx", code: GRID_LIVE_TSX }, { name: "grid.css", code: GRID_CSS }]} />
       </CodePanel>
       <CodePanel id="bes-mod" step={2} title="Beş mod yan yana" text={<p>Aynı kart ve sütun sayısıyla beş davranış: varsayılan hizalı sütunlar, <code>fill="stretch"</code> son satırın alanı paylaşması, <code>fill="last"</code> son kartın uzaması, <code>balance</code> satırların dengelenmesi (7 kart, 5 sütun: 4 + 3) ve ikisi birlikte.</p>}>
-        <div class="lay-tall"><ExampleIde label="Beş mod" files={[{ name: "FiveModes.tsx", code: GRID_MODES_TSX }, { name: "grid.css", code: GRID_CSS }]} /></div>
+        <div class="cp-tall"><ExampleIde label="Beş mod" files={[{ name: "FiveModes.tsx", code: GRID_MODES_TSX }, { name: "grid.css", code: GRID_CSS }]} /></div>
       </CodePanel>
     </>,
     "grid": () => <ComponentDemo folder="layout/grid" title="Grid: seçenekler" desc="Sütun sayısı, son satırın davranışı ve dengeleme. Dar ekranda sütunlar kendiliğinden azalır." />,

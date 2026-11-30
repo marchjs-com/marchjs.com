@@ -10,3 +10,5 @@
 .cp-head code { padding: 1px 5px; border-radius: var(--m-radius-1); background: var(--m-surface-2); color: var(--m-text); font-size: .88em; }
 
 .cp-plain { min-inline-size: 0; }
+/* a taller example (a long preview: several grids, a picker over a grid) */
+.cp-tall { --ex-height: 38rem; }
