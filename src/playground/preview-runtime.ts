@@ -289,6 +289,7 @@ const SERVICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/channel", () => import("march/channel")],
   ["march/net", () => import("march/net")],
   // march/git: the browser git engine (SourceControl, the examples' own repositories)
+  ["march/fs", () => import("march/fs")],
   ["march/git", () => import("march/git")],
   ["march/net/mock", () => import("march/net/mock")],
   ["march/errors", () => import("march/errors")],
