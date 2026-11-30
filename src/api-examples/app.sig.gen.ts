@@ -17,10 +17,17 @@ const sig: Record<string, Record<string, string>> = {
   "subscribe": "function subscribe(node: object, fn: Listener): () => void"
  },
  "march/i18n": {
+  "LOCALE_KEY": "const LOCALE_KEY",
   "dir": "const dir",
   "format": "function format(msg: string, vals: Record<string, unknown>, loc: string = untrack(locale)): string",
+  "knownLocales": "function knownLocales(): string[]",
+  "languageName": "function languageName(code: string, inLocale: string = code): string",
   "loadLocale": "function loadLocale(loc: string, loader: () => Promise<{ default: Dict } | Dict>): void",
+  "matchLocale": "function matchLocale(wanted: readonly string[], available: readonly string[]): string | null",
   "removeMessages": "function removeMessages(loc: string, keys: Iterable<string>): Record<string, string>",
+  "saveLocale": "function saveLocale(code: string, key: string = LOCALE_KEY): void",
+  "savedLocale": "function savedLocale(key: string = LOCALE_KEY): string | null",
+  "startLocale": "function startLocale(o: StartLocaleOptions = {}): Promise<string>",
   "tKey": "const tKey = (strings: readonly string[]): string =>",
   "typed": "function typed<M extends Record<string, string>>(): <K extends keyof M & string>(key: K, ...args: Args<M[K]>) => string",
   "unused": "function unused(loc: string, used: Iterable<string>): string[]"

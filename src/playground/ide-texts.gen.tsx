@@ -11,10 +11,16 @@ export const IDE_TEXTS = (): string[] => [
   t`Yan görünümü değiştirir; gösterge etkin simgeye kayar.`,
   // components/alert/ide.json
   t`Beş ton, eylem ve kapatma.`,
+  // components/altimeter/ide.json
+  t`Uçak altimetresi: yüzler, binler, on binler ibresi tek kadranda, hPa / inHg basınç penceresi, yaylı ibreler.`,
+  // components/analog-clock/ide.json
+  t`Akrep, yelkovan ve saniye ibreli 12 saatlik kadran; tik tak ya da süzülen saniye, saat dilimi, kendi zaman kaynağı.`,
   // components/app-shell/ide.json
   t`Kenar çubuğu sütunu, üst duyuru ve kayan ana alan; önce gelen 'İçeriğe geç' bağlantısı.`,
   // components/app-ui/ide.json
   t`March IDE çekirdeği: üst çubuk, Yerleşim menüsü, yan ve alt yuvalar, çalışma alanı`,
+  // components/attitude-indicator/ide.json
+  t`Yapay ufuk: yatışla dönen, yunuslamayla kayan gök ve yer, yunuslama merdiveni, yatış ölçeği, sabit uçak simgesi.`,
   // components/audio-reactive/ide.json
   t`Sesle hareket eden sarmalayıcı; düzey, bas, orta, tiz ve tepe CSS değişkenleri, hazır efektler.`,
   // components/avatar/ide.json
@@ -27,6 +33,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Gruplu ya da yığılmış, dikey ya da yatay; çubuklar tabandan büyür, kayar, değer etiketleri ve hedef çizgisi.`,
   // components/bar-list/ide.json
   t`Sıralı yatay çubuklar: en çok ziyaret edilen sayfalar, ülkeler, şarkılar; sıra değişince satırlar kayar.`,
+  // components/battery-gauge/ide.json
+  t`Pil göstergesi: yaylı dolgu ya da hücreler, düşük / kritik renkleri, şarjda şimşek, yuvarlanan yüzde; yatay ya da dikey.`,
   // components/before-after/ide.json
   t`Sürüklenen ayırıcıyla iki katmanı karşılaştırır; basınca oraya atlar, klavyeyle ve imleci izleyerek de çalışır; yatay ya da dikey.`,
   // components/bottom-nav/ide.json
@@ -89,6 +97,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yazdıkça süzülen seçenekler, eşzamansız arama.`,
   // components/command-palette/ide.json
   t`Karmaşık bileşen: uygulamanın tek paleti; bu kart ekranda olduğu sürece kendi komutlarını ekler, kart…`,
+  // components/compass/ide.json
+  t`Pusula: dönen gül ya da dönen ibre, yerel dilde yön harfleri, hedef rota işareti, yuvarlanan "045° KD" göstergesi.`,
   // components/consent-banner/ide.json
   t`Alt bant, tercihler paneli ve üçüncü taraf yer tutucu: reddetmek kabul etmek kadar kolay.`,
   // components/context-menu/ide.json
@@ -125,6 +135,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yerel details / summary üzerinde: klavye ve ekran okuyucu desteği hazır, açılıp kapanma animasyonlu.`,
   // components/dock-layout/ide.json
   t`Sekmeyi bir grubun kenarına, ortasına ya da alanın kenarına bırak; kapatınca şeride daralır, açınca eski boyutuyla döner`,
+  // components/dot-matrix/ide.json
+  t`LED nokta matris ekranı: 5×7 yazı, sayılar, kayan metin, silme / dağılma geçişi, kendi glifleriniz.`,
   // components/drawer/ide.json
   t`Dört kenar, sürükle, durma noktaları`,
   // components/easing/ide.json
@@ -149,6 +161,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sanal liste içinde gönderiler: yalnız ekrana yakın olanlar DOM'da.`,
   // components/file-upload/ide.json
   t`Sürükle bırak, ilerleme, önizleme.`,
+  // components/flip-clock/ide.json
+  t`Yaprak saat: saat, dakika, saniye kartları, yanıp sönen ayraç, 12 saatte ÖÖ/ÖS kanadı, saat dilimi ya da kendi zaman kaynağınız.`,
   // components/follow-button/ide.json
   t`Takip et → Takip ediliyor: genişlik yaylanır, dolgu çerçeveye döner, + tike çevrilir, dört renk parlar.`,
   // components/font/ide.json
@@ -205,6 +219,12 @@ export const IDE_TEXTS = (): string[] => [
   t`Değiştirilebilir sayfa çerçevesi`,
   // components/layout-window/ide.json
   t`Başlıktan sürükle; kenara bırakınca yarısına, üste bırakınca tamamına yerleşir; başlığa çift tıkla: alanı…`,
+  // components/led-board/ide.json
+  t`Her yöne kayan yazı, emoji, gözler, saat, skor ve geri sayım sahneleri; silme, piksel yağmuru, iris geçişleri.`,
+  // components/led-eyes/ide.json
+  t`Kırpan, etrafa bakan, şaşıran, gülen canlı gözler; işaretçiyi izler, ağız da konuşur.`,
+  // components/led-matrix/ide.json
+  t`Canvas üzerinde nokta matris: yalnız değişen LED'ler boyanır; yuvarlak, kare, tüp; ışıma ve tarama çizgisi.`,
   // components/level-meter/ide.json
   t`Stüdyo tipi LED seviye ölçer; sayı ya da canlı ses, mono / stereo, tepe ve kırpılma ışığı.`,
   // components/like-button/ide.json
@@ -227,6 +247,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bir alanı dolduran yükleme.`,
   // components/logo-cloud/ide.json
   t`Eşit hücreli ızgara ya da sonsuz kayan şerit.`,
+  // components/loudness-graph/ide.json
+  t`Ses yüksekliği geçmişi: anlık / kısa süreli / bütünleşik LUFS, −14 ve −23 hedef çizgileri, stereo korelasyon grafiği ve göstergeleri.`,
   // components/made-with-march/ide.json
   t`İsteğe bağlı küçük "March ile yapıldı" yazısı ya da rozeti.`,
   // components/markdown/ide.json
@@ -285,6 +307,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Resim nesnesi (src, alt, width, height…) ya da hazır düğüm: biri img olur, öteki olduğu gibi çizilir.`,
   // components/pie-chart/ide.json
   t`Bütünün payları; dilimler açılır, yeni açılara döner, etkin dilim dışarı çıkar.`,
+  // components/pixel-font/ide.json
+  t`Tüm Türkçe harfli 5×7 ve kalın 8×8 piksel yazı tipi, satır içi :emoji: ile.`,
+  // components/pixel-sprite/ide.json
+  t`Hazır piksel emoji ve simgeler ya da kendi .led.json çiziminiz; kare kare hareket.`,
   // components/popover/ide.json
   t`Tetikleyici ve yanında yüzen panel: dışarı tıkla ya da Esc ile kapanır, odak içeri girer ve geri döner.`,
   // components/post-card/ide.json
@@ -367,6 +393,8 @@ export const IDE_TEXTS = (): string[] => [
   t`İçerik gelmeden düzen.`,
   // components/slider/ide.json
   t`Değer ve aralık, adımlar.`,
+  // components/source-control/ide.json
+  t`Tarayıcıda git: değişiklikler, parça parça hazırlama, commit, geçmiş grafiği, dallar, çakışma çözücü, GitHub.`,
   // components/spacer/ide.json
   t`Kendinden sonrakileri satırın mantıksal sonuna iter; RTL'de aynalanır.`,
   // components/sparkline/ide.json
@@ -375,6 +403,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sesin frekansları canlı: log ölçekli çubuklar, düşen tepe başlıkları; ayna, halka, çizgi; tema, HADİ ya da kendi renklerin.`,
   // components/spinner/ide.json
   t`Küçük bekleme göstergesi.`,
+  // components/split-flap/ide.json
+  t`Yaprak tabela (split-flap): her hücre harf makarasını kanat kanat çevirir; kalkış panosu, Türkçe büyük harf, kendi makaranız.`,
   // components/splitter/ide.json
   t`Tutamacı sürükleyin ya da odaklayıp ← → (RTL'de aynalı), Home / End; Enter başlangıç payına döndürür.`,
   // components/stack/ide.json
@@ -393,6 +423,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Morph geçişli adımlar.`,
   // components/steps/ide.json
   t`Adım göstergesi.`,
+  // components/stereo-vu/ide.json
+  t`Stereo VU çifti: tek panelde sol / sağ ibreli VU ölçer, tepe ışıkları, 0 VU referansı; metal, koyu ya da ahşap panel.`,
+  // components/stopwatch/ide.json
+  t`Kronometre: süzülen saniye ibresi, 30 dakikalık alt kadran, başlat / durdur / tur / sıfırla, en iyi ve en kötü tur.`,
   // components/story-progress/ide.json
   t`Geçmişler dolu, sıradaki boş, şimdiki hareket motoruyla dolar.`,
   // components/story-ring/ide.json
@@ -421,6 +455,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Renkleri, yazı tiplerini ve yarıçapı seç; temanı dışa aktar.`,
   // components/theme-menu/ide.json
   t`Karmaşık bileşen: açık / koyu / sistem, renk teması ve vurgu rengi tek açılır menüde; bölümler ThemePicker…`,
+  // components/thermometer/ide.json
+  t`Cam termometre: yaylı sıvı sütunu, °C / °F ölçek (ya da ikisi), renkli bölgeler, yuvarlanan gösterge.`,
   // components/thread-nav/ide.json
   t`Bölümler iplikte boncuk; kapsülde kategoriler, alt iplikte sayfalar, damla bulunduğun yerde.`,
   // components/time/ide.json
@@ -441,6 +477,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Hiyerarşi kutulara bölünür; gruba gir, kırıntıdan çık, değere göre renk.`,
   // components/typing-indicator/ide.json
   t`Üç nokta sırayla yükselir; kim yazıyorsa ekran okuyucuya bir kez söylenir.`,
+  // components/ui-designer/ide.json
+  t`Sürükle bırak sayfa tasarımı: her bileşen palette, sayfanın kendisi tuval, katmanlar ve özellik denetçisi; her işlem .tsx dosyasına temiz kod yazar.`,
   // components/undo-redo/ide.json
   t`Düzenleyicilerin geri al / yinele düğme çifti; ipucunda adımın adı ve kısayol.`,
   // components/verified-mark/ide.json

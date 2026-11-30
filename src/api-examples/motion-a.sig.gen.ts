@@ -11,7 +11,7 @@ const sig: Record<string, Record<string, string>> = {
   "PRESETS": "const PRESETS",
   "Playback": "class Playback",
   "Track": "class Track",
-  "animate": "function animate(el: Element, frames: Frames | string, opts: AnimateOptions & EngineOptions = {}): Playback",
+  "animate": "function animate(el: Element | object, frames: Frames | string, opts: AnimateOptions & EngineOptions = {}): Playback",
   "animateEl": "function animateEl(el: Element, frames: Keyframe[] | PropertyIndexedKeyframes, opts: KeyframeAnimationOptions): Animation | null",
   "animateValue": "function animateValue<T extends Animatable>(from: T, to: T, opts: AnimateOptions & { onUpdate?: (v: T) => void } = {}): Playback",
   "blinds": "const blinds: PageVariant",
@@ -53,7 +53,7 @@ const sig: Record<string, Record<string, string>> = {
   "installTransitions": "function installTransitions(): void",
   "interpolatePath": "function interpolatePath(from: string, to: string, o: { points?: number } = {}): (t: number) => string",
   "keyframeNames": "const keyframeNames = (): string[] =>",
-  "keyframes": "function keyframes(name: string, frames: Frames, defaults: Timing = {}): KeyframesDef",
+  "keyframes": "function keyframes(name: string, frames: Frames, defaults: Timing = {}, mirror?: string): KeyframesDef",
   "keyframesCss": "function keyframesCss({ names, prefix = \"m-\" }: { names?: string[]; prefix?: string } = {}): string",
   "magnet": "function magnet(el: Element, raw?: unknown): () => void"
  }

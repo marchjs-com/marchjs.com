@@ -64,6 +64,7 @@ const sig: Record<string, Record<string, string>> = {
   "onBrandFill": "const onBrandFill = (bg: string): string =>",
   "paper": "const paper",
   "spaceTokens": "function spaceTokens(space = 4, density: Density = \"normal\"): Record<string, string>",
+  "studio": "const studio",
   "themeCss": "function themeCss(def: ThemeDef, isDefault = false): string",
   "voyage": "const voyage"
  },

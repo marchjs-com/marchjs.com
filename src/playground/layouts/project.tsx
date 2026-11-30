@@ -33,7 +33,6 @@ import { kindOf } from "../project/file-icons.ts"
 import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 import { installScm } from "../project/scm.tsx"
-import { installDesigner } from "../project/designer.tsx"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
 
@@ -687,17 +686,27 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   }))
   // "Tasarım modu" (march/designer's designModePlugin): the toolbar's design button / Ctrl+Shift+D opens it full width
   // over the editor and the preview; its edits are typing in the .tsx buffer, so save, dirty and git work as before
-  const design = installDesigner({
+  // design mode (project/designer.tsx) comes with the late panels: installed when the page is idle after opening, or
+  // on the toolbar button's first click (Ctrl+Shift+D works once it is installed)
+  const designHost: Parameters<Awaited<ReturnType<typeof late>>["installDesigner"]>[0] = {
     project: () => project(), kit: () => (kitReady(), kit ?? null), dock: () => dock ?? null,
     file: () => { bufVersion(); const a = active(), b = a ? project()?.buffers.get(a) : undefined; return b && /\.[jt]sx$/.test(b.path) ? fileOf(b) : null },
     openFile: (path, o) => void openFile(path, o ?? {}), code: () => builtCode(), build: () => void buildNow(true),
     fileFor: async (path) => { const p = untrack(project); if (!p) return null; const b = await p.open(path); return b.binary ? null : fileOf(b) },
-  })
-  onCleanup(design.dispose)
+  }
+  type Design = ReturnType<Awaited<ReturnType<typeof late>>["installDesigner"]>
+  const designSig = signal<Design | null>(null)
+  const designOf = (m: Awaited<ReturnType<typeof late>>): Design => untrack(designSig) ?? (designSig.set(createRoot(() => m.installDesigner(designHost))), untrack(designSig)!)
+  const design = {
+    active: (): boolean => designSig()?.active() ?? false,
+    toggle: (): void => void late().then((m) => designOf(m).toggle()),
+    close: (): void => untrack(designSig)?.close(),
+  }
+  onCleanup(() => untrack(designSig)?.dispose())
   // the preview follows the language picked (no build: the runtime writes the texts again in place)
   effect(() => { const lang = previewLang(), file = lang ? langFile(lang) : null; void host.pending()?.then((r) => r.setLanguage(lang || null, file)) })
   // the late panels (and with them the languages and their files) when the page has a free moment after opening
-  void idle(3000).then(() => late()).then(langsOf, () => undefined)
+  void idle(3000).then(() => late()).then((m) => { langsOf(m); designOf(m) }, () => undefined)
   // the outline (panel, Ctrl+Shift+O): read again when the file in front changes, a moment after typing stops (the offsets follow the text)
   let outlineTimer: ReturnType<typeof setTimeout> | undefined
   effect(() => { const a = active(); bufVersion(); kitReady(); if (a) project()?.buffers.get(a)?.text(); clearTimeout(outlineTimer); outlineTimer = setTimeout(() => void readOutline(), 250) })

@@ -15,8 +15,8 @@ import { toast } from "march/ui"
 import type { AppKit, AppFile, DockApi } from "march/app-ui"
 import { hotkeys } from "march/managers"
 import { createPreviewHost } from "../preview-host.tsx"
-import { TOPIC_PAGES } from "../../topics.ts"
-import { cards } from "../../catalog/cards.gen.ts"
+import { pages } from "../../app.tsx"
+import type { cards as Cards } from "../../catalog/cards-info.gen.ts"
 import type { Project } from "./model.ts"
 
 import type { PaletteItem, PropInfo, designModePlugin as DesignModePlugin, propsFromTable as PropsFromTable } from "march/designer"
@@ -82,11 +82,16 @@ const SECTIONS: readonly PaletteItem[] = [
   { name: "SiteFooter", title: "Alt bilgi", category: "landing", from: "march/landing", section: true, code: `<SiteFooter brand="Marka" />` },
 ]
 
+// the catalog (cards-info.gen.ts: the cards without their loaders) comes when design mode opens, not with the layout;
+// the pages' titles are the shell's list (app.tsx), so the catalog's topic modules stay the shell's alone
+let cards: typeof Cards = []
+let catalog: Promise<void> | null = null
+const loadCatalog = (): Promise<void> => (catalog ??= import("../../catalog/cards-info.gen.ts").then((c) => { cards = c.cards }))
 let palette: PaletteItem[] | null = null
 /** Every component of the catalog (cards.gen.ts: folder, March name, summary, its page, its API page) → a palette
  *  item with the page's Turkish title; the subpath is the API page's (`ui/Button` → march/ui, `core/x` → march). */
 const loadPalette = (): PaletteItem[] => (palette ??= (() => {
-  const byPath = new Map(TOPIC_PAGES.map((t) => [t.path, t] as const))
+  const byPath = new Map(pages().map((t) => [t.path, t] as const))
   const out: PaletteItem[] = []
   for (const c of cards) {
     if (!c.a || !/^[A-Z]/.test(c.n)) continue
@@ -102,6 +107,7 @@ const loadPalette = (): PaletteItem[] => (palette ??= (() => {
 // ------------------------------------------------------------------------------------------------- props for the inspector
 const tables = new Map<string, Promise<Record<string, { props?: string[][] }>>>()
 const propsOf = async (name: string): Promise<readonly PropInfo[]> => {
+  await loadCatalog()
   const folder = cards.find((c) => c.n === name)?.f
   if (!folder) return []
   const cat = folder.split("/")[0]!
@@ -169,7 +175,7 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
   type Svc = { open(): void; close(): void; toggle(): void }
   const svc = (): Svc | undefined => untrack(host.kit)?.service<Svc>("design")
   let loading: Promise<void> | null = null
-  const ensure = (): Promise<void> => (loading ??= loadDesigner().then((m) => {
+  const ensure = (): Promise<void> => (loading ??= Promise.all([loadDesigner(), loadCatalog()]).then(([m]) => {
     const kit = untrack(host.kit)
     if (!kit) { loading = null; return }
     kit.add(m.designModePlugin({

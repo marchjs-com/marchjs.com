@@ -3,7 +3,7 @@
 const sig: Record<string, Record<string, string>> = {
  "march/ui": {
   "openDialogs": "const openDialogs = (): number =>",
-  "openDrawer": "function openDrawer<T>(render: (close: (value: T) => void) => unknown, opts: DialogOptions<T> & { dismissValue: T }): Promise<T>",
+  "openDrawer": "function openDrawer<T>(render: (close: (value: T) => void) => unknown, opts: DialogOptions<T> & SheetOptions & { dismissValue: T }): Promise<T>",
   "openMedia": "function openMedia(src: string, o: OpenMediaOptions = {}): Promise<unknown>",
   "openPalette": "function openPalette(): void",
   "paletteOpen": "const paletteOpen = (): boolean =>",
@@ -15,7 +15,7 @@ const sig: Record<string, Record<string, string>> = {
   "parseKey": "function parseKey(combo: string): ParsedKey",
   "parseNumber": "function parseNumber(text: unknown, loc: string = untrack(locale)): number | null",
   "pickMain": "function pickMain<P>(sources: readonly WidgetPoint<P>[], input: P): WidgetProvider<P> | undefined",
-  "pickerKind": "function pickerKind(options: readonly Option[], kind: PickerKind | \"auto\" = \"auto\"): PickerKind",
+  "pickerKind": "function pickerKind(list: OptionsProp, kind: PickerKind | \"auto\" = \"auto\"): PickerKind",
   "place": "function place(anchor: Element, panel: Element | null | undefined, placement: Placement = \"bottom-start\", gap = 6): PlacedStyle",
   "pointer": "const pointer = (p: JsonPath): string =>",
   "preloadPalette": "function preloadPalette(): Promise<View>",

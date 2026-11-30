@@ -2,7 +2,6 @@
 export default {
   "/animation": () => import("./pages/animation.tsx"),
   "/api": () => import("./pages/api.tsx"),
-  "/app-ui": () => import("./pages/app-ui.tsx"),
   "/bench": () => import("./pages/bench.tsx"),
   "/big-data": () => import("./pages/big-data.tsx"),
   "/buttons": () => import("./pages/buttons.tsx"),
@@ -41,10 +40,10 @@ export default {
   "/social": () => import("./pages/social.tsx"),
   "/speed": () => import("./pages/speed.tsx"),
   "/start": () => import("./pages/start.tsx"),
-  "/test-bilesen": () => import("./pages/test-bilesen.tsx"),
   "/text-motion": () => import("./pages/text-motion.tsx"),
   "/text": () => import("./pages/text.tsx"),
   "/themes": () => import("./pages/themes.tsx"),
+  "/tokens": () => import("./pages/tokens.tsx"),
   "/transitions": () => import("./pages/transitions.tsx"),
   "/web": () => import("./pages/web.tsx"),
 };

@@ -47,7 +47,6 @@ import e42 from "./charts/charts--histogram.x.tsx";
 import e43 from "./charts/charts--line-chart.x.tsx";
 import e44 from "./charts/charts--network-graph.x.tsx";
 import e45 from "./charts/charts--pie-chart.x.tsx";
-import e46 from "./charts/charts--progress-ring.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/audio#audioSource": e0,
   "march/audio#isAudioSource": e1,
@@ -95,6 +94,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march/charts#LineChart": e43,
   "march/charts#NetworkGraph": e44,
   "march/charts#PieChart": e45,
-  "march/charts#ProgressRing": e46,
 };
 export default examples;

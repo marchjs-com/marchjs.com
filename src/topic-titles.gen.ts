@@ -97,6 +97,7 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/navigation/thread-nav","İplik gezinme"],
   ["/navigation/section-timeline","Bölüm zaman çizelgesi"],
   ["/navigation/page-dots","Sayfa noktaları"],
+  ["/navigation/language-picker","Dil seçici"],
   ["/navigation/period-nav","Dönem gezinme"],
   ["/social/post-card","Gönderi kartı"],
   ["/social/feed","Akış"],

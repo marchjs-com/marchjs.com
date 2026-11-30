@@ -12,7 +12,7 @@ const sig: Record<string, Record<string, string>> = {
   "mockSocketServer": "function mockSocketServer(delay: () => number = () => 20): MockSocketServer",
   "reply": "const reply = (status: number, body?: unknown, headers?: Record<string, string>): MockReply =>",
   "rng": "function rng(seed = 1): () => number",
-  "sample": "function sample(s: Schema | undefined, doc: OpenApi, f: Fake, key = \"\", depth = 0): unknown"
+  "sample": "function sample(s: Schema | undefined, doc: OpenApi | undefined, f: Fake, key = \"\", depth = 0): unknown"
  },
  "march/sw": {
   "applyUpdate": "function applyUpdate(): void",

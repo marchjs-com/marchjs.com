@@ -14,3 +14,5 @@ export { ProblemsPanel } from "../problems-panel.tsx"
 export { QuickPick } from "../quick-pick.tsx"
 export { aiSystem, aiReference } from "../ai-reference.ts"
 export { DiffView, ConflictBar, exportZip, share, checkHooks, openLocal, OutlinePanel, changesFrom } from "./late-tools.tsx"
+// design mode (march/designer, with its canvas and palette)
+export { installDesigner } from "./designer.tsx"
