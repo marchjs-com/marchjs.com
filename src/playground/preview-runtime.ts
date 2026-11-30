@@ -238,6 +238,9 @@ const OWN_PARTS: Record<string, () => Promise<unknown>> = {
   "context-menu": () => import("march/components/overlays/context-menu"),
   "consent-banner": () => import("march/components/composite/consent-banner"),
   "theme-editor": () => import("march/components/composite/theme-editor"),
+  "flow-canvas": () => import("march/components/composite/flow-canvas"),
+  "flow-controls": () => import("march/components/composite/flow-controls"),
+  "flow-palette": () => import("march/components/composite/flow-palette"),
 };
 // the input mask subpaths, each read on its first import
 const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
@@ -246,8 +249,9 @@ const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/mask/validators", () => import("march/mask/validators")],
   ["march/behaviors/mask", () => import("march/behaviors/mask")],
 ];
-const loadOwn = (code: string): Promise<unknown> => Promise.all([...new Set([...code.matchAll(/from\s*["']march\/components\/([a-z][a-z0-9-]*)["']/g)].map((m) => m[1]!))]
-  .filter((f) => OWN_PARTS[f] && !(`march/components/${f}` in MODULES)).map((f) => OWN_PARTS[f]!().then((m) => { MODULES[`march/components/${f}`] = m })));
+// march/components/<name> or march/components/<category>/<name> (the package's own path): either loads the part by name
+const loadOwn = (code: string): Promise<unknown> => Promise.all([...new Map([...code.matchAll(/from\s*["'](march\/components\/(?:[a-z][a-z0-9-]*\/)?([a-z][a-z0-9-]*))["']/g)].map((m) => [m[1]!, m[2]!] as const))]
+  .filter(([spec, f]) => OWN_PARTS[f] && !(spec in MODULES)).map(([spec, f]) => OWN_PARTS[f]!().then((m) => { MODULES[spec] = m })));
 async function loadPacks(code: string): Promise<void> {
   // march/landing is not in the ui barrel (its own lazy chunk): loaded once, when the code imports it
   if (!MODULES["march/landing"] && /["']march\/landing["']/.test(code)) MODULES["march/landing"] = await import("march/landing");
@@ -278,6 +282,9 @@ async function loadPacks(code: string): Promise<void> {
   if (!MODULES["march/fx"] && /["']march\/fx["']/.test(code)) MODULES["march/fx"] = await import("march/fx");
   // march/app-ui (AppUI, the dock and its presets) the same way: a big module, only for the code that uses it
   if (!MODULES["march/app-ui"] && /["']march\/app-ui["']/.test(code)) MODULES["march/app-ui"] = await import("march/app-ui");
+  // text animations (split, wave, rise…) and their list with descriptions
+  if (!MODULES["march/motion/text"] && /["']march\/motion\/text["']/.test(code)) MODULES["march/motion/text"] = await import("march/motion/text");
+  if (!MODULES["march/motion/text/meta"] && /["']march\/motion\/text\/meta["']/.test(code)) MODULES["march/motion/text/meta"] = await import("march/motion/text/meta");
   if (/transition|animate|flip/i.test(code)) await import("march/motion/install");
   await loadOwn(code);
   const ids = [...new Set([...code.matchAll(/from\s*["']march\/icons\/([a-z][a-z0-9-]*)["']/g)].map((m) => m[1]!))]

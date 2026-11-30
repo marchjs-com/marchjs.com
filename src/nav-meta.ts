@@ -45,7 +45,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/seo": { desc: "Rota başına head, OG/Twitter, JSON-LD, prerender, sitemap", group: "Altyapı", icon: search },
   "/managers-a11y": { desc: "Katman, odak, kısayol, duyurucu, erişilebilirlik tercihleri, kısayol ipuçları", group: "Yöneticiler", icon: cpu },
   "/managers-env": { desc: "Yöneticiler: boşta, çevrimdışı eşitleme, cihaz, izin, konum, bildirim, sekme, kaydırma, oturum süresi, varlık", group: "Yöneticiler", icon: cpu },
-  "/web": { desc: "Hero, menü, fiyatlar, yorumlar, canlı akış, hikâye: web sitesi bileşenleri", group: "Web tasarım araçları", icon: layers },
+  "/web": { desc: "Hero, menü, fiyatlar, yorumlar, canlı akış, hikâye: web sitesi bileşenleri", group: "Web", icon: layers },
   "/sites": { desc: "Bileşenlerle kurulmuş tam uygulamalar: açılış sayfaları (yakında yönetim paneli, CRM, e-ticaret)", group: "Web tasarım araçları", icon: sparkles },
   "/language": { desc: "$ sinyaller, <For>, bind:, borular, sx, m: prop'ları, askılar", group: "İlk Adımlar", icon: code },
   "/flow": { desc: "Düğüm tabanlı akış: tuval, palet, çalıştır/duraklat/adım, zaman çizelgesi", group: "Karmaşık bileşenler", icon: activity },
@@ -57,7 +57,7 @@ export const PAGE_META: Record<string, PageMeta> = {
 /** Menu groups in order: getting started and foundations first, March's component categories (in the order of its
  *  data/components.json), then managers and infrastructure. A page's group must be one of these labels. */
 export const MENU_GROUPS: readonly string[] = ["İlk Adımlar", "Temel", "Yerleşim", "Tipografi", "Eylemler", "Formlar", "Veri gösterimi",
-  "Geri bildirim", "Katmanlar", "Gezinme", "Medya", "Hareket", "Sosyal", "Karmaşık bileşenler", "Web tasarım araçları", "Yöneticiler", "Altyapı"];
+  "Geri bildirim", "Katmanlar", "Gezinme", "Medya", "Hareket", "Sosyal", "Web", "Karmaşık bileşenler", "Web tasarım araçları", "Yöneticiler", "Altyapı"];
 
 /** A section of the showcase: the thin rail lists the sections, the side menu shows the groups of one section at a time. */
 export interface NavSection {
@@ -75,7 +75,7 @@ export interface NavSection {
 /** The one place that says which menu group belongs to which section (the groups themselves stay MENU_GROUPS). */
 export const SECTIONS: readonly NavSection[] = [
   { id: "start", label: "Başla", desc: "Kur, öğren, başvur.", icon: compass, groups: ["İlk Adımlar"] },
-  { id: "components", label: "Bileşenler", desc: "Arayüzün yapı taşları.", icon: grid, groups: ["Eylemler", "Formlar", "Veri gösterimi", "Geri bildirim", "Katmanlar", "Gezinme", "Medya", "Sosyal", "Tipografi"] },
+  { id: "components", label: "Bileşenler", desc: "Arayüzün yapı taşları.", icon: grid, groups: ["Eylemler", "Formlar", "Veri gösterimi", "Geri bildirim", "Katmanlar", "Gezinme", "Medya", "Sosyal", "Tipografi", "Web"] },
   { id: "look", label: "Görünüm", desc: "Tema, ikon, yerleşim.", icon: palette, groups: ["Temel", "Yerleşim"] },
   { id: "motion", label: "Hareket", desc: "Tek motor: animasyon, geçiş, efekt.", icon: activity, groups: ["Hareket"] },
   { id: "built", label: "Hazır yapılar", short: "Yapılar", desc: "Parçalardan kurulmuş bütünler.", icon: appWindow, groups: ["Karmaşık bileşenler", "Web tasarım araçları"] },
