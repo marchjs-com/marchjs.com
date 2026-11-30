@@ -49,7 +49,7 @@ const open = signal<readonly { path: string; pinned?: boolean; preview?: boolean
 const follow = signal(true)
 const bufVersion = signal(0)
 // the file-type editors (march/editors): built-in ones and the project's own *.editor.json form editors
-const editors = createRoot(() => projectEditors({ project: () => project(), version: () => bufVersion() }))
+const editors = createRoot(() => projectEditors({ project: () => project(), version: () => bufVersion(), frame: () => host.frame() }))
 /** Where each file's caret goes next (a problem, a search hit, a symbol). */
 const goTo = signal<Record<string, { from: number; to?: number }>>({})
 let dock: DockApi | undefined, kit: AppKit | undefined
@@ -818,6 +818,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     marchLanguagePlugin({ catalog: (): Promise<MarchCatalog> => fetch(appUrl("api/index.tr.json")).then((r) => r.json() as Promise<MarchCatalog>) }),
     viewersPlugin({ read: (path) => untrack(project)!.fs.readFile(path), binary: (path) => isBinaryPath(path) || !!untrack(project)?.buffers.get(path)?.binary, edit: (f) => { const t = kit?.fileTypes().find((x) => x.id !== "markdown" && (typeof x.match === "function" ? x.match("x.ts") : x.match.test("x.ts"))); return t ? t.mount(f) : null } }),
     editors.plugin,
+    editors.preview,
   ]
   hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: "Dosyaya git", group: "MarchIDE" })
   hotkeys.bind("mod+shift+f", () => { dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) }, { inInputs: true, description: "Projede ara", group: "MarchIDE" })

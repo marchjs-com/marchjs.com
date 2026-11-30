@@ -108,8 +108,9 @@ export function createBuilder(log: BuildLog) {
         b.onLoad({ filter: /.*/, namespace: "files" }, (a) => {
           const source = files[a.path];
           if (source === undefined) return { errors: [{ text: `Dosya yok: ${a.path}` }] };
-          // a stylesheet becomes a module that adopts it (constructed sheets: no <style>, nothing for the CSP to refuse)
-          if (/\.css$/.test(a.path)) return { contents: `const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(source)}); (globalThis.__marchSheets ??= []).push(s); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; export default s;`, loader: "js" };
+          // a stylesheet becomes a module that adopts it (constructed sheets: no <style>, nothing for the CSP to refuse);
+          // it is kept by its path too, so an editor can replace its rules in the running page without a rebuild
+          if (/\.css$/.test(a.path)) return { contents: `const s = new CSSStyleSheet(); s.replaceSync(${JSON.stringify(source)}); (globalThis.__marchSheets ??= []).push(s); (globalThis.__marchSheetsByPath ??= {})[${JSON.stringify(a.path.replace(/^\//, ""))}] = s; document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; export default s;`, loader: "js" };
           if (/\.json$/.test(a.path)) return { contents: source, loader: "json" };
           if (/\.(md|txt|svg)$/.test(a.path)) return { contents: source, loader: "text" };
           const t1 = performance.now();
