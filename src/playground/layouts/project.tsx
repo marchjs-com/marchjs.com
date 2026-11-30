@@ -10,7 +10,7 @@ import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup } from "march"
 import { appUrl } from "march/base"
 import { IconButton, Button, Menu, Spinner, Alert, Empty, Badge, CodeView, Terminal, toast, confirm, prompt, type TerminalApi, type MenuItem } from "march/ui"
-import { AppUI, AppPreview, definePlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
+import { AppUI, AppPreview, definePlugin, vaultPlugin, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
 import { Icon, files as filesIcon, search as searchIcon, gitBranch, list as listIcon, monitor, alertTriangle, terminal as terminalIcon, fileText, save, play, folder, packageBox, download, upload, plus, history, link, pin, refresh, server as hardDrive, database, x as xIcon, zap, rotateCcw } from "march/icons"
@@ -28,6 +28,7 @@ import { viewersPlugin } from "../project/viewers.tsx"
 import { projectShell } from "../project/terminal.ts"
 import { kindOf } from "../project/file-icons.ts"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
+import { installScm } from "../project/scm.tsx"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
 const stamp = (): string => new Date().toLocaleTimeString("tr-TR", { hour12: false })
@@ -567,6 +568,12 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   // an external change to a source file rebuilds (the disk, git, another tab)
   effect(() => { const c = project()?.lastExternal(); if (c && /\.(tsx?|jsx?|css|json)$/.test(c.path)) untrack(() => { print(`[${stamp()}] ↻ ${relative("/", c.path)} dışarıda değişti`, "info"); if (autoRun.peek()) scheduleBuild(250) }) })
   onCleanup(() => { clearTimeout(buildTimer); void runtime?.then(({ r }) => r.stop()) })
+  // Source Control (march/git): the "scm" activity, the explorer's git letters, the branch in the status bar
+  onCleanup(installScm({
+    project: () => project(), ctx, log: (text, tone) => print(`[${stamp()}] ${text}`, tone),
+    use: async (origin, label) => { if (await leaveOk()) await useProject(origin, label) },
+    vault: () => (kitReady(), kit?.service<{ vault: never }>("vault")?.vault ?? null),
+  }))
   // what tools/check-projects.mjs reads in a headless browser: the project's code files, opening one (its type check
   // starts), the problems, whether the app was drawn and its run error. Read only; nothing here changes the project.
   ;(globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck = {
@@ -583,6 +590,8 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
 
   const PLUGINS = [
     tabCommands,
+    // the user's encrypted vault: git tokens (GitHub) are kept there, never in the project
+    vaultPlugin({ panel: false }),
     typeScriptPlugin({ worker: appUrl("playground/ts-worker.js"), typescript: appUrl("playground/ts/typescript.js"), lib: appUrl("playground/ts/"),
       // the project's other files, so an import of ./data/x.ts is known (read once when the service starts)
       env: async () => { const p = untrack(project); const out: Record<string, string> = { "/march-project-assets.d.ts": ASSET_TYPES }; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
