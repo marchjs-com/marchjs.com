@@ -10,10 +10,10 @@ import { appUrl } from "march/base";
 import { AppUI, AppPreview, codeEditorPlugin, marchLanguagePlugin, row, tabs, type AppPanel, type Preset, type MarchCatalog } from "march/app-ui";
 import { fileText, monitor } from "march/icons";
 import { createBuilder } from "./build.ts";
+import { createPreviewHost, type Runtime } from "./preview-host.tsx";
 import type { IdeLayout } from "./ide.ts";
 
 export interface ExampleFile { name: string; code: string }
-type Runtime = { run(code: string, el: HTMLElement): Promise<string[]>; stop(): void }
 type Frame = { r: Runtime; root: HTMLElement; win: Window & typeof globalThis }
 
 const ext = (name: string): string => name.slice(name.lastIndexOf(".") + 1).toLowerCase()
@@ -42,23 +42,18 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const status = signal<{ text: string; error?: boolean } | null>({ text: "Derleniyor…" })
   // the preview frame, in the preview pane's host once the pane is drawn
   const host = signal<HTMLElement | null>(null)
-  let runtime: Promise<Frame> | null = null
-  const loadRuntime = (el: HTMLElement): Promise<Frame> => (runtime ??= new Promise((done) => {
-    const frame = document.createElement("iframe")
-    frame.className = "sc-pv-frame"
-    frame.title = `${props.label}: önizleme`
-    frame.src = appUrl("playground/preview.html")
-    const look = (): void => {
-      const win = frame.contentWindow as (Window & { __marchRuntime?: Runtime }) | null
-      const root = win?.document.querySelector<HTMLElement>(".sc-pv-root")
-      if (win?.__marchRuntime && root) done({ r: win.__marchRuntime, root, win: win as Window & typeof globalThis }); else setTimeout(look, 40)
-    }
-    frame.addEventListener("load", look, { once: true })
-    el.append(frame)
-  }))
+  // the preview frame: the shared preview host (preview-host.tsx), only in this example's pane (never off screen)
+  let sheet: CSSStyleSheet | null = null
+  const previewHost = createPreviewHost({ title: `${props.label}: önizleme`, offscreen: false, idle: 0, onReload: () => { sheet = null; void draw() } })
+  const loadRuntime = async (el: HTMLElement): Promise<Frame> => {
+    previewHost.attach(el)
+    const r = await previewHost.runtime(), root = previewHost.root(), win = previewHost.frame()?.contentWindow as (Window & typeof globalThis) | null
+    if (!root || !win) throw new Error("önizleme hazır değil")
+    return { r, root, win }
+  }
   let timer: ReturnType<typeof setTimeout> | undefined, alive = true
   const seen = signal(false)
-  onCleanup(() => { alive = false; clearTimeout(timer); void runtime?.then(({ r }) => r.stop()) })
+  onCleanup(() => { alive = false; clearTimeout(timer); previewHost.dispose() })
   const draw = async (): Promise<void> => {
     const el = host.peek()
     if (!el) return
@@ -76,7 +71,6 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   }
   // the .css files: one stylesheet in the frame (constructed: no <style> element, so the page's CSP allows it), its text
   // the files' texts in order; a stylesheet edit applies at once, without a build
-  let sheet: CSSStyleSheet | null = null
   const cssText = (): string => [...texts].filter(([name]) => ext(name) === "css").map(([, t]) => t()).join("\n")
   const styles = (win: Window & typeof globalThis): void => {
     const doc = win.document

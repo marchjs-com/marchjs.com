@@ -29,14 +29,13 @@ import { IDE_PAGES } from "../ide-pages.ts";
 import { ExtensionsPanel, extensionOptions, extensionSpec, withExtensionSuggestions, NO_EXT, type ExtInfo, type OwnProp } from "../extensions-tab.tsx";
 import { CORE_PROPS } from "../prop-suggest.ts";
 import { ProblemsPanel, lineColOf, type IdeProblem } from "../problems-panel.tsx";
-import type { ConsoleEvent } from "../preview-runtime.ts";
 import { QuickPick, type PickItem } from "../quick-pick.tsx";
 import { parseSourceMap, originalAt, blobFrames, type SourceMap } from "../source-map.ts";
 import { BundlePanel, marchImports, type ExportSizes, type MarchImport } from "../bundle-panel.tsx";
 import { ReactivityPanel, parseProbeName, type ReactRow } from "../reactivity-panel.tsx";
 import type { Probe, TestResult } from "../preview-runtime.ts";
 import { TestsPanel, isTestFile, type TestRun } from "../tests-panel.tsx";
-import { capturePicture, startRecording } from "../capture.ts";
+import { createPreviewHost, createTestRuntime, createConsole, createRunErrors, CaptureTools, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Runtime, type Tone as IdeTone } from "../preview-host.tsx";
 import { aiIndex, aiDetails, marchNamesIn } from "../ai-reference.ts";
 import { hotkeys } from "march/managers";
 
@@ -1035,7 +1034,7 @@ const parse = (text: string): { ok: true; value: unknown } | { ok: false } => { 
 const KIND_TONE: Record<string, "info" | "success" | "neutral" | "warn"> = { signal: "info", computed: "success", const: "neutral", let: "warn" }
 /** A constant's new value, written into the code in place of the old one (the preview is built again). */
 const writeConst = (d: DataItem, text: string): void => { const f = files.get(active()); if (!f) return; const src = f.peek(); if (src.slice(d.from, d.to) === d.init) { f.set(src.slice(0, d.from) + text + src.slice(d.to)); saveFiles(active()) } }
-const setLive = (name: string, value: unknown): void => { void runtime?.then((r) => r.setData(name, value)); print(`[${stamp()}] ⇢ ${name} = ${short(value)}`, "info") }
+const setLive = (name: string, value: unknown): void => { void host.pending()?.then((r) => r.setData(name, value)); print(`[${stamp()}] ⇢ ${name} = ${short(value)}`, "info") }
 const dataRow = (d: DataItem) => {
   let draft = d.kind === "signal" ? json(untrack(liveData)[d.name]) : d.init, more = ""
   const commit = (): void => {
@@ -1066,7 +1065,7 @@ const stateRow = (s: StateRow) => {
     if (draft === null) return
     const p = parse(draft)
     if (!p.ok) { print(`[${stamp()}] ✖ ${s.name}: geçerli bir JSON değil`, "error"); return }
-    void runtime?.then((r) => { if (!r.setProbe(s.id, p.value)) print(`[${stamp()}] ✖ ${s.name} artık önizlemede yok`, "warn") })
+    void host.pending()?.then((r) => { if (!r.setProbe(s.id, p.value)) print(`[${stamp()}] ✖ ${s.name} artık önizlemede yok`, "warn") })
     print(`[${stamp()}] ⇢ ${s.name} = ${short(p.value)}`, "info")
     draft = null
   }
@@ -1093,45 +1092,12 @@ const dataPanel = () => <div class="sc-data">
     : null)}
 </div>
 
-// the build: its steps go to the Console (lines written before the Console is there wait for it)
-let consoleApi: TerminalApi | null = null
-const waiting: [string, Parameters<TerminalApi["print"]>[1]][] = []
-type Tone = "success" | "warn" | "error" | "info" | "muted"
-const print = (text: string, tone?: Tone) => { if (consoleApi) consoleApi.print(text, { tone }); else waiting.push([text, { tone }]) }
-/** A node in the Console (a table). */
-const printNode = (node: unknown) => { if (consoleApi) consoleApi.print(node); else waiting.push([node as string, {}]) }
+// the build's steps and the preview code's console: the Console every workspace shares (preview-host.tsx); an
+// uncaught error of the code also opens the run-error box over the preview
+type Tone = IdeTone
+const ideConsole = createConsole({ onUncaught: (e) => runErrors.show(e) })
+const print = (text: string, tone?: Tone) => ideConsole.print(text, tone)
 const builder = createBuilder(print)
-const stamp = () => new Date().toLocaleTimeString("tr-TR", { hour12: false })
-// a console call's arguments as the Console writes them: a text as it is, an error with its message, the rest as JSON
-const CONSOLE_TONE: Record<string, Tone | undefined> = { log: undefined, debug: "muted", info: "info", warn: "warn", error: "error" }
-/** One console event of the preview's code in the Console: a line (indented by its group), a table, a clear. */
-const showConsole = (e: ConsoleEvent): void => {
-  if (e.kind === "clear") { consoleApi?.clear(); print(`[${stamp()}] Konsol temizlendi (console.clear)`, "muted"); return }
-  if (e.kind === "error" && e.uncaught) showRunError(e.args[0])
-  const pad = "  ".repeat(e.depth)
-  if (e.kind === "table") { print(`${pad}[${stamp()}] console.table`, "muted"); printNode(consoleTable(e.data, e.columns)); return }
-  print(`${pad}[${stamp()}] ${e.args.map(consoleText).join(" ")}`.replace(/\n/g, `\n${pad}`), CONSOLE_TONE[e.kind])
-}
-/** console.table's data as a table: a row per item (an array's index, an object's key), a column per key (or "Değer"). */
-const consoleTable = (data: unknown, only?: readonly string[]): HTMLElement => {
-  const rows: [string, unknown][] = Array.isArray(data) ? data.map((v, i) => [String(i), v]) : data && typeof data === "object" ? Object.entries(data as Record<string, unknown>) : [["0", data]]
-  const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
-  const keys = only ?? [...new Set(rows.flatMap(([, v]) => (isObj(v) ? Object.keys(v) : Array.isArray(v) ? v.map((_, i) => String(i)) : [])))]
-  const plain = rows.some(([, v]) => !isObj(v) && !Array.isArray(v))
-  const cell = (v: unknown, k: string): string => (isObj(v) || Array.isArray(v) ? (k in (v as object) ? consoleText((v as Record<string, unknown>)[k]) : "") : "")
-  const table = <table class="sc-console-table">
-    <thead><tr><th>(indeks)</th>{keys.map((k) => <th>{k}</th>)}{plain ? <th>Değer</th> : null}</tr></thead>
-    <tbody>{rows.slice(0, 200).map(([i, v]) => <tr><th>{i}</th>{keys.map((k) => <td>{cell(v, k)}</td>)}{plain ? <td>{isObj(v) || Array.isArray(v) ? "" : consoleText(v)}</td> : null}</tr>)}</tbody>
-  </table>
-  return table as HTMLElement
-}
-const consoleText = (v: unknown): string => {
-  if (typeof v === "string") return v
-  if (isError(v)) return `${v.name}: ${v.message}`
-  if (typeof v === "function") return `ƒ ${v.name || "anonim"}()`
-  if (isNode(v)) return `<${(v as Element).tagName?.toLowerCase() ?? v.nodeName}>`
-  try { const j = JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? `${x}n` : x)); return j === undefined ? String(v) : j.length > 500 ? `${j.slice(0, 499)}…` : j } catch { return String(v) }
-}
 /** The build the preview drew last: its files open in a dialog (the Console's button, the Terminal's `output`). */
 const lastBuild = signal<BuildResult | null>(null)
 /** The file the last build was made from (its languages go with it); the workspace's id (the page it came from). */
@@ -1179,18 +1145,13 @@ const showOutput = async (): Promise<boolean> => {
 }
 // the Console shows one build: its output, and (the globe) its languages: the texts it found and their translations
 const consoleLangs = signal(false)
-const consolePanel = () => <div class="sc-console-box" class:is-langs={consoleLangs()}>
-  <Terminal readonly scheme="dark" height="100%" label="Derleme çıktısı" class="sc-console"
-    ref={(api: TerminalApi) => { consoleApi = api; for (const [t, o] of waiting.splice(0)) api.print(t, o) }} />
-  {() => (consoleLangs() ? <div class="sc-console-langs">{langPanel()}</div> : null)}
-  <div class="sc-console-tools">
+const consolePanel = () => ideConsole.Panel({ side: () => (consoleLangs() ? langPanel() : null), tools: <>
     <Segmented size="sm" class="sc-build-mode" aria-label="Derleme türü" value={buildMode()} onChange={(v: unknown) => setBuildMode(v === "release" ? "release" : "debug")}
       options={[{ value: "debug", label: "Debug", hint: "Kaynak yerleri ve adlar derlemede: Alt+tık, Tepki, hata satırları" }, { value: "release", label: "Release", hint: "Dosya adı, kaynak yeri, hata ayıklama bilgisi yok; küçültülmüş" }]} />
     <IconButton icon={globe} size="sm" variant="raised" pressed={consoleLangs()} disabled={!lastBuild()}
       label={consoleLangs() ? "Derleme çıktısına dön" : "Son derlemenin dilleri"} onClick={() => consoleLangs.set(!consoleLangs())} />
     <Button size="xs" variant="secondary" icon={history} class="sc-console-out" disabled={() => !lastBuild()} onClick={() => void showOutput()}>Son derlemeyi göster</Button>
-  </div>
-</div>
+  </> })
 // Terminal: the playground's command line (no shell: March is built here in the browser and exported, never
 // installed from npm). Its commands work on the component in work (props, events, the preview's language and theme,
 // a build, an accessibility check, the size of the build); a line that names no command is JavaScript, run in the
@@ -1250,14 +1211,9 @@ const buildNow = async () => {
   return r
 }
 const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system")
-// the preview runs in its frame: the device values and the network speed of the preview toolbar apply to the frame's
+
 // calls only, never to the page around it. The frame has its own fetch wrapper (its state is the page's) and reads the
 // device's values from the page while it counts itself in (__marchPreviewCall: preview-share.ts)
-const previewScope = (): boolean => ((globalThis as { __marchPreviewCall?: number }).__marchPreviewCall ?? 0) > 0
-/** An Error, also one of the frame's (another realm: instanceof Error is false for it). */
-const isError = (v: unknown): v is Error => v instanceof Error || (!!v && typeof v === "object" && typeof (v as Error).message === "string" && typeof (v as Error).name === "string" && "stack" in v)
-/** A DOM node, also one of the frame's. */
-const isNode = (v: unknown): v is Node => !!v && typeof v === "object" && typeof (v as Node).nodeType === "number" && typeof (v as Node).nodeName === "string"
 const isElement = (v: unknown): v is Element => isNode(v) && v.nodeType === 1
 /** The element the chosen component draws in the preview (an HTML tag of the tree: its first one). */
 const chosenEl = (): HTMLElement | null => {
@@ -1440,8 +1396,9 @@ const COMMANDS: Record<string, TerminalCommand> = {
 }
 /** A line that names no command: JavaScript, run in the preview. */
 const evalLine = async (line: string, io: TerminalIO): Promise<void> => {
-  if (!runtime || !previewEl) { io.error("Önizleme henüz çizilmedi"); return }
-  const r = await runtime
+  const pending = host.pending()
+  if (!pending || !previewEl) { io.error("Önizleme henüz çizilmedi"); return }
+  const r = await pending
   // stopped in the debugger: the names in scope at that step come first (their values then)
   const dbg = debugSvc.peek(), at = dbg && dbg.session.state() === "paused" ? dbg.session.scope() : null
   if (at) io.print(`🐞 ${dbg!.session.shown()?.fn ?? ""} kapsamında`, { tone: "muted" })
@@ -1613,128 +1570,32 @@ const instanceProps = (): Record<string, Record<string, unknown>> => Object.from
 const pvRoot = signal<HTMLElement | null>(null)
 type Parts = Record<string, Record<string, unknown>>
 let tsSvc: TypeScriptService | null = null
-type Runtime = { loadTheme(id: string): Promise<boolean>; extensionInfo(names: readonly string[]): ExtInfo; setHost(host: { instrument?: (files: Record<string, string>) => Promise<{ files: Record<string, string>; metas: unknown[] }> }): void; untrack<T>(fn: () => T): T; evaluate(line: string, scope?: Record<string, unknown>): Promise<unknown>; run(code: string, el: HTMLElement, props?: Record<string, Record<string, unknown>>, parts?: Record<string, Parts>): Promise<string[]>; setProps(props: Record<string, Record<string, unknown>>, parts?: Record<string, Parts>): void; stop(): void; onData(cb: (values: Record<string, unknown>) => void): void; setData(name: string, value: unknown): void; setLanguage(code: string | null, dict: Record<string, string> | null): void; onTree(cb: () => void): void; onConsole(cb: (e: ConsoleEvent) => void): void; sourceAt(node: Node | null): { file: string; line: number } | null; onProbes(cb: (p: Probe[], dom: [string, number][]) => void, root: Element): void; resetProbes(): void; runTests(code: string): Promise<TestResult[]>; elementsAt(root: Element, file: string, line: number): Element[]; componentTree(): LiveItem[]; highlight(id: number): void; instanceAt(node: Node | null): number; setInstanceProps(map: Record<string, Record<string, unknown>>): void; setProbe(id: number, value: unknown): boolean }
-let runtime: Promise<Runtime> | null = null, runtimeNow: Runtime | null = null
-// the frame: in the preview panel (previewReady), or, while no panel shows the preview, in a box off screen (the tests
-// and the Terminal run in it all the same)
-let frame: HTMLIFrameElement | null = null, frameWait: ((f: HTMLIFrameElement) => void) | null = null
-let offscreen: HTMLElement | null = null
+// the preview frame and its runtime: the shared preview host (preview-host.tsx), in the preview panel or, while no
+// panel shows the preview, off screen (the tests and the Terminal run in it all the same)
+let runtimeNow: Runtime | null = null
 /** The runtime is gone: its frame was taken away, replaced or loaded again (a panel moved in the page reloads it). */
-const dropRuntime = (): void => { runtime = null; runtimeNow = null; previewEl = null; pvRoot.set(null); probing = null; litNow = [] }
-/** A new frame in `host` (the last one goes): the preview is drawn in it again. */
-const newFrame = (host: HTMLElement): void => {
-  const old = frame
-  const f = document.createElement("iframe")
-  f.className = "sc-pv-frame"
-  f.title = "Önizleme"
-  // the audio examples may ask for the microphone (opt-in, a button in the example): the frame may pass it on
-  f.allow = "microphone"
-  f.src = appUrl("playground/preview.html")
-  frame = f
-  dropRuntime()
-  // loaded again (moved in the page: the browser reloads a moved frame): a new runtime, the last preview drawn again
-  let loads = 0
-  f.addEventListener("load", () => { if (frame !== f || ++loads === 1) return; dropRuntime(); if (lastCode) void render(lastCode) })
-  host.append(f)
-  old?.remove()
-  if (old && offscreen && !offscreen.contains(f)) { offscreen.remove(); offscreen = null }
-  frameWait?.(f); frameWait = null
-  if (old && lastCode) void render(lastCode)
-}
-/** A frame's runtime once it is there (window.__marchRuntime: preview-frame.ts sets it when everything has loaded); null
- * when the frame is no longer wanted meanwhile. */
-const runtimeIn = async (f: HTMLIFrameElement, wanted: () => boolean): Promise<{ r: Runtime; root: HTMLElement } | null> => {
-  for (;;) {
-    if (!wanted()) return null
-    const win = f.contentWindow as (Window & { __marchRuntime?: Runtime }) | null
-    const root = win?.document.querySelector<HTMLElement>(".sc-pv-root")
-    if (win?.__marchRuntime && root) return { r: win.__marchRuntime, root }
-    await new Promise((res) => setTimeout(res, 40))
-  }
-}
-const frameRuntime = (f: HTMLIFrameElement) => runtimeIn(f, () => frame === f)
-/** A box for a frame nobody looks at: fixed off screen, as the tests' box always was (March skips the motion of what is
- * off screen, so a list's leaving rows are gone at once, as the tests expect). */
-const hiddenBox = (w: number, h: number): HTMLElement => {
-  const box = document.body.appendChild(document.createElement("div"))
-  // (not inert: a test moves the focus inside its frame)
-  box.setAttribute("aria-hidden", "true")
-  for (const [k, v] of [["position", "fixed"], ["inset-block-start", "0"], ["inset-inline-start", "-10000px"],["inline-size", `${w}px`], ["block-size", `${h}px`], ["opacity", "0"], ["pointer-events", "none"], ["z-index", "-1"], ["overflow", "hidden"]] as const) box.style.setProperty(k, v)
-  return box
-}
-// the tests run in a frame of their own at a desktop's size: what they see (a media query, a menu that turns into a
-// drawer on a narrow screen) never depends on the preview panel's width or its device, and they never touch the preview
-let testFrame: HTMLIFrameElement | null = null, testRuntime: Promise<Runtime> | null = null
-const loadTestRuntime = (): Promise<Runtime> => {
-  if (testRuntime && testFrame?.isConnected) return testRuntime
-  testFrame?.parentElement?.remove()
-  const f = document.createElement("iframe")
-  f.className = "sc-pv-frame"
-  f.title = "Testler"
-  f.tabIndex = -1
-  f.src = appUrl("playground/preview.html")
-  hiddenBox(1280, 800).append(f)
-  testFrame = f
-  return (testRuntime = (async () => {
-    const got = await runtimeIn(f, () => testFrame === f)
-    if (!got) return loadTestRuntime()
-    // what a test logs goes to the Console too
-    got.r.onConsole(showConsole)
-    return got.r
-  })())
-}
-const loadRuntime = (): Promise<Runtime> => (runtime ??= (async () => {
-  // a big module: fetched and run in a free moment, not in the middle of the page's first paints
-  await idle(800)
-  for (;;) {
-    let f = frame
-    if (!f) {
-      // no preview panel yet: a moment for it, else the box off screen
-      const t = setTimeout(() => { if (frame) return; offscreen = hiddenBox(800, 600); newFrame(offscreen) }, 3000)
-      f = await new Promise<HTMLIFrameElement>((res) => { frameWait = res })
-      clearTimeout(t)
-    }
-    const got = await frameRuntime(f)
-    if (!got) continue
-    const { r, root } = got
+const dropRuntime = (): void => { runtimeNow = null; previewEl = null; pvRoot.set(null); probing = null; litNow = [] }
+const host = createPreviewHost({
+  title: "Önizleme",
+  onReload: () => { dropRuntime(); if (lastCode) void render(lastCode) },
+  onReady: (r, root) => {
     previewEl = root
     pvRoot.set(root)
     watchPreview(root)
     r.onData((values) => liveData.set(values))
     r.onTree(() => liveTree.set(r.componentTree()))
     // the code's console.log / warn / error… in the Console, each with its time
-    r.onConsole(showConsole)
+    r.onConsole(ideConsole.show)
     // import { instrument, run } from "march/playground": the code's own debugging, with the page's TypeScript worker
     r.setHost({ instrument: (files) => (tsSvc ? tsSvc.instrument(files) : Promise.reject(new Error("TypeScript yok"))) })
     runtimeNow = r
-    // the language already chosen (the browser's, picked before the runtime was there), the instances' own values, the look
+    // the language already chosen (the browser's, picked before the runtime was there), the instances' own values
     untrack(() => { const code = previewLang(); r.setLanguage(code || null, code ? langFile(code) : null); r.setInstanceProps(instanceProps()) })
-    syncLook()
-    return r
-  }
-})())
-// the frame's look follows the preview toolbar (AppPreview's stage: data-m-theme, data-theme; its accent box:
-// data-m-accent) over the page's own (its <html>: theme, mode, accent, language): the frame's <html> takes them and
-// loads its theme's stylesheet
-let lookWatch: MutationObserver | null = null
-const syncLook = (): void => {
-  const f = frame, html = f?.contentDocument?.documentElement, r = runtimeNow
-  if (!f || !html || !r) return
-  const page = document.documentElement, stage = f.closest(".m-app-pv-stage"), box = f.closest(".m-app-pv-accent")
-  const want: Record<string, string> = {}
-  for (const a of page.attributes) if (a.name.startsWith("data-") || a.name === "lang" || a.name === "dir") want[a.name] = a.value
-  for (const k of ["data-m-theme", "data-theme"]) { const v = stage?.getAttribute(k); if (v) want[k] = v }
-  const accent = box?.getAttribute("data-m-accent")
-  if (accent) want["data-m-accent"] = accent
-  for (const a of [...html.attributes]) if (!(a.name in want)) html.removeAttribute(a.name)
-  for (const [k, v] of Object.entries(want)) if (html.getAttribute(k) !== v) html.setAttribute(k, v)
-  // what the page sets inline on its <html> (a custom accent's colours): through the CSSOM (the CSP refuses style="")
-  if (html.style.cssText !== page.style.cssText) html.style.cssText = page.style.cssText
-  if (want["data-m-theme"]) void r.loadTheme(want["data-m-theme"])
-  lookWatch?.disconnect()
-  lookWatch = new MutationObserver(syncLook)
-  for (const el of [page, stage, box]) if (el) lookWatch.observe(el, { attributes: true })
-}
+  },
+})
+const loadRuntime = (): Promise<Runtime> => host.runtime()
+// the tests run in a frame of their own at a desktop's size (what they log goes to the Console too)
+const loadTestRuntime = createTestRuntime((e) => ideConsole.show(e))
 /** What the code's extensions are and did (the Extensions tab, Properties, suggestions): read from the preview's March. */
 const readExtensions = (): void => { if (runtimeNow) extInfo.set(runtimeNow.extensionInfo(untrack(inTree))) }
 /** Each cell's first element: the tag its component draws. */
@@ -1748,7 +1609,7 @@ let lastCode = ""
 /** The preview has drawn (the "Derleniyor…" cover goes). */
 const drawn = signal(false)
 // the preview panel's box: the frame goes in it (a box drawn again, the panel docked elsewhere: a new frame there)
-const previewReady = (host: HTMLElement): void => { if (!frame || !host.contains(frame)) newFrame(host) }
+const previewReady = (box: HTMLElement): void => host.attach(box)
 /** The frame's root: what the preview draws answers the IDE (focus, Alt+click). */
 const watchPreview = (el: HTMLElement): void => {
   // what takes focus in the preview is chosen in the Hierarchy (and its Properties show)
@@ -1792,39 +1653,18 @@ document.addEventListener("selectionchange", outlineCaretLine)
 // an error the preview's code throws (as it runs, or later: an event handler, a promise): a box over the preview with
 // the message and the code's places it came through (the bundle's stack mapped back by the build's source map); a place
 // opens its file at that line. The next good run takes the box away.
-const pvError = signal<{ title: string; frames: { file: string; line: number; fn: string }[] } | null>(null)
-let mapFor: { build: unknown; map: SourceMap | null } | null = null
-const showRunError = (err: unknown): void => {
-  const e = err as Error | undefined, b = untrack(lastBuild)
-  if (b && mapFor?.build !== b) mapFor = { build: b, map: b.map ? parseSourceMap(b.map) : null }
-  const sm = mapFor?.map ?? null, seen = new Set<string>()
-  const frames = blobFrames(String(e?.stack ?? "")).flatMap((f) => {
-    const o = sm ? originalAt(sm, f.line, f.column) : null
-    const file = o?.source.replace(/^files:/, "")
-    if (!o || !file || !files.has(file) || seen.has(`${file}:${o.line}`)) return []
-    seen.add(`${file}:${o.line}`)
-    return [{ file, line: o.line, fn: f.fn }]
-  }).slice(0, 6)
-  pvError.set({ title: isError(e) ? `${e.name}: ${e.message}` : String(err), frames })
-}
+const runErrors = createRunErrors({ map: () => untrack(lastBuild)?.map, has: (f) => files.has(f), go: (f, line) => goToLine(f, line) })
+const showRunError = (err: unknown): void => runErrors.show(err)
 /** A place of the error: its file in front, the caret at the line's start. */
 const goToLine = (file: string, line: number): void => {
   const text = files.get(file)?.peek() ?? "", lines = text.split("\n")
   let at = 0; for (let i = 0; i < line - 1 && i < lines.length; i++) at += lines[i]!.length + 1
   debugTab(file); goTo.set({ ...goTo.peek(), [file]: { from: at, to: at + (lines[line - 1]?.length ?? 0) } })
 }
-const errorBox = () => (pvError()
-  ? <div class="sc-pv-error" role="alert">
-      <div class="sc-pv-error-head"><b>Çalışma hatası</b><IconButton icon={xIcon} size="sm" variant="ghost" label="Kapat" onClick={() => pvError.set(null)} /></div>
-      <pre class="sc-pv-error-msg">{pvError()!.title}</pre>
-      {pvError()!.frames.length
-        ? <ul class="sc-pv-error-frames">{pvError()!.frames.map((f) => <li><button type="button" on:click={() => goToLine(f.file, f.line)}>
-            <span class="sc-pv-error-at">{`${f.file}:${f.line}`}</span>{f.fn ? <span class="m-muted">{f.fn}</span> : null}
-          </button></li>)}</ul>
-        : <p class="m-muted">Hatanın kodda geçtiği yer bulunamadı; ayrıntı Konsol'da.</p>}
-    </div>
-  : null)
+const errorBox = () => runErrors.Box()
 // the Tepki tab: the code's signals, effects and computeds counted, the DOM updates by line (the preview runtime's probes)
+// the build whose source map names the probes' places (parsed once per build)
+let mapFor: { build: unknown; map: SourceMap | null } | null = null
 const reactRows = signal<ReactRow[]>([])
 const reactDom = signal<[string, number][]>([])
 let probing: HTMLElement | null = null
@@ -1855,7 +1695,7 @@ const markReady = (): void => { const id = readyFor; if (id === null) return; re
 async function render(code: string): Promise<void> {
   lastCode = code
   const t0 = performance.now(), g = gen
-  pvError.set(null)
+  runErrors.clear()
   try {
     const rt = await loadRuntime()
     // a newer build, or a page left meanwhile, draws its own
@@ -1878,26 +1718,8 @@ async function render(code: string): Promise<void> {
     showRunError(e)
   }
 }
-// the preview's picture and recording (the browser asks to share the tab first; the file is saved, nothing is sent)
-const recording = signal<{ stop(): void } | null>(null)
-const pvBox = (): Element | null => frame?.closest(".m-app-pv-stage") ?? frame
-const snap = async (): Promise<void> => {
-  const el = pvBox(); if (!el) return
-  if (!(await capturePicture(el, `${active().replace(/\.[^.]+$/, "")}-onizleme`))) print(`[${stamp()}] Ekran görüntüsü alınamadı (sekmeyi paylaşmaya izin verilmedi ya da tarayıcı desteklemiyor)`, "warn")
-}
-const toggleRecord = async (): Promise<void> => {
-  const cur = recording.peek()
-  if (cur) { cur.stop(); return }
-  const el = pvBox(); if (!el) return
-  const r = await startRecording(el, `${active().replace(/\.[^.]+$/, "")}-kayit`, () => recording.set(null))
-  if (r) { recording.set(r); print(`[${stamp()}] ⏺ Önizleme kaydediliyor: durdurmak için kayıt düğmesine bas`, "info") }
-  else print(`[${stamp()}] Kayıt başlatılamadı (sekmeyi paylaşmaya izin verilmedi ya da tarayıcı desteklemiyor)`, "warn")
-}
-const captureTools = () => <>
-  <IconButton icon={image} size="sm" variant="ghost" label="Önizlemenin ekran görüntüsü (PNG)" onClick={() => void snap()} />
-  <IconButton icon={video} size="sm" variant={() => (recording() ? "solid" : "ghost")} pressed={() => !!recording()} label={() => (recording() ? "Kaydı durdur ve kaydet (WebM)" : "Önizlemeyi kaydet (WebM)")} onClick={() => void toggleRecord()} />
-</>
-const preview = () => <AppPreview tools={captureTools()} toolbar={{ theme: true, accent: true, mode: true, language: true, fullscreen: true, device: true, network: true }} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={languageList}>
+const captureTools = () => <CaptureTools host={host} name={() => active().replace(/\.[^.]+$/, "")} say={(text, tone) => print(`[${stamp()}] ${text}`, tone)} />
+const preview = () => <AppPreview tools={captureTools()} toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={languageList}>
   <div class="sc-pv-host" m:no-select ref={previewReady}>
     {() => (drawn() ? null : <div class="sc-playground-empty sc-pv-wait"><b>Önizleme</b><span>Derleniyor…</span></div>)}
   </div>
@@ -1978,14 +1800,13 @@ const useSources = (sources: readonly IdeSource[], page = ""): void => {
   // while the tabs change, nothing is remembered (the new files' tabs are not the old page's)
   tabsOf = ""; switching = true
   // another component: the Console starts empty (the last one's builds and logs are not this one's)
-  waiting.length = 0
-  consoleApi?.clear()
+  ideConsole.clear()
   // another component: Properties are not on an instance picked on the last page (the exportKey effect chooses its exported one)
   selectedInst.set(null); pickedId.set("")
   // no files (a page being left): the last preview goes too, its components disposed and the stage emptied
   if (!sources.length) {
-    lastCode = ""; pvError.set(null)
-    if (runtime) void runtime.then((rt) => rt.stop())
+    lastCode = ""; runErrors.clear()
+    void host.pending()?.then((rt) => rt.stop())
     previewEl?.replaceChildren()
   }
   const ids = sources.map((_, i) => `f${++gen}-${i}`)
@@ -2096,7 +1917,7 @@ const aiContext = () => {
   const ta = document.activeElement
   const selection = ta instanceof HTMLTextAreaElement && ta.classList.contains("m-ced-input") && ta.selectionEnd > ta.selectionStart ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : undefined
   const problems = allProblems().filter((p) => p.file === file).map((p) => `${p.file}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`)
-  const e = pvError()
+  const e = runErrors.current()
   return { file, code, selection, problems, error: e ? [e.title, ...e.frames.map((f) => `  at ${f.fn} (${f.file}:${f.line})`)].join("\n") : undefined }
 }
 /** A code block of the AI into a file: tests go into the open file's test file when there is one. */
@@ -2168,11 +1989,11 @@ export default function ComponentLayout(props: { ide: () => IdeJson; id: () => s
     scheduleBuild(350)
   })
   // the preview's language: its file, or the code's own texts
-  effect(() => { const code = previewLang(), file = code ? langFile(code) : null; void runtime?.then((r) => r.setLanguage(code || null, file)) })
+  effect(() => { const code = previewLang(), file = code ? langFile(code) : null; void host.pending()?.then((r) => r.setLanguage(code || null, file)) })
   // an instance's own values: given to that instance only (the runtime draws again)
-  effect(() => { const map = instanceProps(); void runtime?.then((r) => r.setInstanceProps(map)) })
+  effect(() => { const map = instanceProps(); void host.pending()?.then((r) => r.setInstanceProps(map)) })
   // a property changes: the rendered component takes it at once (no build)
-  effect(() => { const p = rootProps(), parts = partsNow(); void runtime?.then((r) => { r.setProps(p, parts); readTag(); readExtensions() }) })
+  effect(() => { const p = rootProps(), parts = partsNow(); void host.pending()?.then((r) => { r.setProps(p, parts); readTag(); readExtensions() }) })
   // HTML events chosen in Events: listened to on the preview, for the element each exported component draws
   effect(() => {
     // what is chosen is read first (so the effect follows it even before the preview is there)
@@ -2194,7 +2015,7 @@ export default function ComponentLayout(props: { ide: () => IdeJson; id: () => s
     })
     onCleanup(() => offs.forEach((off) => off()))
   })
-  onCleanup(() => { clearTimeout(timer); consoleApi = null; void runtime?.then((r) => r.stop()); lookWatch?.disconnect(); lookWatch = null })
+  onCleanup(() => { clearTimeout(timer); void host.pending()?.then((r) => r.stop()) })
   // Ctrl+P: the files; Ctrl+Shift+O: the named things of the file in front (TypeScript's), the caret goes to the one picked
   hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: "Dosyaya git", group: "MarchIDE" })
   hotkeys.bind("mod+shift+o", () => { void openSymbols() }, { inInputs: true, description: "Dosyadaki sembole git", group: "MarchIDE" })
