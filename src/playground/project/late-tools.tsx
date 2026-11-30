@@ -68,6 +68,13 @@ export function OutlinePanel(props: { items: () => readonly { name: string; kind
     : <Empty size="sm" title="Ana hat yok">Kod dosyası açınca işlevleri, bileşenleri ve türleri burada görürsün.</Empty>)}</div>
 }
 
+/** What changed in an example project against the example's files: "~ changed", "+ new", "− removed". */
+export async function changesFrom(p: Project, originals: ReadonlyMap<string, string>): Promise<string> {
+  const now = await p.sources({ typed: true }), changed: string[] = []
+  for (const [path, text] of originals) { const cur2 = now[path.slice(1)]; if (cur2 === undefined) changed.push(`− ${path.slice(1)}`); else if (cur2 !== text) changed.push(`~ ${path.slice(1)}`) }
+  for (const k of Object.keys(now)) if (!originals.has("/" + k)) changed.push(`+ ${k}`)
+  return `Örneğe göre ${changed.length} değişiklik${changed.length ? ":\n  " + changed.join("\n  ") : ""}`
+}
 /** Downloads the project as a zip. */
 export async function exportZip(p: Project): Promise<void> {
   const data = await p.exportZip()

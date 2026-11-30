@@ -377,13 +377,7 @@ const tabCommands = definePlugin({
     c.command({ id: "project.revert", title: "Dosyayı kaydedilmiş haline döndür", run: () => { const a = cur(); if (a) untrack(project)?.revert(a) } })
     c.command({ id: "project.compareSaved", title: "Kaydedilmiş hali ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; if (a && b) openDiff({ title: `${basename(a)}: kaydedilmiş ↔ şimdiki`, left: { path: a, text: untrack(b.saved) }, right: { path: a, text: untrack(b.text) } }) } })
     c.command({ id: "project.compareExample", title: "Örneğin aslı ile karşılaştır", run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; const o = a ? originals.get(a) : undefined; if (!a || !b) return; if (o === undefined) { toast("Bu dosya örnekte yok (sonradan eklendi)"); return } openDiff({ title: `${basename(a)}: örnek ↔ seninki`, left: { path: a, text: o }, right: { path: a, text: untrack(b.text) } }) } })
-    c.command({ id: "project.changes", title: "Örneğe göre değişen dosyalar", run: () => void (async () => {
-      const p = untrack(project); if (!p || p.origin !== "example") { toast("Bu bir örnek proje değil"); return }
-      const now = await p.sources({ typed: true }), changed: string[] = []
-      for (const [path, text] of originals) { const cur2 = now[path.slice(1)]; if (cur2 === undefined) changed.push(`− ${path.slice(1)}`); else if (cur2 !== text) changed.push(`~ ${path.slice(1)}`) }
-      for (const k of Object.keys(now)) if (!originals.has("/" + k)) changed.push(`+ ${k}`)
-      print(`[${stamp()}] Örneğe göre ${changed.length} değişiklik${changed.length ? ":\n  " + changed.join("\n  ") : ""}`, "info"); dock?.open("output")
-    })() })
+    c.command({ id: "project.changes", title: "Örneğe göre değişen dosyalar", run: () => void late().then(async (m) => { const p = untrack(project); if (!p || p.origin !== "example") { toast("Bu bir örnek proje değil"); return } print(`[${stamp()}] ${await m.changesFrom(p, originals)}`, "info"); dock?.open("output") }) })
     c.command({ id: "project.new", title: "Yeni proje…", run: () => void newProject() })
     c.command({ id: "project.openFolder", title: "Bilgisayardan klasör aç…", run: () => void openLocal() })
     c.command({ id: "project.importZip", title: "Zip içe aktar…", run: importZip })
