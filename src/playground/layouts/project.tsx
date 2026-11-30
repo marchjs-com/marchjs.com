@@ -173,7 +173,8 @@ const closeNow = async (path: string): Promise<boolean> => {
   const p = untrack(project), b = p?.buffers.get(path)
   if (b && untrack(b.text) !== untrack(b.saved)) {
     // three answers: save, don't save, or keep the tab (Vazgeç, Esc, ×): dismissing never throws the edits away
-    const answer = await openDialog<"save" | "discard" | "cancel">(() => <p class="m-dialog-msg">Kaydetmezsen değişiklikler gider.</p>, {
+    // (the call apart from its await: March's compiler before 0.3.1 awaited only the callee of `await f<T>(…)`)
+    const asked = openDialog<"save" | "discard" | "cancel">(() => <p class="m-dialog-msg">Kaydetmezsen değişiklikler gider.</p>, {
       size: "sm", role: "alertdialog", title: `${basename(path)} kaydedilsin mi?`, dismissValue: "cancel",
       footer: (close) => [
         <Button variant="ghost" onClick={() => close("cancel")}>Vazgeç</Button>,
@@ -181,6 +182,7 @@ const closeNow = async (path: string): Promise<boolean> => {
         <Button variant="primary" data-autofocus="" onClick={() => close("save")}>Kaydet</Button>,
       ],
     })
+    const answer = await asked
     print(`[${stamp()}] ${relative("/", path)}: ${answer === "save" ? "kaydedilip kapatılıyor" : answer === "discard" ? "kaydedilmeden kapatılıyor" : "açık kaldı (Vazgeç)"}`, "muted")
     if (answer === "cancel") return false
     if (answer === "save") { await saveFile(path); if (untrack(b.conflict)) return false } else p!.revert(path)

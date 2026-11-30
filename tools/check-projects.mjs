@@ -111,8 +111,10 @@ const t0 = performance.now();
 for (const name of names) {
   const route = `/ide/projects/${name}`, t1 = performance.now(), why = [];
   // each project starts as a first visit: the arrangement the user saves is shared by every project (one layout for
-  // the IDE), so the previous project's panel step must not decide what this one opens in
-  await b.ev(`(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("sc.march-project")) localStorage.removeItem(k) })()`);
+  // the IDE), so the previous project's panel step must not decide what this one opens in. The IDE is left first (the
+  // start page): an IDE still on screen writes its arrangement again after a change, after the clear
+  await b.send("Page.navigate", { url: `${b.base}/` }); await sleep(1200);
+  await b.ev(`(() => { for (const k of Object.keys(localStorage)) if (/^sc\\.(march-project|project\\.tabs)/.test(k)) localStorage.removeItem(k); return true })()`);
   const errsFrom = b.errs.length;
   await b.send("Page.navigate", { url: `${b.base}/?m-path=${encodeURIComponent(route)}` });
   if (!(await wait(`${C}?.ready()`, 40))) why.push("the project did not open");
