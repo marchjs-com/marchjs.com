@@ -506,11 +506,13 @@ const tabPanels = computed((): AppPanel[] => {
   const p = project()
   if (!p) return []
   bufVersion()
-  return open().filter((t) => p.buffers.has(t.path)).map((t): AppPanel => {
+  const list = open().filter((t) => p.buffers.has(t.path))
+  const first = list[0] ? panelId(list[0].path) : null
+  return list.map((t): AppPanel => {
     const b = p.buffers.get(t.path)!, k = kindOf(t.path)
     return {
       id: panelId(t.path), title: `${t.preview ? "◌ " : ""}${basename(t.path)}`, icon: t.pinned ? pin : k.icon as never, closable: !t.pinned,
-      dirty: () => b.text() !== b.saved(), place: { near: "preview" } as never,
+      dirty: () => b.text() !== b.saved(), place: editorPlace(panelId(t.path) === first ? null : first),
       content: () => <EditorHost path={t.path} />,
     }
   })
@@ -519,18 +521,22 @@ const activityPanels = computed((): AppPanel[] => activities().map((a) => ({ id:
 const diffPanels = computed((): AppPanel[] => diffs().map((d) => ({ id: d.id, title: d.title, icon: history, closable: true, content: () => <DiffView left={d.left} right={d.right} /> })))
 const allPanels = computed((): AppPanel[] => [...BASE.slice(0, 3), ...activityPanels(), ...tabPanels(), ...diffPanels(), ...BASE.slice(3)])
 
+// The default arrangement (also what "Reset layout" returns to): the Explorer / Search / Outline group at the left
+// (19 %), in the middle the editor tabs (75 %) over Output / Problems / Terminal / Source Control (25 %, Output in
+// front), the app's preview alone at the right (40 %). The editors have no group of their own in the tree: the first
+// file opened goes above "output" (editorPlace), the next ones join it, so the middle column is right whatever opens.
+const BOTTOM = ["output", "problems", "terminal", "act:scm"]
+const SIDE = ["explorer", "search", "outline"]
 const PRESETS: Record<string, Preset> = {
   main: {
     title: "Proje",
-    tree: () => row(
-      [0.2, tabs(["explorer", "search", "outline"])],
-      [0.42, col([0.72, tabs(["~editors"])], [0.28, tabs(["problems", "output", "terminal"])])],
-      [0.38, tabs(["preview"])],
-    ),
+    tree: () => row([0.19, tabs(SIDE)], [0.41, tabs(BOTTOM, { active: "output" })], [0.4, tabs(["preview"])]),
   },
-  code: { title: "Yalnız kod", tree: () => row([0.2, tabs(["explorer", "search", "outline"])], [0.8, col([0.75, tabs(["~editors"])], [0.25, tabs(["problems", "output", "terminal"], { collapsed: true })])]) },
-  preview: { title: "Önizleme büyük", tree: () => row([0.16, tabs(["explorer", "search", "outline"], { collapsed: true })], [0.34, tabs(["~editors"])], [0.5, col([0.8, tabs(["preview"])], [0.2, tabs(["problems", "output", "terminal"])])]) },
+  code: { title: "Yalnız kod", tree: () => row([0.2, tabs(SIDE)], [0.8, tabs(BOTTOM, { active: "output" })]) },
+  preview: { title: "Önizleme büyük", tree: () => row([0.16, tabs(SIDE, { collapsed: true })], [0.34, tabs(BOTTOM, { active: "output" })], [0.5, tabs(["preview"])]) },
 }
+/** Where an editor tab goes the first time: beside the first editor already open, else above the Output group. */
+const editorPlace = (first: string | null): never => (first ? { near: first } : { near: "output", zone: "top", size: 0.75 }) as never
 
 // ------------------------------------------------------------------------------------------------- the layout
 export default function ProjectLayout(props: { ide: () => IdeJson; id: () => string; ready?: (id: string) => void }) {
@@ -581,6 +587,8 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     /** The side panels a check opens one by one (Explorer, Search, Outline and every registered activity: Source Control…). */
     panels: () => ["explorer", "search", "outline", ...activities().map((a) => `act:${a.id}`)],
     openPanel: (id: string) => { dock?.open(id) },
+    /** The arrangement on screen: the tree's splits (direction, weights) and groups (their panels, the one in front). */
+    layout: () => { const L = dock?.layout() as { root?: unknown } | null; const walk = (n: { t: string; kids?: unknown[]; sizes?: number[]; panels?: string[]; active?: string; collapsed?: boolean }): unknown => (n.t === "tabs" ? { tabs: n.panels, active: n.active, collapsed: !!n.collapsed } : { [n.t]: (n.kids ?? []).map((k, i) => ({ w: Math.round((n.sizes?.[i] ?? 0) * 100) / 100, n: walk(k as never) })) }); return L?.root ? walk(L.root as never) : null },
   }
   onCleanup(() => { delete (globalThis as { __marchProjectCheck?: unknown }).__marchProjectCheck })
 
@@ -636,7 +644,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
       </>}
       side={<ActivityBar items={activityItems} value={side} label="Etkinlikler" tooltips onChange={(id: string | null) => { side.set(id); if (id) dock?.open(id) }} />}
       status={<StatusBar items={status} label="Durum" />}
-      panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v1" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
+      panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="project" persist="sc.march-project.v2" label="MarchIDE proje" narrowTabs="bottom" api={followDock}
       onClose={(id: string) => { const path = pathOf(id); if (path) { void closeTab(path); return false } if (id.startsWith("d:")) diffs.set(diffs.peek().filter((d) => d.id !== id)); return true }}
       kit={(k: AppKit) => { kit = k; tsSvc = k.service<TypeScriptService>("typescript") ?? null; kitReady.set(kitReady.peek() + 1) }} />
     {() => (open().length ? null : project() && !opening() ? <div class="pj-hint" role="note"><Icon of={fileText} /><span>Gezginden bir dosya seç ya da Ctrl+P ile ara</span></div> : null)}
