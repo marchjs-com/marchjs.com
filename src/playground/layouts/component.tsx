@@ -35,7 +35,8 @@ import { BundlePanel, marchImports, type ExportSizes, type MarchImport } from ".
 import { ReactivityPanel, parseProbeName, type ReactRow } from "../reactivity-panel.tsx";
 import type { Probe, TestResult } from "../preview-runtime.ts";
 import { TestsPanel, isTestFile, type TestRun } from "../tests-panel.tsx";
-import { createPreviewHost, createTestRuntime, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Runtime, type Tone as IdeTone } from "../preview-host.tsx";
+import { createPreviewHost, createTestRuntime, type Runtime } from "../preview-host.tsx";
+import { createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, consoleText, isError, isNode, stamp, type Tone as IdeTone } from "../preview-tools.tsx";
 import { aiSystem, aiReference } from "../ai-reference.ts";
 import { hotkeys } from "march/managers";
 import { createLanguages, localLangStore, langName, LANG_CODE } from "../languages.tsx";

@@ -29,7 +29,8 @@ import { Explorer } from "../project/explorer.tsx"
 import { viewersPlugin } from "../project/file-types.tsx"
 import { late, lateView } from "../project/late.tsx"
 import { kindOf } from "../project/file-icons.ts"
-import { createPreviewHost, createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-host.tsx"
+import { createPreviewHost } from "../preview-host.tsx"
+import { createConsole, createRunErrors, CaptureTools, ConsoleTools, buildModeSignal, PREVIEW_TOOLBAR, previewScope, stamp, type Tone } from "../preview-tools.tsx"
 import { activities, scm, type ProjectContext } from "../project/types.ts"
 
 const toastError = (msg: string): void => { toast(msg, { kind: "danger" }) }
