@@ -122,3 +122,7 @@
 /* the app's frame */
 .pj-pv-host { position: relative; block-size: 100%; }
 .pj-frame { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+
+/* Source Control (project/scm.tsx on project-scm): fills its panel, the list inside scrolls on its own */
+.pj-scm { display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; overflow: hidden; }
+.pj-scm > * { flex: 1; min-block-size: 0; }
