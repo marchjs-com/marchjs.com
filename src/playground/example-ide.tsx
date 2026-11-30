@@ -76,8 +76,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   // the .css files: one stylesheet in the frame (constructed: no <style> element, so the page's CSP allows it), its text
   // the files' texts in order; a stylesheet edit applies at once, without a build
   let sheet: CSSStyleSheet | null = null
-  const cssText = (): string => [...texts].filter(([name]) => ext(name) === "css").map(([, t]) => t()).join("
-")
+  const cssText = (): string => [...texts].filter(([name]) => ext(name) === "css").map(([, t]) => t()).join("\n")
   const styles = (win: Window & typeof globalThis): void => {
     const doc = win.document
     if (!sheet) { sheet = new win.CSSStyleSheet(); doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet] }

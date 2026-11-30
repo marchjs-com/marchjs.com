@@ -34,23 +34,27 @@ const stamp = (): string => new Date().toLocaleTimeString("tr-TR", { hour12: fal
 const ms = (t0: number): string => `${Math.round(performance.now() - t0)} ms`;
 const where = (m: Message): string => (m.location ? `${m.location.file}:${m.location.line}:${m.location.column + 1} ` : "");
 
+// the tools, once per page for every builder: esbuild starts once per page (a second initialize throws), and a page may
+// hold several builders (a component page's MarchIDE, the examples of /start, both after a client-side navigation)
+let tools: Promise<{ compile: MarchCompile; esbuild: Esbuild }> | null = null;
+const loadTools = (say: (text: string, tone?: Tone) => void) => (tools ??= (async () => {
+  const t0 = performance.now();
+  say("esbuild-wasm ve March derleyicisi yükleniyor…", "muted");
+  // step by step, each in a free moment of the page: the tools are big and run on the page's thread
+  // (esbuild's worker would need a blob: worker the page's Trusted Types do not allow)
+  await free()
+  const m = await import(/* @vite-ignore */ appUrl("playground/march-compiler.js")) as { compile: MarchCompile };
+  await free()
+  const e = await import(/* @vite-ignore */ appUrl("playground/esbuild.js")) as Esbuild;
+  await free()
+  await e.initialize({ wasmURL: appUrl("playground/esbuild.wasm"), worker: false });
+  say(`Derleme araçları hazır (${ms(t0)})`, "muted");
+  return { compile: m.compile, esbuild: e };
+})());
+
 export function createBuilder(log: BuildLog) {
   const say = (text: string, tone?: Tone): void => log(`[${stamp()}] ${text}`, tone);
-  let tools: Promise<{ compile: MarchCompile; esbuild: Esbuild }> | null = null;
-  const load = () => (tools ??= (async () => {
-    const t0 = performance.now();
-    say("esbuild-wasm ve March derleyicisi yükleniyor…", "muted");
-    // step by step, each in a free moment of the page: the tools are big and run on the page's thread
-    // (esbuild's worker would need a blob: worker the page's Trusted Types do not allow)
-    await free()
-    const m = await import(/* @vite-ignore */ appUrl("playground/march-compiler.js")) as { compile: MarchCompile };
-    await free()
-    const e = await import(/* @vite-ignore */ appUrl("playground/esbuild.js")) as Esbuild;
-    await free()
-    await e.initialize({ wasmURL: appUrl("playground/esbuild.wasm"), worker: false });
-    say(`Derleme araçları hazır (${ms(t0)})`, "muted");
-    return { compile: m.compile, esbuild: e };
-  })());
+  const load = () => loadTools(say);
   /** The texts of the last build (lang.json). */
   const texts = signal<readonly string[]>([]);
   // the latest request of each entry wins (a newer build of the same entry makes a waiting one return null); the
