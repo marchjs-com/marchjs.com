@@ -22,9 +22,10 @@ whenIdle(() => { void ideBundle(); }, 4000);
 
 // Ctrl+K also finds the demo sections inside pages ("terminal" → Editörler › Terminal): the index is its own chunk,
 // loaded when idle; picking one opens the page, scrolls to the section and flashes it
-whenIdle(() => { void import("./sections.gen.ts").then(({ SECTIONS }) => registerCommands(SECTIONS.map((s) => ({
-  id: `sec-${s.path}-${s.id}`, title: `${s.page} › ${s.title}`, group: "Bölümler", icon: hash,
-  keywords: [s.desc, s.comp, s.page].join(" "), run: () => void goToSection(s.path, s.id),
+whenIdle(() => { void import("./sections.gen.ts").then(({ SECTIONS }) => registerCommands(() => SECTIONS.map((s) => ({
+  // in the page's language (an accessor: read again when it changes); the source texts stay findable too
+  id: `sec-${s.path}-${s.id}`, title: `${t(s.page)} › ${t(s.title)}`, group: t`Bölümler`, icon: hash,
+  keywords: [s.desc, s.comp, s.page, s.title].join(" "), run: () => void goToSection(s.path, s.id),
 })))) }, 2500);
 
 /** Open a page and bring one of its sections into view (it may still be loading: wait for it a moment). */
