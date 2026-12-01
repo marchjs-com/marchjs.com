@@ -1,7 +1,7 @@
 // Home page sections (a lazy part): working with data and flows. A product table that sorts, filters and searches as
 // you type; a board whose cards move between columns; a stay picked on a calendar; a file tree that searches and
 // reorders; a welcome flow of steps, tabs and sections. Real components throughout, nothing faked.
-import { t } from "march";
+import { locale, t } from "march";
 import "./data.css";
 import "march/css/table.css";
 import { Link } from "march/router";
@@ -94,7 +94,7 @@ function Board() {
 
 const iso = (d: Date): string => d.toISOString().slice(0, 10)
 const addDays = (d: string, n: number): string => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return iso(x) }
-const longDate = (d: string): string => new Intl.DateTimeFormat("tr", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`))
+const longDate = (d: string): string => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`))
 const nights = (a: string, b: string): number => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000)
 
 function Dates() {
@@ -110,17 +110,17 @@ function Dates() {
   }
   const summary = (): string => {
     const r = $range
-    if (!r?.from) return "Bir başlangıç günü seç"
-    if (!r.to) return `${longDate(r.from)} → bitiş gününü seç`
+    if (!r?.from) return t`Bir başlangıç günü seç`
+    if (!r.to) return t`${longDate(r.from)} → bitiş gününü seç`
     const n = nights(r.from, r.to)
-    return `${longDate(r.from)} – ${longDate(r.to)} · ${n} gece`
+    return t`${longDate(r.from)} – ${longDate(r.to)} · ${n} gece`
   }
   return <section class="sc-sec" aria-labelledby="sc-dt-date-h">
     <Head id="sc-dt-date-h" kicker="Takvim" color="brand-green" title="Tarih ve aralık seçen takvim" example={t`Bir aralık seç ya da hazır aralıklardan birine dokun`}
       lead="Ay ızgarası, aralık seçimi, hazır aralıklar, yerel gün ve ay adları; yaz saati değişse de gün kaymaz. Klavyeyle de tam kullanılır." />
     <Reveal class="sc-dt-dates" effect="up" stagger={110}>
       <div class="sc-dt-cal sc-card">
-        <Calendar value={$range?.to ?? $range?.from ?? null} rangeFrom={$range?.from ?? undefined} rangeTo={$range?.to ?? undefined} min={today} onPick={pick} locale="tr" />
+        <Calendar value={$range?.to ?? $range?.from ?? null} rangeFrom={$range?.from ?? undefined} rangeTo={$range?.to ?? undefined} min={today} onPick={pick} locale={locale()} />
       </div>
       <div class="sc-dt-stay sc-card">
         <span class="sc-dt-cap">Konaklama</span>
