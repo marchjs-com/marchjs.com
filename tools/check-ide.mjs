@@ -27,8 +27,7 @@ const CI = !!process.env.GITHUB_ACTIONS;
 const TABS = `[...document.querySelectorAll('[role="tab"]')].filter((t) => /^[\\w.-]+\\.tsx?$/.test(t.textContent.trim()))`;
 const text = () => b.ev(`document.body.innerText`).then((s) => s ?? "");
 
-// the pages open in Turkish, the language the checks read (the Tests summary "4 geçti …" follows the page language)
-const b = await openHeadless({ csp: true, lang: "tr" });
+const b = await openHeadless({ csp: true });
 await b.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 const failed = [];
 const t0 = performance.now();
