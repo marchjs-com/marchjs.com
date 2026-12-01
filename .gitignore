@@ -5,3 +5,6 @@ dist/
 
 # the component catalog modules: written by tools/gen-catalog.mjs on every build (from March's published data), never committed
 src/catalog/*.gen.ts
+
+# the translation files the site downloads: written by tools/lang.mjs on every build (from lang/), never committed
+public/lang/
