@@ -3,6 +3,7 @@
 // word, cards one after another, the rows of the map one by one, code and result from the two sides (ready at once
 // with reduced motion). Every number comes from home-stats.gen.ts (tools/gen-home-stats.js) or from march-report.json
 // (this build's measured sizes); none is typed here.
+import { codeIn } from "./code-lang.ts";
 import "./sections.css";
 import { onCleanup, signal, t } from "march";
 import { inView, reducedMotion } from "march/motion";
@@ -167,7 +168,7 @@ function Start() {
   return <section class="sc-sec" aria-labelledby="sc-start-h">
     <Head id="sc-start-h" kicker="Başla" color="brand-green" title="Kurulumdan ilk ekrana" example={t`Üç satırda ilk ekran`} />
     <div class="sc-start">
-      <Reveal class="sc-start-code" effect="start" distance={72}><CodeView code={START} lang="tsx" wrap label="Örnek kod" /></Reveal>
+      <Reveal class="sc-start-code" effect="start" distance={72}><CodeView code={() => codeIn(START, () => ({ Merhaba: t`Merhaba` }))} lang="tsx" wrap label="Örnek kod" /></Reveal>
       <Reveal class="sc-start-cell" effect="end" distance={72} delay={90}>
         <div class="sc-start-out sc-card">
           <span class="sc-start-out-l">Sonuç</span>

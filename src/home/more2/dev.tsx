@@ -2,6 +2,7 @@
 // playing its commands in a read-only terminal, the size budgets as growing bars, extensions that change a component
 // from one place (a live Button), and widget points that any code fills (with the CDN one-liner). Real components
 // and the real compiler output; the numbers come from home-stats.gen.ts.
+import { codeIn } from "../code-lang.ts";
 import "./dev.css";
 import { onCleanup, intercept, t } from "march";
 import { inView, reducedMotion } from "march/motion";
@@ -59,6 +60,9 @@ export const Box = () => _$t1((_r) => {
   },
 ]
 
+/** The human words of the language samples (the counter's "kez", the greeting, the box). */
+const CODE_WORDS = (): Record<string, string> => ({ " kez": ` ${t`kez`}`, "Merhaba": t`Merhaba`, "Kutu": t`Kutu` })
+
 function Language() {
   let $at = 0
   return <section class="sc-sec" aria-labelledby="sc-dv-lang-h">
@@ -68,8 +72,8 @@ function Language() {
       {LANG.map((x, i) => <Chip size="sm" selected={() => $at === i} onClick={() => { $at = i }}>{x.name}</Chip>)}
     </div>
     <Reveal class="sc-dv-pair" effect="up" stagger={110}>
-      <div class="sc-dv-side"><span class="sc-dv-cap">Sen yazarsın</span><CodeView code={() => LANG[$at]!.source} lang="tsx" label="March kodu" /></div>
-      <div class="sc-dv-side"><span class="sc-dv-cap">Derleyici yazar</span><CodeView code={() => LANG[$at]!.compiled} lang="js" label="Derlenmiş kod" /></div>
+      <div class="sc-dv-side"><span class="sc-dv-cap">Sen yazarsın</span><CodeView code={() => codeIn(LANG[$at]!.source, CODE_WORDS)} lang="tsx" label="March kodu" /></div>
+      <div class="sc-dv-side"><span class="sc-dv-cap">Derleyici yazar</span><CodeView code={() => codeIn(LANG[$at]!.compiled, CODE_WORDS)} lang="js" label="Derlenmiş kod" /></div>
     </Reveal>
   </section>
 }
@@ -175,7 +179,7 @@ function Extensions() {
         </Stage>
         <span class="sc-dv-note">{() => ($on ? `Eklenti açık: düğmeler değişti, tıklamalar sayılıyor (${$clicks})` : "Eklenti kapalı: düğmeler kendi hâlinde")}</span>
       </div>
-      <CodeView code={EXT_CODE} lang="tsx" label="Eklenti kodu" />
+      <CodeView code={() => codeIn(EXT_CODE, () => ({ "\"kampanya\"": `"${t`kampanya`}"`, "\"tıklama\"": `"${t`tıklama`}"` }))} lang="tsx" label="Eklenti kodu" />
     </Reveal>
   </section>
 }

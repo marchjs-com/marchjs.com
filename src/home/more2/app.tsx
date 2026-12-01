@@ -2,6 +2,7 @@
 // survives a reload (store + persist, the storage manager); the device as signals (presence, viewport, device,
 // clipboard, idle); every language's plurals, numbers and dates; and the offline app with its updates (service
 // worker). Real March APIs throughout; the numbers come from home-stats.gen.ts.
+import { codeIn } from "../code-lang.ts";
 import "./app.css";
 import { onCleanup, t } from "march";
 import { inView, reducedMotion } from "march/motion";
@@ -97,10 +98,10 @@ function Keep() {
         <TextInput value={state.note} onChange={(v: string) => { state.note = v }} placeholder="Bir not yaz, sonra sayfayı yenile" aria-label="Not" />
         <p class="sc-ap-keep-hint"><Icon of={check} size="sm" />{saved ? "Bu tarayıcıda kalıcı olarak saklanıyor" : "Bu tarayıcıda depolama kapalı: bellekte tutuluyor"}</p>
       </div>
-      <CodeView class="sc-ap-code" lang="ts" label="Kod" code={`const state = store({ count: 0, note: "" })
+      <CodeView class="sc-ap-code" lang="ts" label="Kod" code={() => codeIn(`const state = store({ count: 0, note: "" })
 persist(state, "${KEY}")
 
-state.count++          // ekran ve depo birlikte güncellenir`} />
+state.count++          // ekran ve depo birlikte güncellenir`, () => ({ "ekran ve depo birlikte güncellenir": t`ekran ve depo birlikte güncellenir` }))} />
     </Reveal>
   </section>
 }

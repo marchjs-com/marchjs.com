@@ -2,6 +2,7 @@
 // the nodes that changed flash; the panel ran once), everything in one package (rows of component names sliding past
 // and real components wired to each other) and the IDE in the browser (code types itself, the preview follows letter
 // by letter). Real components throughout; the numbers come from home-stats.gen.ts.
+import { codeIn } from "./code-lang.ts";
 import "./features.css";
 import { onCleanup, t } from "march";
 import { inView, reducedMotion } from "march/motion";
@@ -91,7 +92,10 @@ function Signals() {
       lead="Sanal DOM yok, yeniden çizim yok. Bir değer değişince ona bağlı tek düğüm güncellenir; bileşenin kendisi bir daha çalışmaz." />
     <Reveal class="sc-live" effect="up" stagger={120}>
       <div class="sc-live-code sc-card">
-        <CodeView code={SIGNAL_CODE} lang="tsx" label="Sinyal örneği" />
+        <CodeView code={() => codeIn(SIGNAL_CODE, () => ({ "yalnız rakam güncellenir": t`yalnız rakam güncellenir`, "Sayaç": t`Sayaç`,
+          "yalnız çubuk güncellenir": t`yalnız çubuk güncellenir`, "İlerleme": t`İlerleme`, "beş adımda bir: yalnız rozet güncellenir": t`beş adımda bir: yalnız rozet güncellenir`,
+          "Tur ": t`Tur` + " ", "ilk yarı": t`ilk yarı`, "ikinci yarı": t`ikinci yarı`, "Bu satır hiç değişmez": t`Bu satır hiç değişmez`,
+          "Bu da yerinde durur": t`Bu da yerinde durur`, "Artır": t`Artır` }))} lang="tsx" label="Sinyal örneği" />
         <div class="sc-live-meters">
           <div class="sc-live-meter"><b>{$changes}</b><span>güncellenen düğüm</span></div>
           <div class="sc-live-meter"><b>{$runs}</b><span>bileşen çalışması</span></div>

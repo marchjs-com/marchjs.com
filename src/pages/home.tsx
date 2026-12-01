@@ -4,6 +4,7 @@
 // six answers to "why March". Below the fold the sections assemble as they scroll into view (home/sections.tsx).
 // The page is its own lazy route chunk; the cards and the sections are lazy parts of it. No number here is typed by hand: they come from home-stats.gen.ts
 // (tools/gen-home-stats.js) and march-report.json.
+import { codeIn } from "../home/code-lang.ts";
 import "./home.css";
 import { lazy } from "march/lazy";
 import { onFrame, inView, reducedMotion, spotlight } from "march/motion";
@@ -182,7 +183,7 @@ function Title() {
 
 // the package name is spliced in: the build rewrites `from "march…"` even inside strings
 const WHY: readonly { icon: unknown; color: ColorToken; title: string; text: () => unknown; href: string }[] = [
-  { icon: zap, color: "brand-orange", title: "Öğrenmesi kolay", text: () => <><code>{"$sayi++"}</code> yaz, ekran güncellenir. Kanca yok, ezberlenecek kural yok.</>, href: "/language" },
+  { icon: zap, color: "brand-orange", title: "Öğrenmesi kolay", text: () => <><code>{codeIn("$sayi++", () => ({ $sayi: t`$sayi` }))}</code> yaz, ekran güncellenir. Kanca yok, ezberlenecek kural yok.</>, href: "/language" },
   { icon: grid, color: "brand-blue", title: "Tek paket yeter", text: () => t`${S.components} bileşen, form, veri, hareket. Başka paket kurmazsın: sıfır bağımlılık.`, href: "/buttons" },
   { icon: globe, color: "brand-green", title: "Tarayıcının gücü hazır", text: () => t`Pano, izin, konum, bildirim, çevrimdışı, sekme eşitleme: ${S.managers} yönetici.`, href: "/managers" },
   { icon: gauge, color: "brand-gold", title: "Küçük ve hızlı", text: () => t`Sanal DOM yok; yalnız değişen yer güncellenir. Açılış bütçesi ${S.budget.boot / 1024} KB.`, href: "/speed" },
