@@ -6,7 +6,7 @@
 //   const host = createPreviewHost({ title: "Önizleme", onReady: (r, root) => … })
 //   <div ref={host.attach} />            // the frame goes in the preview panel's box
 //   const r = await host.runtime()       // waits for the frame (off screen when no panel shows it yet)
-import { signal, untrack, onCleanup } from "march";
+import { signal, untrack, onCleanup, t } from "march";
 import { appUrl } from "march/base";
 import { IconButton, Button, Segmented, Terminal, type TerminalApi } from "march/ui";
 import { x as xIcon, image, video, globe, history } from "march/icons";
@@ -227,15 +227,15 @@ export function CaptureTools(props: { host: PreviewHost; name: () => string; say
   const recording = signal<{ stop(): void } | null>(null);
   const snap = async (): Promise<void> => {
     const el = props.host.box(); if (!el) return;
-    if (!(await capturePicture(el, `${props.name()}-onizleme`))) props.say("Ekran görüntüsü alınamadı (sekmeyi paylaşmaya izin verilmedi ya da tarayıcı desteklemiyor)", "warn");
+    if (!(await capturePicture(el, `${props.name()}-onizleme`))) props.say(t`Ekran görüntüsü alınamadı (sekmeyi paylaşmaya izin verilmedi ya da tarayıcı desteklemiyor)`, "warn");
   };
   const toggle = async (): Promise<void> => {
     const cur = recording.peek();
     if (cur) { cur.stop(); return; }
     const el = props.host.box(); if (!el) return;
     const r = await startRecording(el, `${props.name()}-kayit`, () => recording.set(null));
-    if (r) { recording.set(r); props.say("⏺ Önizleme kaydediliyor: durdurmak için kayıt düğmesine bas", "info"); }
-    else props.say("Kayıt başlatılamadı (sekmeyi paylaşmaya izin verilmedi ya da tarayıcı desteklemiyor)", "warn");
+    if (r) { recording.set(r); props.say(t`⏺ Önizleme kaydediliyor: durdurmak için kayıt düğmesine bas`, "info"); }
+    else props.say(t`Kayıt başlatılamadı (sekmeyi paylaşmaya izin verilmedi ya da tarayıcı desteklemiyor)`, "warn");
   };
   onCleanup(() => recording.peek()?.stop());
   return <>
@@ -295,7 +295,7 @@ export function createConsole(o: { onUncaught?: (err: unknown) => void } = {}): 
     printNode: (node) => out(node, {}),
     clear: () => api?.clear(),
     show: (e) => {
-      if (e.kind === "clear") { api?.clear(); c.print(`[${stamp()}] Konsol temizlendi (console.clear)`, "muted"); return; }
+      if (e.kind === "clear") { api?.clear(); c.print(`[${stamp()}] ` + t`Konsol temizlendi (console.clear)`, "muted"); return; }
       if (e.kind === "error" && e.uncaught) o.onUncaught?.(e.args[0]);
       const pad = "  ".repeat(e.depth);
       if (e.kind === "table") { c.print(`${pad}[${stamp()}] console.table`, "muted"); c.printNode(consoleTable(e.data, e.columns)); return; }

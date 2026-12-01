@@ -52,8 +52,9 @@ function Signals() {
       <div class="sc-live-row"><span class="sc-live-k">Tur</span><span class="sc-live-badge" data-glow><Badge tone={$n % 10 < 5 ? "success" : "info"}>
         {$n % 10 < 5 ? "ilk yarı" : "ikinci yarı"}
       </Badge></span></div>
-      <div class="sc-live-row is-still"><span class="sc-live-k">Bu satır</span><span>hiç değişmez</span></div>
-      <div class="sc-live-row is-still"><span class="sc-live-k">Bu da</span><span>yerinde durur</span></div>
+      {/* the same texts as the code beside it */}
+      <div class="sc-live-row is-still"><span class="sc-live-k">Bu satır hiç değişmez</span></div>
+      <div class="sc-live-row is-still"><span class="sc-live-k">Bu da yerinde durur</span></div>
     </div>
   }
   // every DOM node that changes glows for a moment: only that node (the number, the progress track, the badge), not its
@@ -152,7 +153,7 @@ function Package() {
       </div>
       <div class="sc-kit-tile sc-card"><span class="sc-kit-cap">Chip</span>
         <div class="sc-kit-chips">{CHIPS.map((c) => <Chip size="sm" selected={() => $picked.includes(c)} onClick={() => pick(c)}>{c}</Chip>)}</div>
-        <span class="sc-kit-note">{() => ($picked.length ? $picked.join(" · ") : "Hiçbiri seçili değil")}</span>
+        <span class="sc-kit-note">{() => ($picked.length ? $picked.map((c) => t(c)).join(" · ") : t`Hiçbiri seçili değil`)}</span>
       </div>
       <div class="sc-kit-tile sc-card"><span class="sc-kit-cap">AvatarGroup</span>
         <AvatarGroup names={PEOPLE} max={4} size="sm" label="Ekip" />

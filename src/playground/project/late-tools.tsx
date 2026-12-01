@@ -1,7 +1,7 @@
 // The rarely used pieces of layout: "project" that load with the late panels (late.tsx): a file's diff, the bar of a
 // file changed elsewhere, the zip download and the share action, and what tools/check-projects.mjs reads. What they
 // use of the layout comes in as arguments (no import of its modules: see late-lib.ts).
-import { untrack } from "march"
+import { untrack, t } from "march"
 import { Button, Badge, toast, confirm } from "march/ui"
 import { Icon } from "march/icons"
 import { basename, pickFolder, canPickFolder } from "march/fs"
@@ -42,20 +42,20 @@ export function ConflictBar(props: { b: Buffer; project: () => Project | null; o
       <span class="pj-fill" />
       {c.theirs !== null ? <Button size="sm" variant="ghost" onClick={() => props.openDiff({ title: `${basename(b.path)}: diskteki ↔ seninki`, left: { path: b.path, text: c.theirs! }, right: { path: b.path, text: untrack(b.text) } })}>Karşılaştır</Button> : null}
       <Button size="sm" variant="ghost" onClick={() => void untrack(props.project)!.takeTheirs(b.path)}>{c.theirs === null ? "Kapat" : "Diskteki sürümü al"}</Button>
-      <Button size="sm" variant="primary" onClick={() => void untrack(props.project)!.save(b.path, true).then(() => toast("Senin sürümün yazıldı"))}>Benimkini yaz</Button>
+      <Button size="sm" variant="primary" onClick={() => void untrack(props.project)!.save(b.path, true).then(() => toast(t`Senin sürümün yazıldı`))}>Benimkini yaz</Button>
     </div>
   }
 }
 
 /** Opens a folder of the computer as the project (File System Access; asks first). */
 export async function openLocal(o: { leaveOk: () => Promise<boolean>; use: (origin: ProjectOrigin, label: string) => Promise<void>; error: (msg: string) => void }): Promise<void> {
-  if (!canPickFolder()) { o.error("Bu tarayıcı bilgisayarındaki klasörleri açamıyor (Chrome, Edge ya da Opera gerekir). Zip olarak içe aktarabilirsin."); return }
+  if (!canPickFolder()) { o.error(t`Bu tarayıcı bilgisayarındaki klasörleri açamıyor (Chrome, Edge ya da Opera gerekir). Zip olarak içe aktarabilirsin.`); return }
   const go = await confirm({ title: "Bilgisayarındaki bir klasörü aç", message: "Tarayıcı bir klasör seçmeni ve MarchIDE'nin o klasörü okuyup yazmasına izin vermeni isteyecek. Yalnız seçtiğin klasöre erişilir; dosyalar hiçbir yere gönderilmez. Başka bir programda yaptığın değişiklikler burada görünür.", ok: "Klasör seç" })
   if (!go || !(await o.leaveOk())) return
   try {
     const handle = await pickFolder({ id: "march-project", mode: "readwrite" })
     await o.use({ kind: "local", key: `local:${handle.name}-${Date.now().toString(36)}`, handle }, handle.name)
-  } catch (e) { if ((e as { name?: string })?.name !== "AbortError") o.error(`Klasör açılamadı: ${String((e as Error)?.message ?? e)}`) }
+  } catch (e) { if ((e as { name?: string })?.name !== "AbortError") o.error(t`Klasör açılamadı: ${String((e as Error)?.message ?? e)}`) }
 }
 
 /** The outline panel: the symbols of the file in front; a row's click selects its name in the editor. */
@@ -73,7 +73,7 @@ export async function changesFrom(p: Project, originals: ReadonlyMap<string, str
   const now = await p.sources({ typed: true }), changed: string[] = []
   for (const [path, text] of originals) { const cur2 = now[path.slice(1)]; if (cur2 === undefined) changed.push(`− ${path.slice(1)}`); else if (cur2 !== text) changed.push(`~ ${path.slice(1)}`) }
   for (const k of Object.keys(now)) if (!originals.has("/" + k)) changed.push(`+ ${k}`)
-  return `Örneğe göre ${changed.length} değişiklik${changed.length ? ":\n  " + changed.join("\n  ") : ""}`
+  return t`Örneğe göre ${changed.length} değişiklik${changed.length ? ":\n  " + changed.join("\n  ") : ""}`
 }
 /** Downloads the project as a zip. */
 export async function exportZip(p: Project): Promise<void> {
@@ -83,14 +83,14 @@ export async function exportZip(p: Project): Promise<void> {
   a.download = `${untrack(p.manifest)?.name ?? "project"}.zip`
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-  toast(`${a.download} indirildi (${(data.length / 1024).toFixed(1)} KB)`)
+  toast(t`${a.download} indirildi (${(data.length / 1024).toFixed(1)} KB)`)
 }
 /** Shares the project: an example's link (who opens it gets their own copy), else the zip. */
 export async function share(p: Project): Promise<void> {
   if (p.origin === "example") {
     const url = new URL(globalThis.location.href); url.search = ""; url.hash = ""
     await navigator.clipboard?.writeText(url.href)
-    toast("Bağlantı kopyalandı: açan kişi örneğin kendi kopyasını alır")
+    toast(t`Bağlantı kopyalandı: açan kişi örneğin kendi kopyasını alır`)
     return
   }
   // other projects travel as a zip: a link would need a server to hold the files

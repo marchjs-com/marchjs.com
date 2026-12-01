@@ -5,7 +5,7 @@
 // which also lists the texts people read. march stays outside the bundle (the page has it). Each step is reported
 // with a timestamp; the texts of the last build make the locale file (lang.json). A successful build is kept: the same
 // files are not built twice (a tab shown again).
-import { signal } from "march";
+import { signal, t } from "march";
 import { appUrl } from "march/base";
 
 type Tone = "success" | "warn" | "error" | "info" | "muted";
@@ -46,7 +46,7 @@ const where = (m: Message): string => (m.location ? `${m.location.file}:${m.loca
 let tools: Promise<{ compile: MarchCompile; esbuild: Esbuild }> | null = null;
 const loadTools = (say: (text: string, tone?: Tone) => void) => (tools ??= (async () => {
   const t0 = performance.now();
-  say("esbuild-wasm ve March derleyicisi yükleniyor…", "muted");
+  say(t`esbuild-wasm ve March derleyicisi yükleniyor…`, "muted");
   // step by step, each in a free moment of the page: the tools are big and run on the page's thread
   // (esbuild's worker would need a blob: worker the page's Trusted Types do not allow)
   await free()
@@ -55,7 +55,7 @@ const loadTools = (say: (text: string, tone?: Tone) => void) => (tools ??= (asyn
   const e = await import(/* @vite-ignore */ appUrl("playground/esbuild.js")) as Esbuild;
   await free()
   await e.initialize({ wasmURL: appUrl("playground/esbuild.wasm"), worker: false });
-  say(`Derleme araçları hazır (${ms(t0)})`, "muted");
+  say(t`Derleme araçları hazır (${ms(t0)})`, "muted");
   return { compile: m.compile, esbuild: e };
 })());
 
@@ -95,13 +95,13 @@ export function createBuilder(log: BuildLog) {
     const deps = opts.packages ?? {};
     const pkg = Object.keys(deps).length ? (await import("./project/late-panels.tsx")).packagesPlugin(deps, (path: string) => path in sources) : null;
     const n = bump(entry), stale = (): boolean => runs.get(entry) !== n;
-    let t: { compile: MarchCompile; esbuild: Esbuild };
-    try { t = await load(); } catch (err) { tools = null; say(`Derleme araçları yüklenemedi: ${String((err as Error)?.message ?? err)}`, "error"); return null; }
+    let tl: { compile: MarchCompile; esbuild: Esbuild };
+    try { tl = await load(); } catch (err) { tools = null; say(t`Derleme araçları yüklenemedi: ${String((err as Error)?.message ?? err)}`, "error"); return null; }
     if (stale()) return null; // a newer change is on its way
     const t0 = performance.now();
-    say(`Derleniyor: ${entry}`, "info");
+    say(t`Derleniyor: ${entry}`, "info");
     const found = new Set<string>(), modules: Record<string, string> = {};
-    const compile = t.compile;
+    const compile = tl.compile;
     const memory = {
       name: "playground-files",
       setup(b: { onResolve: (o: object, f: (a: { path: string; importer?: string }) => object) => void; onLoad: (o: object, f: (a: { path: string }) => object) => void }) {
@@ -133,7 +133,7 @@ export function createBuilder(log: BuildLog) {
       },
     };
     try {
-      const out = await t.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [...(pkg ? [pkg] : []), memory], logLevel: "silent", outfile: "preview.js", metafile: true,
+      const out = await tl.esbuild.build({ entryPoints: [entry], bundle: true, write: false, format: "esm", target: "es2022", plugins: [...(pkg ? [pkg] : []), memory], logLevel: "silent", outfile: "preview.js", metafile: true,
         ...(release ? { minify: true, legalComments: "none", sourcemap: false } : { sourcemap: "external" }) });
       const files = out.outputFiles ?? [], code = files.find((f) => !f.path.endsWith(".map"))?.text ?? "", map = files.find((f) => f.path.endsWith(".map"))?.text;
       const inputs: Record<string, number> = {};
@@ -144,25 +144,25 @@ export function createBuilder(log: BuildLog) {
       if (stale()) return null;
       for (const w of out.warnings) say(`⚠ ${where(w)}${w.text}`, "warn");
       texts.set(r.texts);
-      say(`Bitti${release ? " (release)" : ""}: ${(code.length / 1024).toFixed(1)} KB paket · ${ms(t0)}`, "success");
+      say(t`Bitti${release ? t` (release)` : ""}: ${(code.length / 1024).toFixed(1)} KB paket · ${ms(t0)}`, "success");
       return r;
     } catch (err) {
       if (stale()) return null;
       const errors = (err as { errors?: Message[] }).errors ?? [{ text: String((err as Error)?.message ?? err) }];
       for (const e of errors) say(`✖ ${where(e)}${e.text}`, "error");
-      say(`Derleme başarısız: ${errors.length} hata · ${ms(t0)}`, "error");
+      say(t`Derleme başarısız: ${errors.length} hata · ${ms(t0)}`, "error");
       return { ok: false, code: "", texts: [...texts()], modules: {}, at: Date.now() };
     }
   }
   /** A compiled file as a JavaScript module (esbuild prints it: types gone, laid out the same way every time). */
   async function js(path: string, code: string): Promise<string> {
-    const t = await load();
-    return (await t.esbuild.transform(code, { loader: /\.jsx?$/.test(path) ? "js" : "ts", format: "esm", target: "es2022", sourcefile: path })).code;
+    const tl = await load();
+    return (await tl.esbuild.transform(code, { loader: /\.jsx?$/.test(path) ? "js" : "ts", format: "esm", target: "es2022", sourcefile: path })).code;
   }
   /** A bundle minified (the Bundle tab's size: what an app built from it would ship before gzip). */
   async function minify(code: string): Promise<string> {
-    const t = await load();
-    return (await t.esbuild.transform(code, { loader: "js", format: "esm", target: "es2022", minify: true, legalComments: "none" })).code;
+    const tl = await load();
+    return (await tl.esbuild.transform(code, { loader: "js", format: "esm", target: "es2022", minify: true, legalComments: "none" })).code;
   }
   return { build, cached, texts, js, minify };
 }

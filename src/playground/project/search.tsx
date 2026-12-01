@@ -3,7 +3,7 @@
 // file with every hit's line, the match marked; replace one hit, one file or all (open files take the change as an
 // edit you can undo or save; closed files are written). Typing searches after a short pause, a newer query cancels the
 // running one, and a huge project stops at 5 000 hits.
-import { signal, computed, effect, untrack, batch, onCleanup } from "march"
+import { signal, computed, effect, untrack, batch, onCleanup, t } from "march"
 import { TextInput, IconButton, Button, Toggle, Badge, Spinner, confirm, toast } from "march/ui"
 import { Icon, search as searchIcon, chevronDown, chevronRight, x as xIcon, refresh } from "march/icons"
 import { gitignore, readText, relative, basename, dirname } from "march/fs"
@@ -111,10 +111,10 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
   const replaceAll = async (): Promise<void> => {
     const list = untrack(results), count = list.reduce((s, f) => s + f.hits.length, 0)
     if (!count) return
-    if (!(await confirm({ title: `${list.length} dosyada ${count} eşleşme değişsin mi?`, message: `"${untrack(query)}" → "${untrack(replace)}". Açık dosyalar kaydedilmemiş değişiklik olarak kalır.`, ok: "Hepsini değiştir" }))) return
+    if (!(await confirm({ title: t`${list.length} dosyada ${count} eşleşme değişsin mi?`, message: t`"${untrack(query)}" → "${untrack(replace)}". Açık dosyalar kaydedilmemiş değişiklik olarak kalır.`, ok: t`Hepsini değiştir` }))) return
     let n = 0
     for (const f of list) n += await replaceIn(f)
-    toast(`${n} eşleşme değiştirildi`)
+    toast(t`${n} eşleşme değiştirildi`)
     void run()
   }
   const count = computed(() => results().reduce((s, f) => s + f.hits.length, 0))
@@ -157,7 +157,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     </div> : null)}
     <div class="pj-se-sum" role="status" aria-live="polite">
       {() => (running() ? <Spinner size="sm" label="Aranıyor" /> : null)}
-      {() => (!query() ? "Projenin bütün dosyalarında ara" : `${results().length} dosyada ${count()} sonuç${capped() ? ` (ilk ${MAX})` : ""}`)}
+      {() => (!query() ? t`Projenin bütün dosyalarında ara` : t`${results().length} dosyada ${count()} sonuç${capped() ? t` (ilk ${MAX})` : ""}`)}
     </div>
     <div class="pj-se-list" role="tree" aria-label="Arama sonuçları">
       {() => results().map((f) => {

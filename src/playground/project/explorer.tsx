@@ -5,7 +5,7 @@
 // drag to move (Alt or Ctrl while dropping: copy), cut / copy / paste, inline rename (F2), delete (to the explorer's
 // undo: Ctrl+Z puts it back), new file / folder, upload (or drop files and folders from the computer), download a
 // file, a folder as zip, import a zip into a folder, filter, reveal the open file, collapse all.
-import { signal, computed, effect, untrack, onCleanup, batch } from "march"
+import { signal, computed, effect, untrack, onCleanup, batch, t } from "march"
 import { IconButton, TextInput, toast, confirm, Badge, Spinner } from "march/ui"
 import { TreeView, type TreeViewNode, type TreeViewApi } from "march/components/data/tree-view"
 import { ContextMenu } from "march/components/overlays/context-menu"
@@ -169,24 +169,24 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     if (!r || !f) return
     const name = value.trim()
     if (!name || name === basename(r.path) && !r.isNew) return
-    if (/[\\:*?"<>|]/.test(name) || name === "." || name === "..") { say(`"${name}" bir dosya adı olamaz`, "error"); return }
+    if (/[\\:*?"<>|]/.test(name) || name === "." || name === "..") { say(t`"${name}" bir dosya adı olamaz`, "error"); return }
     const to = join(dirname(r.path), name)
-    if (await f.stat(to)) { say(`${relative("/", to)} zaten var`, "error"); return }
+    if (await f.stat(to)) { say(t`${relative("/", to)} zaten var`, "error"); return }
     if (r.isNew === "file") {
-      await run("Yeni dosya", async () => { await f.writeFile(to, host.starter?.(to) ?? ""); host.open(to, { preview: false }); return () => f.rm(to) })
+      await run(t`Yeni dosya`, async () => { await f.writeFile(to, host.starter?.(to) ?? ""); host.open(to, { preview: false }); return () => f.rm(to) })
     } else if (r.isNew === "dir") {
-      await run("Yeni klasör", async () => { await f.mkdir(to); return () => f.rm(to, { recursive: true }) })
+      await run(t`Yeni klasör`, async () => { await f.mkdir(to); return () => f.rm(to, { recursive: true }) })
     } else {
-      await run("Yeniden adlandır", async () => { await f.rename(r.path, to); host.moved(r.path, to); return async () => { await f.rename(to, r.path); host.moved(to, r.path) } })
+      await run(t`Yeniden adlandır`, async () => { await f.rename(r.path, to); host.moved(r.path, to); return async () => { await f.rename(to, r.path); host.moved(to, r.path) } })
     }
     queueMicrotask(() => reveal(to))
   }
   const remove = async (paths = untrack(selected)): Promise<void> => {
     const f = fs()
     if (!f || !paths.length) return
-    const ok = await confirm({ title: paths.length > 1 ? `${paths.length} öğe silinsin mi?` : `${basename(paths[0]!)} silinsin mi?`, message: "Gezginde Ctrl+Z ile geri alabilirsin.", danger: true, ok: "Sil" })
+    const ok = await confirm({ title: paths.length > 1 ? t`${paths.length} öğe silinsin mi?` : t`${basename(paths[0]!)} silinsin mi?`, message: t`Gezginde Ctrl+Z ile geri alabilirsin.`, danger: true, ok: t`Sil` })
     if (!ok) return
-    await run("Sil", async () => {
+    await run(t`Sil`, async () => {
       // a path inside another selected folder goes with it
       const top = paths.filter((p) => !paths.some((q) => q !== p && isInside(p, q)))
       const snaps = (await Promise.all(top.map(snapshot))).flat()
@@ -198,12 +198,12 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   const paste = async (into = targetDir()): Promise<void> => {
     const c = untrack(clip), f = fs()
     if (!c || !f) return
-    await run(c.mode === "cut" ? "Taşı" : "Yapıştır", async () => {
+    await run(c.mode === "cut" ? t`Taşı` : t`Yapıştır`, async () => {
       const made: [string, string][] = []
       for (const src of c.paths) {
         if (c.mode === "cut" && (dirname(src) === into || isInside(into, src))) continue
         const to = c.mode === "cut" ? join(into, basename(src)) : await freeName(into, basename(src))
-        if (c.mode === "cut") { if (await f.stat(to)) { say(`${relative("/", to)} zaten var`, "error"); continue } await f.rename(src, to); host.moved(src, to) }
+        if (c.mode === "cut") { if (await f.stat(to)) { say(t`${relative("/", to)} zaten var`, "error"); continue } await f.rename(src, to); host.moved(src, to) }
         else await fsCopy(f, src, f, to)
         made.push([src, to])
       }
@@ -213,18 +213,18 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   }
   const duplicate = async (path: string): Promise<void> => {
     const f = fs(); if (!f) return
-    await run("Çoğalt", async () => { const to = await freeName(dirname(path), basename(path)); await fsCopy(f, path, f, to); queueMicrotask(() => reveal(to)); return () => f.rm(to, { recursive: true }) })
+    await run(t`Çoğalt`, async () => { const to = await freeName(dirname(path), basename(path)); await fsCopy(f, path, f, to); queueMicrotask(() => reveal(to)); return () => f.rm(to, { recursive: true }) })
   }
   const move = async (ids: string[], targetId: string, pos: "before" | "after" | "inside"): Promise<void> => {
     const f = fs(); if (!f) return
     const into = pos === "inside" && isDir(targetId) ? targetId : dirname(targetId)
     const copying = copyDrop
-    await run(copying ? "Kopyala" : "Taşı", async () => {
+    await run(copying ? t`Kopyala` : t`Taşı`, async () => {
       const made: [string, string][] = []
       for (const src of ids.filter((p) => !ids.some((q) => q !== p && isInside(p, q)))) {
         if (!copying && dirname(src) === into) continue
         const to = copying ? await freeName(into, basename(src)) : join(into, basename(src))
-        if (!copying && await f.stat(to)) { say(`${relative("/", to)} zaten var`, "error"); continue }
+        if (!copying && await f.stat(to)) { say(t`${relative("/", to)} zaten var`, "error"); continue }
         if (copying) await fsCopy(f, src, f, to); else { await f.rename(src, to); host.moved(src, to) }
         made.push([src, to])
       }
@@ -235,16 +235,16 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   }
   const undoLast = async (): Promise<void> => {
     const step = undo.pop()
-    if (!step) { say("Geri alınacak bir gezgin adımı yok"); return }
-    try { await step.undo(); say(`Geri alındı: ${step.label}`) } catch (e) { say(`Geri alınamadı: ${String((e as Error)?.message ?? e)}`, "error") }
+    if (!step) { say(t`Geri alınacak bir gezgin adımı yok`); return }
+    try { await step.undo(); say(t`Geri alındı: ${step.label}`) } catch (e) { say(t`Geri alınamadı: ${String((e as Error)?.message ?? e)}`, "error") }
   }
   // --- the computer's files: upload (picker or drop), download, zip
   const writeFiles = async (dir: string, list: { path: string; data: Uint8Array }[]): Promise<void> => {
     const f = fs(); if (!f || !list.length) return
-    await run(`${list.length} dosya yükle`, async () => {
+    await run(t`${list.length} dosya yükle`, async () => {
       const made: string[] = []
       for (const it of list) { const to = join(dir, it.path); await f.writeFile(to, it.data); made.push(to) }
-      say(`${list.length} dosya eklendi`, "success")
+      say(t`${list.length} dosya eklendi`, "success")
       return async () => { for (const p of made) await f.rm(p) }
     })
   }
@@ -279,7 +279,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     const out: { path: string; data: Uint8Array }[] = []
     for (const it of items) await readEntry(it, "/", out)
     // a single zip dropped: offer to unpack it
-    if (out.length === 1 && /\.zip$/i.test(out[0]!.path) && await confirm({ title: `${out[0]!.path} açılsın mı?`, message: "Zip'in içindekiler bu klasöre çıkarılır. Hayır: zip dosya olarak eklenir.", ok: "Aç", cancel: "Dosya olarak ekle" })) {
+    if (out.length === 1 && /\.zip$/i.test(out[0]!.path) && await confirm({ title: t`${out[0]!.path} açılsın mı?`, message: t`Zip'in içindekiler bu klasöre çıkarılır. Hayır: zip dosya olarak eklenir.`, ok: t`Aç`, cancel: t`Dosya olarak ekle` })) {
       await importZip(out[0]!.data, dir); return
     }
     await writeFiles(dir, out)
@@ -296,10 +296,10 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
   }
   const importZip = async (bytes: Uint8Array, dir: string): Promise<void> => {
     const f = fs(); if (!f) return
-    await run("Zip'i aç", async () => {
+    await run(t`Zip'i aç`, async () => {
       const z = await zipFs(bytes, { strip: true }), made: string[] = []
       for await (const e of walk(z, "/")) if (e.type === "file") { const to = join(dir, e.path); await f.writeFile(to, await z.readFile(e.path)); made.push(to) }
-      say(`${made.length} dosya çıkarıldı`, "success")
+      say(t`${made.length} dosya çıkarıldı`, "success")
       return async () => { for (const p of made) await f.rm(p) }
     })
   }
@@ -309,7 +309,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     input.addEventListener("change", () => void (async () => { const file = input.files?.[0]; if (file) await importZip(new Uint8Array(await file.arrayBuffer()), dir) })())
     input.click()
   }
-  const copyText = (text: string, what: string): void => { void navigator.clipboard?.writeText(text).then(() => say(`${what} kopyalandı`)) }
+  const copyText = (text: string, what: string): void => { void navigator.clipboard?.writeText(text).then(() => say(t`${what} kopyalandı`)) }
 
   // --- the context menu
   const menuFor = (target: Element): MenuItem[] => {
@@ -334,8 +334,8 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
       { label: sel.length > 1 ? `${sel.length} öğeyi sil` : "Sil", shortcut: "Delete", danger: true, disabled: !sel.length, onSelect: () => void remove(sel) },
       "-",
       { label: dir ? "Klasörü zip olarak indir" : "İndir", disabled: !one && sel.length > 0, onSelect: () => void download(one ?? "/") },
-      { label: "Yolu kopyala", disabled: !one, onSelect: () => one && copyText(one, "Yol") },
-      { label: "Göreli yolu kopyala", disabled: !one, onSelect: () => one && copyText(relative("/", one), "Göreli yol") },
+      { label: "Yolu kopyala", disabled: !one, onSelect: () => one && copyText(one, t`Yol`) },
+      { label: "Göreli yolu kopyala", disabled: !one, onSelect: () => one && copyText(relative("/", one), t`Göreli yol`) },
       ...(dir ? [{ label: "Klasörde ara…", onSelect: () => host.searchIn(into) }] : []),
       { label: "Geri al", shortcut: "Ctrl+Z", disabled: !undo.length, onSelect: () => void undoLast() },
     ]

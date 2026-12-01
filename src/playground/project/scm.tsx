@@ -3,7 +3,7 @@
 // history, stashes, sync with GitHub); one without offers "Initialize" or "Clone". A clone becomes a new project kept
 // in this browser. The repository's status feeds the explorer's letters and the status bar's branch (types.ts › scm).
 // march/git and its UI are loaded only when a project is open (their own chunks).
-import { signal, effect, untrack, onCleanup, batch } from "march"
+import { signal, effect, untrack, onCleanup, batch, t } from "march"
 import { gitBranch } from "march/icons"
 import { idbFs, type FileSystem } from "march/fs"
 import { registerActivity, scm, type ProjectContext, type GitFileStatus } from "./types.ts"
@@ -72,17 +72,17 @@ export function installScm(host: ScmHost): () => void {
             const p = host.project(); if (!p) return
             const g = await loadGit(), r = await g.initRepo(p.fs)
             await r.refresh(); repo.set(r)
-            host.log("git deposu oluşturuldu (/.git)", "success")
+            host.log(t`git deposu oluşturuldu (/.git)`, "success")
           }}
           onClone={async (url: string, o: object) => {
             const g = await loadGit()
             const name = url.replace(/\.git$/, "").split("/").filter(Boolean).pop() || "depo"
             const key = `project:${name}-${Date.now().toString(36)}`
             const fs = idbFs(key); await fs.ready
-            host.log(`${url} klonlanıyor…`, "info")
+            host.log(t`${url} klonlanıyor…`, "info")
             await g.clone(fs, url, { ...o, corsProxy: untrack(proxy), onMessage: (line: string) => host.log(line, "muted") } as never)
             fs.close()
-            host.log(`${name} klonlandı`, "success")
+            host.log(t`${name} klonlandı`, "success")
             await host.use({ kind: "browser", key }, name)
           }}
           onOpenFile={(path: string) => ctx.openFile(path.startsWith("/") ? path : "/" + path)}

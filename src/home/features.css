@@ -29,6 +29,8 @@
 .sc-kit-rows { display: grid; gap: var(--m-space-2); margin-inline: calc(-1 * var(--m-space-4)); overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
 .sc-kit-row { overflow: hidden; }
+/* the names are Latin and the slide is a physical translate: the rows run left to right on a right-to-left page too */
+.sc-kit-rows { direction: ltr; }
 .sc-kit-track { display: flex; gap: var(--m-space-5); inline-size: max-content; animation: sc-kit-slide 48s linear infinite; }
 .sc-kit-row.is-2 .sc-kit-track { animation-direction: reverse; animation-duration: 56s; }
 .sc-kit-row.is-3 .sc-kit-track { animation-duration: 64s; }

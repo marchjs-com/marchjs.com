@@ -9,7 +9,7 @@
 // appears by itself; the inspector reads the same props tables as the
 // API reference (public/comp/<category>.json). march/designer loads with the first design view (its own chunk).
 import "./designer.css"
-import { signal, effect, untrack } from "march"
+import { signal, effect, untrack, t } from "march"
 import { appUrl } from "march/base"
 import { toast } from "march/ui"
 import type { AppKit, AppFile, DockApi } from "march/app-ui"
@@ -197,9 +197,9 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
       show: () => shown.set(true),
       hide: () => shown.set(false),
     }))
-  }, (e: unknown) => { loading = null; toast(`Tasarım modu yüklenemedi: ${String((e as Error)?.message ?? e)}`, { kind: "danger" }) }))
+  }, (e: unknown) => { loading = null; toast(t`Tasarım modu yüklenemedi: ${String((e as Error)?.message ?? e)}`, { kind: "danger" }) }))
   const open = (): void => {
-    if (!untrack(host.file)) toast("Önce tasarlanacak bir .tsx dosyası aç (ör. src/main.tsx)")
+    if (!untrack(host.file)) toast(t`Önce tasarlanacak bir .tsx dosyası aç (ör. src/main.tsx)`)
     void loadData()
     void ensure().then(() => setTimeout(() => svc()?.open(), 0))
   }

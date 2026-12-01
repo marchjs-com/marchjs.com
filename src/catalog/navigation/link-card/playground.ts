@@ -12,6 +12,6 @@ export default definePlayground<Values>({
     { key: "color", label: "Karo rengi", default: "", options: [{ value: "", label: "tonlar" }, { value: "brand-orange", label: "turuncu" }, { value: "brand-blue", label: "mavi" }, { value: "brand-purple", label: "mor" }], visibleWhen: (v) => !v.lead && !!v.icon },
     { key: "description", label: "Açıklama", default: "Ara, davet et, rolleri yönet", kind: "text" },
     { key: "meta", label: "Sondaki metin", default: "128", kind: "text" },
-    { key: "arrow", label: "Ok", default: "on", options: [{ value: "on", label: "var" }, { value: "own", label: "kendi işaretim" }, { value: "off", label: "yok" }], toCode: { on: null, own: "{<Icon of={chevronRight} />}", off: "{false}" } },
+    { key: "arrow", label: "Ok işareti", default: "on", options: [{ value: "on", label: "var" }, { value: "own", label: "kendi işaretim" }, { value: "off", label: "yok" }], toCode: { on: null, own: "{<Icon of={chevronRight} />}", off: "{false}" } },
   ],
 });

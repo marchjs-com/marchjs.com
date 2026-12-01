@@ -4,6 +4,8 @@
 // CSP stays as it is. Versions are exact, so a fetched file never changes: it is kept in the Cache API
 // ("march-packages") and the next build, or the next visit, reads it from there. Types: the package's own .d.ts
 // files (package.json › types / typings / exports["."].types), else @types/<name>'s, else the package is `any`.
+import { t } from "march"
+
 
 export const CDN = "https://cdn.jsdelivr.net"
 const CACHE = "march-packages-v1"
@@ -53,7 +55,7 @@ export async function packageJson(name: string, spec = "latest"): Promise<Packag
 /** The exact version `spec` means today ("latest", "^1.2", "1.2.3"). */
 export const resolveVersion = async (name: string, spec = "latest"): Promise<string> => {
   const v = (await packageJson(name, spec)).version
-  if (!v) throw new Error(`${name}@${spec}: sürüm yok`)
+  if (!v) throw new Error(t`${name}@${spec}: sürüm yok`)
   return v
 }
 
@@ -73,12 +75,12 @@ export function packagesPlugin(deps: Readonly<Record<string, string>>, isFile: (
         // a flat workspace's own file named without "./" (Lab.tsx) stays the files' resolver's
         if (!isBare(a.path) || isFile(a.path)) return undefined
         const { name, rest } = packageOf(a.path), v = deps[name]
-        if (!v) return { errors: [{ text: `Paket yok: "${name}". Paketler panelinden ekleyin (march.project.json › dependencies).` }] }
+        if (!v) return { errors: [{ text: t`Paket yok: "${name}". Paketler panelinden ekleyin (march.project.json › dependencies).` }] }
         return { path: esmUrl(name, v, rest), namespace: "pkg" }
       })
       b.onLoad({ filter: /.*/, namespace: "pkg" }, async (a) => {
         try { return { contents: await fetchText(a.path), loader: "js" } }
-        catch (e) { return { errors: [{ text: `Paket indirilemedi: ${String((e as Error)?.message ?? e)}` }] } }
+        catch (e) { return { errors: [{ text: t`Paket indirilemedi: ${String((e as Error)?.message ?? e)}` }] } }
       })
     },
   }

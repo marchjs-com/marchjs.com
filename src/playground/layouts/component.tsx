@@ -83,7 +83,7 @@ const followTabs = (api: DockApi) => {
     const g = groups(L.root).find((x) => x.panels.some((id) => id in FILE_OF))
     const file = g?.active ? FILE_OF[g.active] : undefined
     // while a page's tabs come in the tab in front changes on its way: not a line of the Console
-    if (file && file !== untrack(active)) { active.set(file); if (!switching) print(`[${stamp()}] ${file} sekmesi etkin`, "info") }
+    if (file && file !== untrack(active)) { active.set(file); if (!switching) print(`[${stamp()}] ` + t`${file} sekmesi etkin`, "info") }
   })
 }
 /** The text of the file in front as saved: the editor draws every key at once, the analyses below (its roots, exports,
@@ -987,7 +987,7 @@ const handle = (name: string, ev: string, how: Handler) => (...args: unknown[]) 
   fired.set({ ...fired.peek(), [id]: (fired.peek()[id] ?? 0) + 1 })
   const said = args.map((a) => (a instanceof KeyboardEvent ? a.key : a instanceof Event ? "" : short(a))).filter(Boolean)
   if (how === "log") print(`[${stamp()}] ⚡ ${id}(${said.join(", ")})`, "info")
-  else if (how === "toast") toast(`${ev} çalıştı`)
+  else if (how === "toast") toast(t`${ev} çalıştı`)
 }
 const handlerFns = (name: string): Record<string, unknown> => {
   const out: Record<string, unknown> = {}
@@ -1040,7 +1040,7 @@ const setLive = (name: string, value: unknown): void => { void host.pending()?.t
 const dataRow = (d: DataItem) => {
   let draft = d.kind === "signal" ? json(untrack(liveData)[d.name]) : d.init, more = ""
   const commit = (): void => {
-    if (d.kind === "signal") { const p = parse(draft); if (p.ok) setLive(d.name, p.value); else print(`[${stamp()}] ✖ ${d.name}: geçerli bir JSON değil`, "error") }
+    if (d.kind === "signal") { const p = parse(draft); if (p.ok) setLive(d.name, p.value); else print(`[${stamp()}] ` + t`✖ ${d.name}: geçerli bir JSON değil`, "error") }
     else if (draft !== d.init) writeConst(d, draft)
   }
   const push = (): void => { const cur = untrack(liveData)[d.name]; if (!Array.isArray(cur) || !more.trim()) return; const p = parse(more); setLive(d.name, [...cur, p.ok ? p.value : more]); more = "" }
@@ -1066,8 +1066,8 @@ const stateRow = (s: StateRow) => {
   const commit = (): void => {
     if (draft === null) return
     const p = parse(draft)
-    if (!p.ok) { print(`[${stamp()}] ✖ ${s.name}: geçerli bir JSON değil`, "error"); return }
-    void host.pending()?.then((r) => { if (!r.setProbe(s.id, p.value)) print(`[${stamp()}] ✖ ${s.name} artık önizlemede yok`, "warn") })
+    if (!p.ok) { print(`[${stamp()}] ` + t`✖ ${s.name}: geçerli bir JSON değil`, "error"); return }
+    void host.pending()?.then((r) => { if (!r.setProbe(s.id, p.value)) print(`[${stamp()}] ` + t`✖ ${s.name} artık önizlemede yok`, "warn") })
     print(`[${stamp()}] ⇢ ${s.name} = ${short(p.value)}`, "info")
     draft = null
   }
@@ -1111,7 +1111,7 @@ const BUILD_MODE_KEY = "sc.playground.buildMode"
 const buildModeStore = buildModeSignal(BUILD_MODE_KEY), buildMode = buildModeStore.mode
 const setBuildMode = (m: "debug" | "release"): void => {
   if (!buildModeStore.set(m)) return
-  print(`[${stamp()}] ${m === "release" ? "📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş. Alt+tık, Tepki adları ve hata satırları çalışmaz." : "🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için)."}`, "info")
+  print(`[${stamp()}] ` + (m === "release" ? t`📦 Release: dosya adı, kaynak yeri ve hata ayıklama bilgisi yok; küçültülmüş. Alt+tık, Tepki adları ve hata satırları çalışmaz.` : t`🐞 Debug: kaynak yerleri ve adlar derlemede (araçlar için).`), "info")
   scheduleBuild(0)
 }
 // the Bundle tab: the last build minified and gzipped (each file's share from its metafile), the code's March imports
@@ -1168,7 +1168,7 @@ const runAllTests = async (): Promise<void> => {
     for (const file of names) {
       // the same files built before (every build of the preview runs the tests again): the kept bundle, no esbuild run
       const b = builder.cached(all, file) ?? await builder.build(all, file)
-      if (!b?.ok) { runs.push({ file, error: "Derlenemedi: ayrıntı Konsol'da.", results: [] }); continue }
+      if (!b?.ok) { runs.push({ file, error: t`Derlenemedi: ayrıntı Konsol'da.`, results: [] }); continue }
       const sm = b.map ? parseSourceMap(b.map) : null
       const results = await rt.runTests(b.code).catch((e: unknown) => { runs.push({ file, error: String((e as Error)?.message ?? e), results: [] }); return null })
       if (!results) continue
@@ -1179,7 +1179,7 @@ const runAllTests = async (): Promise<void> => {
     }
     testRuns.set(runs)
     const bad = runs.reduce((n, r) => n + r.results.filter((t) => !t.ok).length + (r.error ? 1 : 0), 0), count = runs.reduce((n, r) => n + r.results.length, 0)
-    print(`[${stamp()}] 🧪 Testler: ${count - runs.reduce((n, r) => n + r.results.filter((t) => !t.ok).length, 0)} geçti${bad ? `, ${bad} kaldı` : ""}`, bad ? "error" : "success")
+    print(`[${stamp()}] ` + t`🧪 Testler: ${count - runs.reduce((n, r) => n + r.results.filter((t) => !t.ok).length, 0)} geçti${bad ? t`, ${bad} kaldı` : ""}`, bad ? "error" : "success")
   } finally {
     testsRunning.set(false)
     if (testsAgain) { testsAgain = false; void runAllTests() }
@@ -1195,8 +1195,8 @@ const buildNow = async () => {
   // debugging: the file with the debugger's calls written in (the session starts for it); its line numbers stay
   const dbg = untrack(debugSvc), release = untrack(buildMode) === "release"
   if (dbg && untrack(dbg.active) && !release) {
-    try { src = (await dbg.prepare({ [path]: src }))[path] ?? src; print(`[${stamp()}] 🐞 ${path} hata ayıklama için hazırlandı`, "info") }
-    catch (e) { print(`[${stamp()}] ✖ Hata ayıklama hazırlanamadı: ${String((e as Error)?.message ?? e)}`, "error") }
+    try { src = (await dbg.prepare({ [path]: src }))[path] ?? src; print(`[${stamp()}] ` + t`🐞 ${path} hata ayıklama için hazırlandı`, "info") }
+    catch (e) { print(`[${stamp()}] ` + t`✖ Hata ayıklama hazırlanamadı: ${String((e as Error)?.message ?? e)}`, "error") }
   }
   const now = untrack(() => ({ [path]: withData(src), [ENTRY]: entrySource() }))
   lastInputs = now
@@ -1230,7 +1230,7 @@ const describe = (v: unknown): string => isElement(v) ? `<${v.tagName.toLowerCas
 const show = (v: unknown, io: TerminalIO): void => {
   if (v === undefined) io.print("undefined", { tone: "muted" })
   // a signal or a computed value (an accessor: it has peek): its value, read without following it
-  else if (typeof v === "function") io.print("peek" in v ? `${"set" in v ? "sinyal" : "hesaplanan"} → ${short((v as { peek(): unknown }).peek())}` : `ƒ ${v.name || "fonksiyon"}`, { color: 6 })
+  else if (typeof v === "function") io.print("peek" in v ? t`${"set" in v ? t`sinyal` : t`hesaplanan`} → ${short((v as { peek(): unknown }).peek())}` : t`ƒ ${v.name || t`fonksiyon`}`, { color: 6 })
   else if (isElement(v)) io.print(describe(v), { color: 4 })
   else if (v && typeof v === "object") io.json(v, 1)
   else io.print(typeof v === "string" ? JSON.stringify(v) : String(v), { color: typeof v === "number" ? 3 : 2 })
@@ -1268,9 +1268,9 @@ const audit = (root: HTMLElement): Issue[] => {
   for (const el of root.querySelectorAll(FOCUSABLE)) {
     // out of reach: hidden, inert, or kept from both the keyboard and screen readers (a file input under its drop zone)
     if (el.closest("[hidden], [inert]") || (el as HTMLInputElement).type === "hidden" || (el.closest("[aria-hidden=true]") && el.getAttribute("tabindex") === "-1")) continue
-    if (!nameOf(el)) add("erişilebilir adı yok", el)
-    if (el.closest("[aria-hidden=true]") && !el.hasAttribute("disabled") && el.getAttribute("tabindex") !== "-1") add("aria-hidden içinde odaklanabilir", el)
-    if (+(el.getAttribute("tabindex") ?? 0) > 0) add("tabindex > 0 (sırayı bozar)", el)
+    if (!nameOf(el)) add(t`erişilebilir adı yok`, el)
+    if (el.closest("[aria-hidden=true]") && !el.hasAttribute("disabled") && el.getAttribute("tabindex") !== "-1") add(t`aria-hidden içinde odaklanabilir`, el)
+    if (+(el.getAttribute("tabindex") ?? 0) > 0) add(t`tabindex > 0 (sırayı bozar)`, el)
   }
   const ids = new Map<string, number>()
   for (const el of root.querySelectorAll("[id]")) ids.set(el.id, (ids.get(el.id) ?? 0) + 1)
@@ -1295,46 +1295,46 @@ const EMITTABLE = [...DOM_EVENTS, ...FIELD_EVENTS, "submit"].sort()
 const fileNames = (): string[] => [...files.keys()]
 const propNames = (): string[] => [...optionsByProp().keys()]
 const COMMANDS: Record<string, TerminalCommand> = {
-  build: { desc: "Öndeki dosyayı şimdi derle (adımlar Konsol'da)", run: async (_a, io) => {
-    const s = io.spinner(`${active()} derleniyor`), r = await buildNow()
-    if (r?.ok) s.done(`${active()} derlendi, önizleme çizildi`); else s.fail("Derleme başarısız: ayrıntı Konsol'da")
+  build: { desc: t`Öndeki dosyayı şimdi derle (adımlar Konsol'da)`, run: async (_a, io) => {
+    const s = io.spinner(t`${active()} derleniyor`), r = await buildNow()
+    if (r?.ok) s.done(t`${active()} derlendi, önizleme çizildi`); else s.fail(t`Derleme başarısız: ayrıntı Konsol'da`)
   } },
-  files: { desc: "Dosyalar (öndeki işaretli)", run: (_a, io) => { for (const f of files.keys()) io.print(`${f === active() ? "▸" : " "} ${f}`, f === active() ? { color: 2 } : {}) } },
-  open: { desc: "Bir dosyayı öne getir", args: [{ name: "dosya", required: true, get choices() { return fileNames() } }], run: (a, io) => {
+  files: { desc: t`Dosyalar (öndeki işaretli)`, run: (_a, io) => { for (const f of files.keys()) io.print(`${f === active() ? "▸" : " "} ${f}`, f === active() ? { color: 2 } : {}) } },
+  open: { desc: t`Bir dosyayı öne getir`, args: [{ name: "dosya", required: true, get choices() { return fileNames() } }], run: (a, io) => {
     const id = Object.entries(FILE_OF).find(([, f]) => f === a.args["dosya"])?.[0]
-    if (id && dock) { dock.open(id); io.success(`${String(a.args["dosya"])} önde`) }
+    if (id && dock) { dock.open(id); io.success(t`${String(a.args["dosya"])} önde`) }
   } },
-  select: { desc: "Hiyerarşiden bir bileşen seç", args: [{ name: "bileşen", get choices() { return inTree() } }], run: (a, io) => {
+  select: { desc: t`Hiyerarşiden bir bileşen seç`, args: [{ name: "bileşen", get choices() { return inTree() } }], run: (a, io) => {
     if (a.args["bileşen"]) selected.set(String(a.args["bileşen"]))
-    io.print(`Seçili: ${selected()}`, { color: 2 })
+    io.print(t`Seçili: ${selected()}`, { color: 2 })
   } },
-  props: { desc: "Seçili bileşenin özellikleri", options: { changed: { alias: "c", desc: "Yalnız değişenler" } }, run: (a, io) => {
+  props: { desc: t`Seçili bileşenin özellikleri`, options: { changed: { alias: "c", desc: t`Yalnız değişenler` } }, run: (a, io) => {
     const v = values(), rows = [...optionsByProp()].map(([prop, o]) => [prop, short(v[o.key] ?? defaultOf(o)), short(defaultOf(o))])
       .filter((r) => !a.options["changed"] || r[1] !== r[2])
-    if (rows.length) io.table(rows, ["özellik", "değer", "varsayılan"]); else io.print(a.options["changed"] ? "Değişen özellik yok" : `${selected()} özellik almıyor`, { tone: "muted" })
+    if (rows.length) io.table(rows, [t`özellik`, t`değer`, t`varsayılan`]); else io.print(a.options["changed"] ? t`Değişen özellik yok` : t`${selected()} özellik almıyor`, { tone: "muted" })
   } },
-  set: { desc: "Özellik ver: set variant danger · set disabled true · set label \"Kaydet\"", args: [{ name: "özellik", required: true, get choices() { return propNames() } }, { name: "değer", rest: true }], run: (a, io) => {
+  set: { desc: t`Özellik ver: set variant danger · set disabled true · set label "Kaydet"`, args: [{ name: "özellik", required: true, get choices() { return propNames() } }, { name: "değer", rest: true }], run: (a, io) => {
     const o = optionsByProp().get(String(a.args["özellik"]))!, raw = String(a.args["değer"] ?? "")
     const x = o.key === "html:data" || typeof o.default !== "string" ? typed(raw) : raw === "null" ? null : raw
     setValues({ ...values(), [o.key]: x })
     io.success(`${String(a.args["özellik"])} = ${short(x)}`)
   } },
-  reset: { desc: "Özellikleri (ya da birini) varsayılana döndür", args: [{ name: "özellik", get choices() { return propNames() } }], run: (a, io) => {
+  reset: { desc: t`Özellikleri (ya da birini) varsayılana döndür`, args: [{ name: "özellik", get choices() { return propNames() } }], run: (a, io) => {
     const one = a.args["özellik"] ? optionsByProp().get(String(a.args["özellik"])) : null
     if (one) setValues({ ...values(), [one.key]: defaultOf(one) }); else setValues(Object.fromEntries(options().map((o) => [o.key, defaultOf(o)])), true)
     if (one) { const k = untrack(instOn); touch(k ?? selected.peek(), [one.key], false) }
-    io.success(one ? `${String(a.args["özellik"])} varsayılanda` : `${selected()}: tüm özellikler varsayılanda`)
+    io.success(one ? t`${String(a.args["özellik"])} varsayılanda` : t`${selected()}: tüm özellikler varsayılanda`)
   } },
-  on: { desc: "Bir olaya işleyici bağla: on onClick log · on on:click toast · on onChange none", args: [
+  on: { desc: t`Bir olaya işleyici bağla: on onClick log · on on:click toast · on onChange none`, args: [
     { name: "olay", required: true, get choices() { const n = selected(); return [...(localComps()[n]?.props.filter((p) => /^on[A-Z]/.test(p.name)) ?? eventsBy()[n] ?? []).map((p) => p.name), ...(n.startsWith("<") ? tagEvents(n.slice(1, -1)) : isRoot(n) ? domEvents(n) : []).map((e) => `on:${e}`)] } },
     { name: "işleyici", required: true, choices: Object.keys(HANDLER_NAMES) }], run: (a, io) => {
     const n = selected.peek(), ev = String(a.args["olay"])
     handlersBy.set({ ...handlersBy.peek(), [n]: { ...handlersBy.peek()[n], [ev]: HANDLER_NAMES[String(a.args["işleyici"])]! } })
     io.success(`${n}.${ev} → ${String(a.args["işleyici"])}`)
   } },
-  emit: { desc: "Seçili bileşenin öğesinde bir HTML olayı çalıştır: emit click · emit keydown --key=Enter", args: [{ name: "olay", required: true, choices: EMITTABLE }], options: { key: { type: "string", desc: "Klavye olayının tuşu" } }, run: (a, io) => {
+  emit: { desc: t`Seçili bileşenin öğesinde bir HTML olayı çalıştır: emit click · emit keydown --key=Enter`, args: [{ name: "olay", required: true, choices: EMITTABLE }], options: { key: { type: "string", desc: t`Klavye olayının tuşu` } }, run: (a, io) => {
     const el = chosenEl(), type = String(a.args["olay"])
-    if (!el) { io.error("Önizlemede seçili bileşenin öğesi yok"); return }
+    if (!el) { io.error(t`Önizlemede seçili bileşenin öğesi yok`); return }
     if (type === "click") el.click()
     else if (type === "focus") el.focus()
     else if (type === "blur") el.blur()
@@ -1345,58 +1345,58 @@ const COMMANDS: Record<string, TerminalCommand> = {
     }
     io.success(`${type} → ${describe(el)}`)
   } },
-  data: { desc: "Dosyanın sinyalleri, hesaplanan değerleri ve sabitleri", run: (_a, io) => {
+  data: { desc: t`Dosyanın sinyalleri, hesaplanan değerleri ve sabitleri`, run: (_a, io) => {
     const list = dataItems()
-    if (!list.length) { io.print("Kodda sinyal, hesaplanan değer ya da sabit yok", { tone: "muted" }); return }
-    io.table(list.map((d) => [d.name, d.kind, d.kind === "signal" || d.kind === "computed" ? short(liveData()[d.name]) : d.init]), ["ad", "tür", "değer"])
-    io.print("Değiştirmek için JavaScript: ad.set(değer) · listeye ekle: ad.set([...ad(), x])", { tone: "muted" })
+    if (!list.length) { io.print(t`Kodda sinyal, hesaplanan değer ya da sabit yok`, { tone: "muted" }); return }
+    io.table(list.map((d) => [d.name, d.kind, d.kind === "signal" || d.kind === "computed" ? short(liveData()[d.name]) : d.init]), [t`ad`, t`tür`, t`değer`])
+    io.print(t`Değiştirmek için JavaScript: ad.set(değer) · listeye ekle: ad.set([...ad(), x])`, { tone: "muted" })
   } },
-  code: { desc: "Önizlemedeki bileşenin kodu", run: (_a, io) => { if (usage()) io.print(usage(), { color: 6 }); else io.print("Dışa aktarılan bileşen yok", { tone: "muted" }) } },
-  copy: { desc: "Bileşenin kodunu panoya kopyala", run: async (_a, io) => { await navigator.clipboard.writeText(usage()); io.success("Kod panoda") } },
-  download: { desc: "Bir dosyayı indir (varsayılan: öndeki)", args: [{ name: "dosya", get choices() { return fileNames() } }], run: (a, io) => {
+  code: { desc: t`Önizlemedeki bileşenin kodu`, run: (_a, io) => { if (usage()) io.print(usage(), { color: 6 }); else io.print(t`Dışa aktarılan bileşen yok`, { tone: "muted" }) } },
+  copy: { desc: t`Bileşenin kodunu panoya kopyala`, run: async (_a, io) => { await navigator.clipboard.writeText(usage()); io.success("Kod panoda") } },
+  download: { desc: t`Bir dosyayı indir (varsayılan: öndeki)`, args: [{ name: "dosya", get choices() { return fileNames() } }], run: (a, io) => {
     const path = String(a.args["dosya"] ?? active()), url = URL.createObjectURL(new Blob([files.get(path)?.() ?? ""], { type: "text/plain" }))
     const link = document.createElement("a")
     link.href = url; link.download = path; link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    io.success(`${path} indirildi`)
+    io.success(t`${path} indirildi`)
   } },
-  output: { desc: "Son derlemenin dosyalarını aç: klasörler, derlenmiş kod, zip olarak indir", run: async (_a, io) => {
-    if (await showOutput()) io.success("Son derleme açıldı"); else io.warn("Henüz derleme yok")
+  output: { desc: t`Son derlemenin dosyalarını aç: klasörler, derlenmiş kod, zip olarak indir`, run: async (_a, io) => {
+    if (await showOutput()) io.success(t`Son derleme açıldı`); else io.warn(t`Henüz derleme yok`)
   } },
-  size: { desc: "Son derlemenin boyutu (March'ın kendisi hariç)", run: async (_a, io) => {
-    if (!lastCode) { io.warn("Henüz derleme yok"); return }
+  size: { desc: t`Son derlemenin boyutu (March'ın kendisi hariç)`, run: async (_a, io) => {
+    if (!lastCode) { io.warn(t`Henüz derleme yok`); return }
     io.table([[active(), kb(new Blob([lastCode]).size), kb(await gzipSize(lastCode))]], ["dosya", "ham", "gzip"])
   } },
-  a11y: { desc: "Önizlemenin erişilebilirlik denetimi (ad, alt, odak, id, kontrast)", run: (_a, io) => {
-    if (!previewEl) { io.error("Önizleme yok"); return }
+  a11y: { desc: t`Önizlemenin erişilebilirlik denetimi (ad, alt, odak, id, kontrast)`, run: (_a, io) => {
+    if (!previewEl) { io.error(t`Önizleme yok`); return }
     const found = audit(previewEl)
-    if (found.length) { io.warn(`${found.length} sorun`); io.table(found.map((f) => [f.problem, f.element]), ["sorun", "öğe"]) } else io.success("Sorun bulunmadı")
+    if (found.length) { io.warn(t`${found.length} sorun`); io.table(found.map((f) => [f.problem, f.element]), [t`sorun`, t`öğe`]) } else io.success(t`Sorun bulunmadı`)
   } },
-  lang: { desc: "Diller: lang · lang use en · lang add de · lang rm de", run: (_a, io) => {
+  lang: { desc: t`Diller: lang · lang use en · lang add de · lang rm de`, run: (_a, io) => {
     for (const l of languageList()) io.print(`${l.value === previewLang() ? "▸" : " "} ${l.label}`, l.value === previewLang() ? { color: 2 } : {})
   }, sub: {
-    use: { desc: "Önizlemenin dili", args: [{ name: "dil", required: true, get choices() { return ["default", ...Object.keys(langs())] } }], run: (a, io) => { const c = String(a.args["dil"]); previewLang.set(c === "default" ? "" : c); io.success(`Önizleme: ${c === "default" ? "Varsayılan" : langName(c)}`) } },
-    add: { desc: "Dil ekle (gösterilen dil kopyalanır)", args: [{ name: "dil", required: true }], run: (a, io) => { const c = String(a.args["dil"]).toLowerCase(); if (!LANG_CODE.test(c)) { io.error("Dil kodu: tr, en, de, pt-br gibi"); return } addLang(c) } },
-    rm: { desc: "Eklenen bir dili sil", args: [{ name: "dil", required: true, get choices() { return Object.keys(langs()) } }], run: (a) => removeLang(String(a.args["dil"])) },
+    use: { desc: t`Önizlemenin dili`, args: [{ name: "dil", required: true, get choices() { return ["default", ...Object.keys(langs())] } }], run: (a, io) => { const c = String(a.args["dil"]); previewLang.set(c === "default" ? "" : c); io.success(t`Önizleme: ${c === "default" ? t`Varsayılan` : langName(c)}`) } },
+    add: { desc: t`Dil ekle (gösterilen dil kopyalanır)`, args: [{ name: "dil", required: true }], run: (a, io) => { const c = String(a.args["dil"]).toLowerCase(); if (!LANG_CODE.test(c)) { io.error("Dil kodu: tr, en, de, pt-br gibi"); return } addLang(c) } },
+    rm: { desc: t`Eklenen bir dili sil`, args: [{ name: "dil", required: true, get choices() { return Object.keys(langs()) } }], run: (a) => removeLang(String(a.args["dil"])) },
   } },
-  theme: { desc: "Önizlemenin teması: theme · theme page · theme <ad>", args: [{ name: "tema", get choices() { return ["page", ...colorThemes().map((x) => x.id)] } }], run: (a, io) => {
-    const t = a.args["tema"]
-    if (t) previewTheme.set(t === "page" ? "" : String(t))
-    io.print(`Tema: ${previewTheme() ? colorThemes().find((x) => x.id === previewTheme())?.name ?? previewTheme() : "Sayfa teması"}`, { color: 2 })
+  theme: { desc: t`Önizlemenin teması: theme · theme page · theme <ad>`, args: [{ name: "tema", get choices() { return ["page", ...colorThemes().map((x) => x.id)] } }], run: (a, io) => {
+    const tema = a.args["tema"]
+    if (tema) previewTheme.set(tema === "page" ? "" : String(tema))
+    io.print(t`Tema: ${previewTheme() ? colorThemes().find((x) => x.id === previewTheme())?.name ?? previewTheme() : t`Sayfa teması`}`, { color: 2 })
   } },
-  mode: { desc: "Önizlemenin aydınlık / karanlık modu", args: [{ name: "mod", choices: ["system", "light", "dark"] }], run: (a, io) => {
+  mode: { desc: t`Önizlemenin aydınlık / karanlık modu`, args: [{ name: "mod", choices: ["system", "light", "dark"] }], run: (a, io) => {
     if (a.args["mod"]) previewMode.set(a.args["mod"] as "system" | "light" | "dark")
-    io.print(`Mod: ${previewMode()}`, { color: 2 })
+    io.print(t`Mod: ${previewMode()}`, { color: 2 })
   } },
 }
 /** A line that names no command: JavaScript, run in the preview. */
 const evalLine = async (line: string, io: TerminalIO): Promise<void> => {
   const pending = host.pending()
-  if (!pending || !previewEl) { io.error("Önizleme henüz çizilmedi"); return }
+  if (!pending || !previewEl) { io.error(t`Önizleme henüz çizilmedi`); return }
   const r = await pending
   // stopped in the debugger: the names in scope at that step come first (their values then)
   const dbg = debugSvc.peek(), at = dbg && dbg.session.state() === "paused" ? dbg.session.scope() : null
-  if (at) io.print(`🐞 ${dbg!.session.shown()?.fn ?? ""} kapsamında`, { tone: "muted" })
+  if (at) io.print(t`🐞 ${dbg!.session.shown()?.fn ?? ""} kapsamında`, { tone: "muted" })
   show(await r.evaluate(line, { $el: chosenEl(), $preview: previewEl, $props: propsFor(selected.peek()), toast, ...at }), io)
 }
 // switched to (its tab pressed, or opened from the palette): the input takes the focus, so typing starts at once; not
@@ -1405,7 +1405,7 @@ let termApi: TerminalApi | null = null
 const focusTerminal = (): void => { const at = document.activeElement; if (at && at !== document.body) termApi?.focus() }
 const terminalPanel = () => <Terminal ref={(api: TerminalApi) => { termApi = api }} scheme="dark" height="100%" prompt="› " persist="sc.playground" label="Playground terminali" class="sc-console"
   commands={COMMANDS} fallback={evalLine} labels={{ command: "Komut ya da JavaScript" }}
-  welcome={["[info] help: komutlar · Tab: tamamla · ↑ ↓: geçmiş", "[info] Komut olmayan satır JavaScript olarak önizlemede çalışır: count.set(3), $el, $props"]} />
+  welcome={["[info] " + t`help: komutlar · Tab: tamamla · ↑ ↓: geçmiş`, "[info] " + t`Komut olmayan satır JavaScript olarak önizlemede çalışır: count.set(3), $el, $props`]} />
 // lang.json: the shared languages (languages.tsx): the texts of the last build (not a test file's) and the languages
 // added to them, kept per workspace and built file in this browser (another tab's build shows its own)
 let aiSvc: AiService | null = null
@@ -1576,9 +1576,9 @@ async function render(code: string): Promise<void> {
     drawn.set(true)
     readTag()
     readExtensions()
-    print(`[${stamp()}] Önizleme çizildi · ${Math.round(performance.now() - t0)} ms`, "success")
+    print(`[${stamp()}] ` + t`Önizleme çizildi · ${Math.round(performance.now() - t0)} ms`, "success")
   } catch (e) {
-    print(`[${stamp()}] ✖ Çalışma hatası: ${String((e as Error)?.message ?? e)}`, "error")
+    print(`[${stamp()}] ` + t`✖ Çalışma hatası: ${String((e as Error)?.message ?? e)}`, "error")
     showRunError(e)
   }
 }
@@ -1691,7 +1691,7 @@ const useSources = (sources: readonly IdeSource[], page = ""): void => {
   const id = ids[at]
   dock?.open(id ?? "")
   const g = gen
-  setTimeout(() => { if (g !== gen) return; if (id && FILE_OF[id]) dock?.open(id); tabsOf = page; switching = false; print(`[${stamp()}] ${untrack(active)} sekmesi etkin`, "info"); markReady() }, 0)
+  setTimeout(() => { if (g !== gen) return; if (id && FILE_OF[id]) dock?.open(id); tabsOf = page; switching = false; print(`[${stamp()}] ` + t`${untrack(active)} sekmesi etkin`, "info"); markReady() }, 0)
 }
 const PRESETS: Record<string, Preset> = {
   main: {
@@ -1759,7 +1759,7 @@ const debug = debuggerPlugin({
  * nothing changed builds again. */
 const saveAndBuild = (path?: string): void => {
   const changed = saveFiles(path)
-  print(`[${stamp()}] 💾 ${path ?? "tüm dosyalar"} kaydedildi, derleniyor`, "success")
+  print(`[${stamp()}] ` + t`💾 ${path ?? t`tüm dosyalar`} kaydedildi, derleniyor`, "success")
   if (!changed) scheduleBuild(0)
 }
 // the user's own AI (march-app-ui's vault and AI plugins): keys encrypted in this browser's vault, requests straight from
@@ -1781,16 +1781,16 @@ const aiContext = () => {
 const aiApply = (file: string, code: string): void => {
   let target = file
   if (/from ["']march\/testing["']/.test(code) && !isTestFile(file)) {
-    const t = file.replace(/\.tsx?$/, ".test.tsx")
-    if (!files.has(t)) { toast("Bu kod bir test dosyası: kopyalayıp yeni bir .test.tsx dosyasına yapıştır."); return }
-    target = t
+    const testFile = file.replace(/\.tsx?$/, ".test.tsx")
+    if (!files.has(testFile)) { toast(t`Bu kod bir test dosyası: kopyalayıp yeni bir .test.tsx dosyasına yapıştır.`); return }
+    target = testFile
   }
   const f = files.get(target)
   if (!f) return
   debugTab(target)
   // the file's text: its editor follows it, and keeps the change as one step (Ctrl+Z takes it back)
   f.set(code)
-  print(`[${stamp()}] ✨ AI önerisi ${target} dosyasına yazıldı (kaydedince derlenir; Ctrl+Z geri alır)`, "success")
+  print(`[${stamp()}] ` + t`✨ AI önerisi ${target} dosyasına yazıldı (kaydedince derlenir; Ctrl+Z geri alır)`, "success")
 }
 const ai = aiPlugin({ context: aiContext, apply: aiApply, open: (id) => dock?.open(id), system: AI_SYSTEM, reference: aiReference, panel: { place: { near: "console" } } })
 const PLUGINS = [typescript, debug, vaultPlugin({ panel: { place: { near: "console" } } }), ai, codeEditorPlugin({ save: (f) => saveAndBuild(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }), withExtensionSuggestions(marchLanguagePlugin({ catalog }), extInfo, editorProps, editorComponent, { icons: marchIcons, packs: iconPacks, iconNames, components: marchComponents, sx: SX_SPEC })]
@@ -1842,7 +1842,7 @@ export default function ComponentLayout(props: { ide: () => IdeJson; id: () => s
     if (debugSvc()?.active()) { scheduleBuild(350); return }
     // built before with this very code (a tab shown again): the kept result, at once
     const kept = builder.cached(now, ENTRY, untrack(buildMode) === "release")
-    if (kept) { batch(() => { lastBuild.set(kept); builtFile.set(path) }); lastInputs = now; print(`[${stamp()}] ↺ ${path}: bu kod daha önce derlendi, bellekteki sonuç kullanılıyor`, "muted"); void render(kept.code); return }
+    if (kept) { batch(() => { lastBuild.set(kept); builtFile.set(path) }); lastInputs = now; print(`[${stamp()}] ` + t`↺ ${path}: bu kod daha önce derlendi, bellekteki sonuç kullanılıyor`, "muted"); void render(kept.code); return }
     scheduleBuild(350)
   })
   // the preview's language: its file, or the code's own texts

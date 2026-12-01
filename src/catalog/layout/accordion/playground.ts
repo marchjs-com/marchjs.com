@@ -15,7 +15,7 @@ export default definePlayground<Values>({
     { key: "multiple", label: "Birden çok açık", default: false },
     { key: "variant", label: "Görünüm", default: "separated", options: [{ value: "separated", label: "ayrık" }, { value: "contained", label: "çerçeveli" }] },
     { key: "icons", label: "İkonlar", default: true, prop: "items", toProp: (x) => items(!!x), toCode: () => "{items}" },
-    { key: "chevron", label: "Ok", default: "arrow", options: [{ value: "arrow", label: "ok" }, { value: "plus", label: "artı / eksi (kendi işaretim)" }, { value: "off", label: "yok" }],
+    { key: "chevron", label: "Ok işareti", default: "arrow", options: [{ value: "arrow", label: "ok işareti" }, { value: "plus", label: "artı / eksi (kendi işaretim)" }, { value: "off", label: "yok" }],
       toProp: (x) => (x === "off" ? false : x === "plus" ? plus : true), toCode: { arrow: null, plus: "{plus}", off: "{false}" } },
     { key: "animated", label: "Açılma hareketi", default: true },
     { key: "color", label: "İkon rengi", default: "primary", options: [{ value: "primary", label: "vurgu" }, { value: "brand-blue", label: "mavi" }, { value: "brand-purple", label: "mor" }, { value: "success", label: "yeşil" }], visibleWhen: (v) => v.icons, prop: "m:color" },

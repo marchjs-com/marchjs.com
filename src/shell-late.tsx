@@ -64,11 +64,12 @@ function busyMark(): void {
 busyMark()
 
 export default function ShellLate() {
-  registerCommands([
-    ...colorThemes().map((th) => ({ id: `theme-${th.id}`, title: `Tema: ${t(th.name)}`, group: "Temalar", icon: palette, run: () => { setColorTheme(th.id); toast(`${t(th.name)} teması açıldı`, { kind: "success" }) } })),
-    { id: "mode-dark", title: "Koyu görünüm", group: "Görünüm", icon: moon, run: () => setTheme("dark") },
-    { id: "mode-light", title: "Açık görünüm", group: "Görünüm", icon: sun, run: () => setTheme("light") },
-    { id: "hello", title: "Bir bildirim göster", group: "Eylemler", icon: sparkles, keywords: "toast", run: () => toast("Merhaba! Bu bir March bildirimi.", { kind: "info" }) },
+  // an accessor: the palette reads it again when the language changes, so the titles and groups follow it
+  registerCommands(() => [
+    ...colorThemes().map((th) => ({ id: `theme-${th.id}`, title: t`Tema: ${t(th.name)}`, group: t`Temalar`, icon: palette, run: () => { setColorTheme(th.id); toast(t`${t(th.name)} teması açıldı`, { kind: "success" }) } })),
+    { id: "mode-dark", title: t`Koyu görünüm`, group: t`Görünüm`, icon: moon, run: () => setTheme("dark") },
+    { id: "mode-light", title: t`Açık görünüm`, group: t`Görünüm`, icon: sun, run: () => setTheme("light") },
+    { id: "hello", title: t`Bir bildirim göster`, group: t`Eylemler`, icon: sparkles, keywords: "toast", run: () => toast(t`Merhaba! Bu bir March bildirimi.`, { kind: "info" }) },
   ])
   return [
     <CommandPalette placeholder="Sayfa, tema ya da eylem ara…" />, <ToastHost />,

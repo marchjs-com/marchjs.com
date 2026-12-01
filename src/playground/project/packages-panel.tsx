@@ -3,7 +3,7 @@
 // the latest, remove one; each row shows what it puts in the last build. The packages' types go to the TS service as
 // /node_modules/<name>/… files; a package without types is declared `any` (march-packages.d.ts), so its import is
 // no problem. How the code gets into the app: project/packages.ts.
-import { signal, computed, effect, untrack, createRoot } from "march"
+import { signal, computed, effect, untrack, createRoot, t } from "march"
 import { IconButton, Button, Alert, Spinner, toast } from "march/ui"
 import { TextInput } from "march/forms"
 import { x as xIcon, refresh, plus } from "march/icons"
@@ -36,9 +36,9 @@ export function createPackages(o: PackagesOptions) {
     const p = untrack(o.project)
     if (!p) return false
     const b = p.buffers.get(MANIFEST)
-    if (b && untrack(b.text) !== untrack(b.saved)) { error.set("march.project.json kaydedilmemiş: önce kaydedin ya da değişikliği geri alın."); return false }
+    if (b && untrack(b.text) !== untrack(b.saved)) { error.set(t`march.project.json kaydedilmemiş: önce kaydedin ya da değişikliği geri alın.`); return false }
     let m: Record<string, unknown>
-    try { m = JSON.parse((await lib.readLf(p.fs, MANIFEST).catch(() => "")) || "{}") as Record<string, unknown> } catch { error.set("march.project.json okunamadı (geçersiz JSON)."); return false }
+    try { m = JSON.parse((await lib.readLf(p.fs, MANIFEST).catch(() => "")) || "{}") as Record<string, unknown> } catch { error.set(t`march.project.json okunamadı (geçersiz JSON).`); return false }
     const names = Object.keys(next).sort()
     if (names.length) m.dependencies = Object.fromEntries(names.map((n) => [n, next[n]!])); else delete m.dependencies
     const text = JSON.stringify(m, null, 2) + "\n"
@@ -54,11 +54,11 @@ export function createPackages(o: PackagesOptions) {
     const s = spec.trim()
     const at = s.lastIndexOf("@"), name = at > 0 ? s.slice(0, at) : s, range = at > 0 ? s.slice(at + 1) : "latest"
     error.set("")
-    if (!validName(name)) { error.set(`Geçersiz paket adı: ${name || "(boş)"}`); return error.peek() }
+    if (!validName(name)) { error.set(t`Geçersiz paket adı: ${name || t`(boş)`}`); return error.peek() }
     busy.set(name)
     try {
       const v = await resolveVersion(name, range || "latest")
-      if (await write({ ...untrack(deps), [name]: v })) toast(`${name}@${v} eklendi`, { kind: "success" })
+      if (await write({ ...untrack(deps), [name]: v })) toast(t`${name}@${v} eklendi`, { kind: "success" })
     } catch (e) { error.set(String((e as Error)?.message ?? e)) }
     finally { busy.set(null) }
     return error.peek()
@@ -72,7 +72,7 @@ export function createPackages(o: PackagesOptions) {
     busy.set(name); error.set("")
     try {
       const v = await resolveVersion(name, "latest")
-      if (v === untrack(deps)[name]) toast(`${name} güncel (${v})`, { kind: "info" })
+      if (v === untrack(deps)[name]) toast(t`${name} güncel (${v})`, { kind: "info" })
       else if (await write({ ...untrack(deps), [name]: v })) toast(`${name} → ${v}`, { kind: "success" })
     } catch (e) { error.set(String((e as Error)?.message ?? e)) }
     finally { busy.set(null) }

@@ -6,7 +6,7 @@
 // footer, fixed under it, holds the previous / next page and the line the shell's page footer has.
 import "./layouts/component.css";
 import "../hub.css";
-import { h, signal, computed, effect, untrack, onCleanup, createRoot } from "march";
+import { h, signal, computed, effect, untrack, onCleanup, createRoot, t } from "march";
 import { Link, path, type Href } from "march/router";
 import { beginLoad } from "march/lazy";
 import { Alert, MadeWithMarch, Spinner } from "march/ui";
@@ -29,7 +29,7 @@ async function fetchIde(id: string): Promise<IdeJson | string> {
   const known = fetched.get(id);
   if (known) return known;
   const raw = (await ideBundle())[id];
-  if (raw === undefined) return `${id}/ide.json bulunamadı`;
+  if (raw === undefined) return t`${id}/ide.json bulunamadı`;
   const file = parseIde(JSON.stringify(raw));
   const ide = typeof file === "string" ? file : await loadIde(file);
   if (typeof ide !== "string") fetched.set(id, ide);

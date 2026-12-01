@@ -94,7 +94,7 @@ function Tests() {
         stop ??= every(LINE_MS, () => {
           if (!api) return
           if (at < TESTS.length) { api.print(`✓ ${TESTS[at]!}`, { tone: "success" }); at++; return }
-          api.print(`${S.tests.toLocaleString("tr")} test geçti · başarısız yok`, { tone: "info" })
+          api.print(t`${S.tests.toLocaleString(locale())} test geçti · başarısız yok`, { tone: "info" })
           stop?.(); stop = undefined
         })
       },

@@ -5,7 +5,7 @@
 // in the browser) and drawn by the preview runtime in a frame of its own (playground/preview.html); an edit draws again.
 // The tools and the frame load only once the example comes into view.
 import "./example-ide.css";
-import { signal, effect, untrack, onCleanup, locale } from "march";
+import { signal, effect, untrack, onCleanup, locale, t } from "march";
 import { appUrl } from "march/base";
 import { AppUI, AppPreview, codeEditorPlugin, marchLanguagePlugin, row, tabs, type AppPanel, type Preset, type MarchCatalog } from "march/app-ui";
 import { fileText, monitor } from "march/icons";
@@ -39,7 +39,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const n = ++seq
   const texts = new Map(props.files.map((f) => [f.name, signal(f.code)] as const))
   const entry = props.entry ?? props.files.find((f) => builds(f.name))?.name ?? ""
-  const status = signal<{ text: string; error?: boolean } | null>({ text: "Derleniyor…" })
+  const status = signal<{ text: string; error?: boolean } | null>({ text: t`Derleniyor…` })
   // the preview frame, in the preview pane's host once the pane is drawn
   const host = signal<HTMLElement | null>(null)
   // the preview frame: the shared preview host (preview-host.tsx), only in this example's pane (never off screen)
@@ -48,7 +48,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const loadRuntime = async (el: HTMLElement): Promise<Frame> => {
     previewHost.attach(el)
     const r = await previewHost.runtime(), root = previewHost.root(), win = previewHost.frame()?.contentWindow as (Window & typeof globalThis) | null
-    if (!root || !win) throw new Error("önizleme hazır değil")
+    if (!root || !win) throw new Error(t`önizleme hazır değil`)
     return { r, root, win }
   }
   let timer: ReturnType<typeof setTimeout> | undefined, alive = true
@@ -59,11 +59,11 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
     if (!el) return
     const files = Object.fromEntries([...texts].filter(([name]) => builds(name)).map(([name, text]) => [name, text.peek()]))
     lastError = ""
-    status.set({ text: "Derleniyor…" })
+    status.set({ text: t`Derleniyor…` })
     const built = await builder.build(files, entry)
     if (!alive) return // the example is gone
     if (!built) { if (lastError) status.set({ text: lastError, error: true }); return } // a newer edit is on its way, or the tools failed
-    if (!built.ok) { status.set({ text: lastError || "Derleme hatası", error: true }); return }
+    if (!built.ok) { status.set({ text: lastError || t`Derleme hatası`, error: true }); return }
     const { r, root, win } = await loadRuntime(el)
     styles(win)
     try { await r.run(built.code, root); status.set(null) }
