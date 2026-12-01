@@ -3,6 +3,7 @@
 // opens it). A test file uses March's testing module:
 //   import { test, expect, renderTest } from "march/testing"
 //   test("…", async () => { const s = renderTest(() => <App />); await s.click("Save"); expect(s.sees("Saved")).toBe(true) })
+import { t } from "march";
 import { Button, Badge } from "march/ui";
 import { check, x as xIcon } from "march/icons";
 import { Icon } from "march/icons";
@@ -20,7 +21,7 @@ export function TestsPanel(props: { runs: () => readonly TestRun[] | null; runni
         const runs = props.runs() ?? [], all = runs.flatMap((r) => r.results), bad = all.filter((r) => !r.ok).length + runs.filter((r) => r.error).length
         return runs.length
           ? <span>{bad ? <Badge tone="danger">{`${bad} kaldı`}</Badge> : <Badge tone="success">{`${all.length} geçti`}</Badge>}<span class="m-muted">{` ${all.length} test · ${Math.round(all.reduce((s, r) => s + r.ms, 0))} ms`}</span></span>
-          : <span class="m-muted">{props.running() ? "Çalışıyor…" : "Henüz çalıştırılmadı."}</span>
+          : <span class="m-muted">{props.running() ? t`Çalışıyor…` : t`Henüz çalıştırılmadı.`}</span>
       }}
       <span class="sc-tests-gap" />
       <Button size="sm" variant="ghost" loading={() => props.running()} onClick={() => props.run()}>Çalıştır</Button>

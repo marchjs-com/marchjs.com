@@ -14,6 +14,7 @@ export type IdeFileSource = IdeSource | { type: "code"; name: string; src: strin
 export interface IdeFile extends Omit<IdeJson, "sources"> { sources: IdeFileSource[] }
 
 // a source's `src: "examples://<path>"` is read from the examples repository pinned to a commit (examples.ts)
+import { t } from "march";
 import { sourceUrl } from "./examples.ts";
 export { EXAMPLES, sourceUrl } from "./examples.ts";
 
@@ -62,17 +63,17 @@ export const Component3 = () => <p>{total()} öğe</p>
 /** Reads and checks an ide.json's text: the parsed value, or a message saying what is wrong. */
 export function parseIde(text: string): IdeFile | string {
   let v: unknown;
-  try { v = JSON.parse(text); } catch { return "ide.json geçerli bir JSON değil"; }
-  if (!v || typeof v !== "object") return "ide.json bir nesne olmalı";
+  try { v = JSON.parse(text); } catch { return t`ide.json geçerli bir JSON değil`; }
+  if (!v || typeof v !== "object") return t`ide.json bir nesne olmalı`;
   const o = v as Record<string, unknown>;
   if (typeof o["layout"] !== "string") return "ide.json: \"layout\" eksik";
   if (!(o["layout"] in LAYOUTS)) return `ide.json: bilinmeyen layout "${o["layout"]}" (bilinenler: ${Object.keys(LAYOUTS).join(", ")})`;
   const sources = Array.isArray(o["sources"]) ? o["sources"] : [];
   for (const s of sources) {
     const x = s as Record<string, unknown> | null;
-    if (!x || x["type"] !== "code" || typeof x["name"] !== "string" || (typeof x["code"] !== "string" && typeof x["src"] !== "string")) return "ide.json: her kaynak { type: \"code\", name, code } ya da { type: \"code\", name, src } olmalı";
+    if (!x || x["type"] !== "code" || typeof x["name"] !== "string" || (typeof x["code"] !== "string" && typeof x["src"] !== "string")) return t`ide.json: her kaynak { type: "code", name, code } ya da { type: "code", name, src } olmalı`;
   }
-  if (o["description"] !== undefined && typeof o["description"] !== "string") return "ide.json: \"description\" bir metin olmalı";
+  if (o["description"] !== undefined && typeof o["description"] !== "string") return t`ide.json: "description" bir metin olmalı`;
   return { layout: o["layout"], ...(typeof o["description"] === "string" ? { description: o["description"] } : {}), sources: sources as IdeFileSource[] };
 }
 
@@ -83,7 +84,7 @@ export async function loadIde(ide: IdeFile): Promise<IdeJson | string> {
     if ("code" in s) return s;
     const url = sourceUrl(s.src);
     const res = await fetch(url).catch(() => null);
-    return res?.ok ? { type: "code", name: s.name, code: await res.text() } : `${s.name} okunamadı (${url}${res ? `: ${res.status}` : ""})`;
+    return res?.ok ? { type: "code", name: s.name, code: await res.text() } : t`${s.name} okunamadı (${url}${res ? `: ${res.status}` : ""})`;
   }));
   const failed = files.find((f): f is string => typeof f === "string");
   return failed ?? { ...ide, sources: files as IdeSource[] };

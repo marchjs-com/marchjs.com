@@ -22,9 +22,10 @@ whenIdle(() => { void ideBundle(); }, 4000);
 
 // Ctrl+K also finds the demo sections inside pages ("terminal" → Editörler › Terminal): the index is its own chunk,
 // loaded when idle; picking one opens the page, scrolls to the section and flashes it
-whenIdle(() => { void import("./sections.gen.ts").then(({ SECTIONS }) => registerCommands(SECTIONS.map((s) => ({
-  id: `sec-${s.path}-${s.id}`, title: `${s.page} › ${s.title}`, group: "Bölümler", icon: hash,
-  keywords: [s.desc, s.comp, s.page].join(" "), run: () => void goToSection(s.path, s.id),
+whenIdle(() => { void import("./sections.gen.ts").then(({ SECTIONS }) => registerCommands(() => SECTIONS.map((s) => ({
+  // in the page's language (an accessor: read again when it changes); the source texts stay findable too
+  id: `sec-${s.path}-${s.id}`, title: `${t(s.page)} › ${t(s.title)}`, group: t`Bölümler`, icon: hash,
+  keywords: [s.desc, s.comp, s.page, s.title].join(" "), run: () => void goToSection(s.path, s.id),
 })))) }, 2500);
 
 /** Open a page and bring one of its sections into view (it may still be loading: wait for it a moment). */
@@ -64,11 +65,12 @@ function busyMark(): void {
 busyMark()
 
 export default function ShellLate() {
-  registerCommands([
-    ...colorThemes().map((th) => ({ id: `theme-${th.id}`, title: `Tema: ${t(th.name)}`, group: "Temalar", icon: palette, run: () => { setColorTheme(th.id); toast(`${t(th.name)} teması açıldı`, { kind: "success" }) } })),
-    { id: "mode-dark", title: "Koyu görünüm", group: "Görünüm", icon: moon, run: () => setTheme("dark") },
-    { id: "mode-light", title: "Açık görünüm", group: "Görünüm", icon: sun, run: () => setTheme("light") },
-    { id: "hello", title: "Bir bildirim göster", group: "Eylemler", icon: sparkles, keywords: "toast", run: () => toast("Merhaba! Bu bir March bildirimi.", { kind: "info" }) },
+  // an accessor: the palette reads it again when the language changes, so the titles and groups follow it
+  registerCommands(() => [
+    ...colorThemes().map((th) => ({ id: `theme-${th.id}`, title: t`Tema: ${t(th.name)}`, group: t`Temalar`, icon: palette, run: () => { setColorTheme(th.id); toast(t`${t(th.name)} teması açıldı`, { kind: "success" }) } })),
+    { id: "mode-dark", title: t`Koyu görünüm`, group: t`Görünüm`, icon: moon, run: () => setTheme("dark") },
+    { id: "mode-light", title: t`Açık görünüm`, group: t`Görünüm`, icon: sun, run: () => setTheme("light") },
+    { id: "hello", title: t`Bir bildirim göster`, group: t`Eylemler`, icon: sparkles, keywords: "toast", run: () => toast(t`Merhaba! Bu bir March bildirimi.`, { kind: "info" }) },
   ])
   return [
     <CommandPalette placeholder="Sayfa, tema ya da eylem ara…" />, <ToastHost />,

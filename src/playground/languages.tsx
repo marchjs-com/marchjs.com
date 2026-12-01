@@ -3,7 +3,7 @@
 // language added with + starts as a copy and is translated here (by hand or by the user's own AI); the preview's
 // language picker lists them and draws the app in one. Where the languages are kept is the workspace's: a component
 // page keeps them per built file in this browser, a project keeps them as its own files (lang/<code>.json).
-import { signal, computed, effect, untrack } from "march";
+import { signal, computed, effect, untrack, t } from "march";
 import { IconButton, Button, Alert, Spinner, Dropdown, JsonView, toast } from "march/ui";
 import { TextInput, JsonEditor } from "march/forms";
 import { x as xIcon, plus, sparkles } from "march/icons";
@@ -85,27 +85,27 @@ export function createLanguages(o: { store: LangStore; texts: () => readonly str
       previewLang.set(autoLang);
     });
   });
-  const languageList = (): { value: string; label: string }[] => [{ value: "", label: "Varsayılan Dil" }, ...Object.keys(langs()).sort().map((c) => ({ value: c, label: `${langName(c)}: ${c}` }))];
+  const languageList = (): { value: string; label: string }[] => [{ value: "", label: t`Varsayılan Dil` }, ...Object.keys(langs()).sort().map((c) => ({ value: c, label: `${langName(c)}: ${c}` }))];
   let addCode = "", aiText = "";
   const aiBusy = signal("");
   const addLang = (given = addCode): void => {
     const code = given.trim().toLowerCase();
-    if (!LANG_CODE.test(code)) { toast("Dil kodu: tr, en, de, pt-br gibi"); return; }
+    if (!LANG_CODE.test(code)) { toast(t`Dil kodu: tr, en, de, pt-br gibi`); return; }
     if (langs()[code]) { shown.set(code); return; }
     save({ ...langs(), [code]: langFile(shown()) });
-    o.print(`+ ${langName(code)}: ${code} eklendi (kopyalanan: ${shown() ? shown() : "Varsayılan Dil"})`, "success");
+    o.print(t`+ ${langName(code)}: ${code} eklendi (kopyalanan: ${shown() ? shown() : t`Varsayılan Dil`})`, "success");
     shown.set(code);
   };
   // languages made by the user's own AI (its default provider and model): one request per language; keys and {0} kept
   const addWithAi = async (given = aiText): Promise<void> => {
     const asked = given.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
-    if (!asked.length) { toast("Hangi diller? Kodlarını ya da adlarını yaz: en, de, Japonca…"); return; }
+    if (!asked.length) { toast(t`Hangi diller? Kodlarını ya da adlarını yaz: en, de, Japonca…`); return; }
     const ai = o.ai();
-    if (!ai) { toast("AI eklentisi yok"); return; }
+    if (!ai) { toast(t`AI eklentisi yok`); return; }
     const cur = await ai.current().catch(() => "locked" as const);
-    if (cur === "locked" || cur === "none") { toast(cur === "locked" ? "Önce AI anahtarları sekmesinde kasayı aç" : "Önce bir AI anahtarı ekle"); ai.openKeys(); return; }
+    if (cur === "locked" || cur === "none") { toast(cur === "locked" ? t`Önce AI anahtarları sekmesinde kasayı aç` : t`Önce bir AI anahtarı ekle`); ai.openKeys(); return; }
     const source = langJson(), keys = Object.keys(source);
-    if (!keys.length) { toast("Çevrilecek metin yok: önce kodu derle"); return; }
+    if (!keys.length) { toast(t`Çevrilecek metin yok: önce kodu derle`); return; }
     let made = 0;
     for (const [i, want] of asked.entries()) {
       aiBusy.set(`${want} (${i + 1}/${asked.length}) · ${cur.name}`);
@@ -121,32 +121,32 @@ ${JSON.stringify(source, null, 1)}` }],
         });
         const out = parseJsonReply(r.text) as { code?: string; texts?: Record<string, unknown> };
         const code = String(out.code ?? "").trim().toLowerCase();
-        if (!LANG_CODE.test(code) || !out.texts || typeof out.texts !== "object") throw new Error("yanıt beklenen biçimde değil");
+        if (!LANG_CODE.test(code) || !out.texts || typeof out.texts !== "object") throw new Error(t`yanıt beklenen biçimde değil`);
         const file = Object.fromEntries(keys.map((k) => [k, typeof out.texts![k] === "string" && (out.texts![k] as string).trim() ? out.texts![k] as string : source[k]!]));
         const missing = keys.filter((k) => file[k] === source[k] && typeof out.texts![k] !== "string").length;
         save(merge(code, file));
         shown.set(code);
         made++;
-        o.print(`✨ ${langName(code)}: ${code} AI ile oluşturuldu (${keys.length - missing}/${keys.length} metin · ↑${r.usage.input} ↓${r.usage.output} token)`, "success");
+        o.print(t`✨ ${langName(code)}: ${code} AI ile oluşturuldu (${keys.length - missing}/${keys.length} metin · ↑${r.usage.input} ↓${r.usage.output} token)`, "success");
       } catch (e) {
-        o.print(`✖ ${want}: AI ile oluşturulamadı: ${String((e as Error)?.message ?? e)}`, "error");
+        o.print(t`✖ ${want}: AI ile oluşturulamadı: ${String((e as Error)?.message ?? e)}`, "error");
       }
     }
     aiBusy.set("");
-    toast(made ? `${made} dil AI ile oluşturuldu` : "Dil oluşturulamadı: ayrıntı Konsol'da");
+    toast(made ? t`${made} dil AI ile oluşturuldu` : t`Dil oluşturulamadı: ayrıntı Konsol'da`);
   };
   const removeLang = (code: string): void => {
     const { [code]: _gone, ...rest } = langs();
     save(rest);
     if (shown() === code) shown.set("");
     if (previewLang() === code) previewLang.set("");
-    o.print(`− ${code}.json silindi`, "warn");
+    o.print(t`− ${code}.json silindi`, "warn");
   };
   // the note over the languages: what lang.json is and how to try it (closed once, kept closed)
   const note = signal((() => { try { return localStorage.getItem(NOTE_KEY) !== "off"; } catch { return true; } })());
   const closeNote = (): void => { note.set(false); try { localStorage.setItem(NOTE_KEY, "off"); } catch { /* private mode */ } };
   const Panel = (): unknown => <div class="sc-lang">
-    <p class="sc-lang-of">{() => (o.title() ? <><b>{o.title()}</b> derlemesinin dilleri · {Object.keys(langJson()).length} metin</> : "Henüz derleme yok")}</p>
+    <p class="sc-lang-of">{() => (o.title() ? <><b>{o.title()}</b> derlemesinin dilleri · {Object.keys(langJson()).length} metin</> : t`Henüz derleme yok`)}</p>
     {() => (note() ? <Alert tone="info" class="sc-lang-note" dismissable onDismiss={closeNote} dismissLabel="Bilgiyi kapat">
       March, koddaki bütün metinleri kendisi bulur ve dil dosyasına çıkarır. Yeni bir dil eklemek için <b>+</b> düğmesine basın; çeviriyi denemek için önizlemedeki dil kutusundan dili değiştirin.
     </Alert> : null)}
@@ -159,7 +159,7 @@ ${JSON.stringify(source, null, 1)}` }],
       </div>
       <Dropdown icon={plus} label="Dil ekle" size="sm" variant="ghost" placement="bottom-end" panelClass="sc-lang-new">
         {(close: () => void) => <div class="sc-lang-new-body">
-          <span class="sc-lang-new-hint">{() => `${shown() ? `${langName(shown())}: ${shown()}` : "Varsayılan Dil"} kopyalanır`}</span>
+          <span class="sc-lang-new-hint">{() => t`${shown() ? `${langName(shown())}: ${shown()}` : t`Varsayılan Dil`} kopyalanır`}</span>
           <div class="sc-lang-new-row">
             <TextInput aria-label="Yeni dilin kodu" placeholder="tr, en, de…" onChange={(v: string) => { addCode = v; }} onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") { addLang(); close(); } }} />
             <Button size="sm" variant="primary" on:click={() => { addLang(); close(); }}>Ekle</Button>
