@@ -1425,10 +1425,13 @@ let previewEl: HTMLElement | null = null
  * instance's code already writes is left out: Properties starts from those values (fromWritten), and sending them back
  * changes nothing on screen, so the runtime, seeing no change, would draw the whole cell again (an open menu closed,
  * the focus lost) just because the instance was chosen (a click or a focus in the preview). */
+// what each instance's code wrote, kept after it leaves the screen (a closed menu's items): their values stay in
+// valuesByInst and are not sent either
+const writtenByKey = new Map<string, Record<string, string | number | boolean>>()
 const instanceProps = (): Record<string, Record<string, unknown>> => {
-  const tree = liveTree()
+  for (const x of liveTree()) if (x.written) writtenByKey.set(x.key, x.written)
   return Object.fromEntries(Object.entries(valuesByInst()).map(([k, v]) => {
-    const p = propsOf(optsOf(nameOfKey(k)), v, true, touchedBy()[k]), w = tree.find((x) => x.key === k)?.written ?? {}
+    const p = propsOf(optsOf(nameOfKey(k)), v, true, touchedBy()[k]), w = writtenByKey.get(k) ?? {}
     for (const x of Object.keys(p)) if (x in w && JSON.stringify(w[x]) === JSON.stringify(p[x])) delete p[x]
     return [k, p]
   }).filter(([, p]) => Object.keys(p as object).length))
