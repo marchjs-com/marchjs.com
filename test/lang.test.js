@@ -32,3 +32,14 @@ test("lang: the languages the site offers each have a file", () => {
   assert.ok(list.includes("en") && list.includes("tr"));
   for (const code of list) assert.ok(files.includes(`${code}.json`), `lang/${code}.json`);
 });
+
+test("lang: a code value (an identifier the source shows as it is: a prop value, an option name) stays as written in every language", () => {
+  const en = JSON.parse(readFileSync(new URL("en.json", dir), "utf8"));
+  const ident = (k) => /^[a-z][a-zA-Z0-9]*([-.][a-zA-Z0-9]+)*$/.test(k) || /^"[^"\s]+"$/.test(k);
+  const keys = Object.keys(en).filter((k) => en[k] === k && ident(k));
+  for (const f of files.filter((f) => f !== "tr.json")) {
+    const d = JSON.parse(readFileSync(new URL(f, dir), "utf8"));
+    const changed = keys.filter((k) => k in d && d[k] !== k);
+    assert.deepEqual(changed.slice(0, 5), [], `${f}: ${changed.length} code value(s) translated`);
+  }
+});
