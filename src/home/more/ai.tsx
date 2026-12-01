@@ -11,7 +11,8 @@ import { CodeEditor } from "march/components/composite/code-editor";
 import { Reveal } from "march/components/landing/reveal";
 import { Icon, arrowLeft, arrowRight, check, sparkles } from "march/icons";
 import { REPO } from "../../repo.ts";
-import { Head } from "../head.tsx";
+import { Head } from "../head.tsx"
+import { tx } from "../../lang/site-lang.ts";
 import { every } from "../clock.ts";
 
 // ── what each request makes ─────────────────────────────────────────────────────────────────────────────────────
@@ -26,7 +27,7 @@ function Weather() {
   let $city = "istanbul"
   const c = () => CITIES.find((x) => x.value === $city)!
   return <div class="sc-ai-app-in">
-    <Select bind:value={$city} options={CITIES.map((x) => ({ value: x.value, label: x.label }))} aria-label="Şehir" />
+    <Select bind:value={$city} options={tx(CITIES.map((x) => ({ value: x.value, label: x.label })))} aria-label="Şehir" />
     <div class="sc-ai-weather"><span class="sc-ai-sky">{() => c().sky}</span><b>{() => `${c().temp}°`}</b><span>{() => c().note}</span></div>
   </div>
 }
@@ -43,7 +44,7 @@ function Pomodoro() {
   }
   onCleanup(() => stop?.())
   return <div class="sc-ai-app-in">
-    <div class="sc-ai-timer"><b>{() => `${$left} dk`}</b><span>{() => ($run ? "odaklan" : "hazır")}</span></div>
+    <div class="sc-ai-timer"><b>{() => t`${$left} dk`}</b><span>{() => ($run ? "odaklan" : "hazır")}</span></div>
     <Progress value={(1 - $left / FOCUS_STEPS) * 100} label="Kalan süre" />
     <div class="sc-ai-row"><Button variant="primary" on:click={toggle}>{() => ($run ? "Duraklat" : "Başlat")}</Button><Button on:click={() => { $left = FOCUS_STEPS }}>Sıfırla</Button></div>
   </div>
@@ -58,32 +59,34 @@ function Palette() {
   </div>
 }
 
-const TASKS = ["Tasarımı bitir", "Testleri yaz", "Yayınla"]
+// labels are keys: shown in the active language
+const TASKS = [{ label: "Tasarımı bitir" }, { label: "Testleri yaz" }, { label: "Yayınla" }]
 function Todo() {
   let $done = [true, false, false]
   const count = () => $done.filter(Boolean).length
   return <div class="sc-ai-app-in">
     <div class="sc-ai-row"><b>Yapılacaklar</b><Badge tone="info">{() => `${count()} / ${TASKS.length}`}</Badge></div>
     <Progress value={(count() / TASKS.length) * 100} label="İlerleme" />
-    {TASKS.map((t, i) => <Checkbox value={$done[i]} onChange={(v: boolean) => { $done = $done.map((d, k) => (k === i ? v : d)) }}>{t}</Checkbox>)}
+    {TASKS.map((x, i) => <Checkbox value={$done[i]} onChange={(v: boolean) => { $done = $done.map((d, k) => (k === i ? v : d)) }}>{x.label}</Checkbox>)}
   </div>
 }
 
-const VOTES = [{ emoji: "😍", name: "Bayıldım" }, { emoji: "🙂", name: "Güzel" }, { emoji: "🤔", name: "Emin değilim" }]
+const VOTES = [{ emoji: "😍", label: "Bayıldım" }, { emoji: "🙂", label: "Güzel" }, { emoji: "🤔", label: "Emin değilim" }]
 function Poll() {
   let $votes = [7, 4, 1]
   const total = () => $votes.reduce((a, b) => a + b, 0)
   return <div class="sc-ai-app-in">
     <b>MarchJS nasıl?</b>
     {VOTES.map((v, i) => <button type="button" class="sc-ai-vote" on:click={() => { $votes = $votes.map((n, k) => (k === i ? n + 1 : n)) }}>
-      <span>{v.emoji} {v.name}</span><Progress value={(($votes[i] ?? 0) / total()) * 100} label={v.name} /><small>{() => `${$votes[i]}`}</small>
+      <span>{v.emoji} {v.label}</span><Progress value={(($votes[i] ?? 0) / total()) * 100} label={v.label} /><small>{() => `${$votes[i]}`}</small>
     </button>)}
   </div>
 }
 
 /** The requests: what is asked, the code the agent writes for it, the app it makes. */
-const EXAMPLES: readonly { ask: string; code: string; app: () => unknown }[] = [
-  { ask: "Şehir seçince havası değişen bir hava durumu kartı yap.", app: Weather, code: `import { Select } from "march/ui"
+/** `text`, the request: a key, typed out in the active language. */
+const EXAMPLES: readonly { text: string; code: string; app: () => unknown }[] = [
+  { text: "Şehir seçince havası değişen bir hava durumu kartı yap.", app: Weather, code: `import { Select } from "march/ui"
 
 const CITIES = [
   { value: "istanbul", label: "İstanbul", temp: 17, sky: "⛅" },
@@ -98,7 +101,7 @@ export const Weather = () => {
     <b>{c().sky} {c().temp}°</b>
   </div>
 }` },
-  { ask: "Başlatıp duraklatabildiğim bir odak (pomodoro) sayacı istiyorum.", app: Pomodoro, code: `import { Button, Progress } from "march/ui"
+  { text: "Başlatıp duraklatabildiğim bir odak (pomodoro) sayacı istiyorum.", app: Pomodoro, code: `import { Button, Progress } from "march/ui"
 import { every } from "./clock"
 
 export const Pomodoro = () => {
@@ -116,7 +119,7 @@ export const Pomodoro = () => {
     <Button on:click={toggle}>{$run ? "Duraklat" : "Başlat"}</Button>
   </div>
 }` },
-  { ask: "Her basışta rastgele beş renklik bir palet üreten bir araç yap.", app: Palette, code: `import { Button } from "march/ui"
+  { text: "Her basışta rastgele beş renklik bir palet üreten bir araç yap.", app: Palette, code: `import { Button } from "march/ui"
 
 const hue = () => \`hsl(\${Math.random() * 360} 70% 55%)\`
 
@@ -129,7 +132,7 @@ export const Palette = () => {
     </Button>
   </div>
 }` },
-  { ask: "Bana bir yapılacaklar listesi yap, ilerlemesi görünsün.", app: Todo, code: `import { Checkbox, Progress, Badge } from "march/ui"
+  { text: "Bana bir yapılacaklar listesi yap, ilerlemesi görünsün.", app: Todo, code: `import { Checkbox, Progress, Badge } from "march/ui"
 
 let $tasks = [
   { text: "Tasarımı bitir", done: true },
@@ -143,7 +146,7 @@ export const Todo = () => <div>
   <Progress value={done() / $tasks.length * 100} />
   {$tasks.map((t) => <Checkbox bind:value={t.done}>{t.text}</Checkbox>)}
 </div>` },
-  { ask: "Emojiyle oy verilen, sonuçları çubukla gösteren bir anket kur.", app: Poll, code: `import { Progress } from "march/ui"
+  { text: "Emojiyle oy verilen, sonuçları çubukla gösteren bir anket kur.", app: Poll, code: `import { Progress } from "march/ui"
 
 const CHOICES = ["😍 Bayıldım", "🙂 Güzel", "🤔 Emin değilim"]
 
@@ -178,11 +181,11 @@ export default function Ai() {
   const play = (i: number): void => {
     clearTimeout(timer)
     $at = i; $typed = 0; $lines = 0
-    const e = EXAMPLES[i]!, lines = e.code.split("\n").length
-    if (reducedMotion()) { $typed = e.ask.length; $lines = lines; $phase = "done"; return }
+    const e = EXAMPLES[i]!, lines = e.code.split("\n").length, ask = t(e.text)
+    if (reducedMotion()) { $typed = ask.length; $lines = lines; $phase = "done"; return }
     $phase = "ask"
     const step = (): void => {
-      if ($phase === "ask") { if ($typed < e.ask.length) { $typed++; later(KEY_MS, step) } else { $phase = "think"; later(THINK_MS, step) } }
+      if ($phase === "ask") { if ($typed < ask.length) { $typed++; later(KEY_MS, step) } else { $phase = "think"; later(THINK_MS, step) } }
       else if ($phase === "think") { $phase = "code"; later(LINE_MS, step) }
       else if ($phase === "code") { if ($lines < lines) { $lines++; later(LINE_MS, step) } else $phase = "done" }
     }
@@ -201,7 +204,7 @@ export default function Ai() {
           <span class="sc-ai-step">{() => `${$at + 1} / ${EXAMPLES.length}`}</span>
           <Button size="sm" variant="ghost" iconEnd={arrowRight} on:click={() => go(1)}>Sonraki</Button>
         </div>
-        <div class="sc-ai-ask"><span class="sc-ai-who">Sen</span><p>{() => ex().ask.slice(0, $typed)}</p></div>
+        <div class="sc-ai-ask"><span class="sc-ai-who">Sen</span><p>{() => t(ex().text).slice(0, $typed)}</p></div>
         <div class="sc-ai-agent">
           <span class="sc-ai-who"><Icon of={sparkles} size="sm" /> Ajan</span>
           <span class="sc-ai-state">{() => ($phase === "idle" || $phase === "ask" ? "dinliyor" : $phase === "think" ? "düşünüyor…" : $phase === "code" ? "MarchJS yazıyor…" : "bitti")}</span>

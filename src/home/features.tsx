@@ -132,7 +132,7 @@ function Package() {
   const CHIPS = ["Formlar", "Hareket", "Grafik", "Sohbet"]
   const pick = (c: string): void => { $picked = $picked.includes(c) ? $picked.filter((x) => x !== c) : [...$picked, c] }
   return <section class="sc-sec" aria-labelledby="sc-kit-h">
-    <Head id="sc-kit-h" kicker="Tek paket" color="brand-blue" title="Her şey tek pakette, başka bağımlılık yok" example={`${S.components} bileşen, tek pakette`}
+    <Head id="sc-kit-h" kicker="Tek paket" color="brand-blue" title="Her şey tek pakette, başka bağımlılık yok" example={t`${S.components} bileşen, tek pakette`}
       lead={`${S.icons.total.toLocaleString("tr")} ikon, ${S.animations.total} animasyon, ${S.themes} tema, ${S.managers} yönetici. Hepsi aynı paketten, başka bağımlılık yok; yalnız kullandığın derlenir.`} />
     <div class="sc-kit-rows" aria-hidden="true">
       {ROWS.map((row, i) => <div class={`sc-kit-row is-${i + 1}`}><div class="sc-kit-track">{[...row, ...row].map((n) => <span class="sc-kit-name">{n}</span>)}</div></div>)}

@@ -3,7 +3,7 @@
 // people say; a social app (stories, follow, a chat that answers); Markdown written on one side and shown on the other.
 // Real components throughout, nothing faked.
 import "./visual.css";
-import { computed, onCleanup, t } from "march";
+import { computed, effect, onCleanup, locale, t, untrack } from "march";
 import { appUrl } from "march/base";
 import { reducedMotion } from "march/motion";
 import { Button, Segmented, Textarea, Toggle, openDialog, toast } from "march/ui";
@@ -20,7 +20,8 @@ import { StoryViewer, type StoryGroup } from "march/components/composite/story-v
 import { Pricing, type PricingPlan } from "march/components/landing/pricing";
 import { Testimonials } from "march/components/landing/testimonials";
 import { Reveal } from "march/components/landing/reveal";
-import { Head } from "../head.tsx";
+import { Head } from "../head.tsx"
+import { tx } from "../../lang/site-lang.ts";
 import { every } from "../clock.ts";
 
 /** A small seeded random: the same numbers on every visit. */
@@ -36,8 +37,10 @@ const PHOTO = (name: string) => appUrl(`media/social/${name}.svg`)
 
 // ── 1. charts beyond bars ───────────────────────────────────────────────────────────────────────────────────────
 
-const KINDS = ["Koşu", "Bisiklet", "Yürüyüş", "Masa oyunu", "Kitap"]
-const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+// the kinds are keys: the pie shows them in the active language (tx)
+const KINDS = [{ label: "Koşu" }, { label: "Bisiklet" }, { label: "Yürüyüş" }, { label: "Masa oyunu" }, { label: "Kitap" }]
+/** Monday to Sunday, short, in the active language (1 January 2024 was a Monday). */
+const days = (): string[] => { const f = new Intl.DateTimeFormat(locale(), { weekday: "short" }); return Array.from({ length: 7 }, (_, i) => f.format(new Date(2024, 0, 1 + i))) }
 const HOURS = ["08", "10", "12", "14", "16", "18", "20", "22"]
 const PERIODS = [
   { value: "week", label: "Bu hafta", seed: 7, scale: 1 },
@@ -49,9 +52,9 @@ interface Cell { x: string; y: string; value: number }
 interface Day { day: string; signups: number; joins: number }
 
 /** One period's numbers: the share of each kind, activity per day and hour (evenings and weekends busier), the week. */
-function makeData(seed: number, scale: number): { pie: Slice[]; heat: Cell[]; bars: Day[] } {
+function makeData(seed: number, scale: number, DAYS: string[]): { pie: Slice[]; heat: Cell[]; bars: Day[] } {
   const r = seeded(seed)
-  const pie = KINDS.map((label) => ({ label, value: Math.round((18 + r() * 80) * scale) }))
+  const pie = KINDS.map(({ label }) => ({ label, value: Math.round((18 + r() * 80) * scale) }))
   const heat = DAYS.flatMap((y, di) => HOURS.map((x, hi) => {
     const busy = (hi >= 5 ? 1.8 : 1) * (di >= 5 ? 1.6 : 1)
     return { x, y, value: Math.round(r() * 22 * busy * scale) }
@@ -71,39 +74,39 @@ function Charts() {
   let $cell = ""
   const data = computed(() => {
     const p = PERIODS.find((x) => x.value === $period) ?? PERIODS[0]!
-    return makeData(p.seed + $spin * 101, p.scale)
+    return makeData(p.seed + $spin * 101, p.scale, days())
   })
   const total = () => data().pie.reduce((s, d) => s + d.value, 0)
   const peak = () => data().heat.reduce((a, c) => (c.value > a.value ? c : a), data().heat[0]!)
   // the live feed: new numbers every few seconds while the switch is on
   onCleanup(every(2200, () => { if ($live) $spin++ }))
-  const pick = (p: PiePoint<Slice>) => { $slice = `${p.label}: ${num(p.value)} etkinlik, ${percent.format(p.share)}` }
+  const pick = (p: PiePoint<Slice>) => { $slice = t`${p.label}: ${num(p.value)} etkinlik, ${percent.format(p.share)}` }
 
   return <section class="sc-sec" aria-labelledby="sc-vs-charts-h">
     <Head id="sc-vs-charts-h" kicker="Grafik" color="brand-purple" title="Halka, ısı haritası ve çubuk grafikler" example={t`Çubuğun ötesi: halka, ısı haritası, kayan çubuklar`}
       lead="Bir dilime dokun, bir hücrenin üstüne gel, efsaneden bir seriyi kapat. Dönemi değiştir: halka yeniden bölünür, çubuklar yeni boylarına süzülür. Hepsi SVG, hepsi erişilebilir, hepsi tek veri kaynağından." />
     <Reveal class="sc-vs-charts" effect="up">
       <div class="sc-vs-bar">
-        <Segmented bind:value={$period} indicator="slide" aria-label="Dönem" options={PERIODS.map((p) => ({ value: p.value, label: p.label }))} />
+        <Segmented bind:value={$period} indicator="slide" aria-label="Dönem" options={tx(PERIODS.map((p) => ({ value: p.value, label: p.label })))} />
         <Button variant="secondary" size="sm" icon={refresh} on:click={() => $spin++}>Yeni veri</Button>
         <Toggle bind:value={$live} m:color="brand-green">Canlı akış</Toggle>
       </div>
       <div class="sc-vs-chartgrid">
         <figure class="sc-vs-card sc-vs-pie">
           <figcaption class="sc-vs-cap">Etkinlik türleri</figcaption>
-          <PieChart animate="spring" title="Etkinlik türlerinin payı" data={() => data().pie} donut={0.62} legend="bottom" height={260} onSelect={pick} />
-          <p class="sc-vs-note" aria-live="polite">{() => $slice || `Toplam ${num(total())} etkinlik. Bir dilime dokun.`}</p>
+          <PieChart animate="spring" title="Etkinlik türlerinin payı" data={() => tx(data().pie)} donut={0.62} legend="bottom" height={260} onSelect={pick} />
+          <p class="sc-vs-note" aria-live="polite">{() => $slice || t`Toplam ${num(total())} etkinlik. Bir dilime dokun.`}</p>
         </figure>
         <figure class="sc-vs-card sc-vs-heat">
           <figcaption class="sc-vs-cap">Gün ve saate göre katılım</figcaption>
-          <Heatmap animate="out" title="Gün ve saate göre katılım" data={() => data().heat} xDomain={HOURS} yDomain={DAYS} valueLabel="Katılım"
-            xFormat={(v: unknown) => `${v}:00`} onSelect={(p) => { $cell = `${p.y} ${p.x}:00: ${num(p.value ?? 0)} katılım` }} />
-          <p class="sc-vs-note" aria-live="polite">{() => $cell || `En yoğun an: ${peak().y} ${peak().x}:00, ${num(peak().value)} katılım.`}</p>
+          <Heatmap animate="out" title="Gün ve saate göre katılım" data={() => data().heat} xDomain={HOURS} yDomain={days()} valueLabel={t`Katılım`}
+            xFormat={(v: unknown) => `${v}:00`} onSelect={(p) => { $cell = t`${p.y} ${p.x}:00: ${num(p.value ?? 0)} katılım` }} />
+          <p class="sc-vs-note" aria-live="polite">{() => $cell || t`En yoğun an: ${peak().y} ${peak().x}:00, ${num(peak().value)} katılım.`}</p>
         </figure>
         <figure class="sc-vs-card sc-vs-bars">
           <figcaption class="sc-vs-cap">Kayıt ve katılım</figcaption>
           <BarChart title="Günlere göre kayıt ve katılım" data={() => data().bars} x="day" y={["signups", "joins"]}
-            series={{ signups: "Kayıt", joins: "Katılım" }} animate="spring-wobbly" height={260} />
+            series={{ signups: t`Kayıt`, joins: t`Katılım` }} animate="spring-wobbly" height={260} />
         </figure>
       </div>
     </Reveal>
@@ -156,7 +159,7 @@ function Gallery() {
   let $max = "4"
   let $shape = "auto"
   let $likes = 0
-  const like = () => { $likes++; toast(`Beğendin. Bu galeride ${num($likes)} beğeni.`) }
+  const like = () => { $likes++; toast(t`Beğendin. Bu galeride ${num($likes)} beğeni.`) }
   return <section class="sc-sec" aria-labelledby="sc-vs-media-h">
     <Head id="sc-vs-media-h" kicker="Medya" color="brand-orange" title="Galeri ve ışık kutusuyla medya" example={t`Fotoğrafa dokun, galeri açılsın`}
       lead={`${num(SHOTS.length)} kare, bir video dahil. Izgara kendini düzenler, fazlası "+N" olur; dokununca ışık kutusu açılır, oklarla gezilir. Çift dokunuş beğenir.`} />
@@ -167,11 +170,11 @@ function Gallery() {
       </div>
       <div class="sc-vs-card sc-vs-side">
         <span class="sc-vs-cap">Izgara</span>
-        <Segmented bind:value={$max} indicator="slide" aria-label="Görünen kare" options={[{ value: "2", label: "İki" }, { value: "3", label: "Üç" }, { value: "4", label: "Dört" }]} />
+        <Segmented bind:value={$max} indicator="slide" aria-label="Görünen kare" options={tx([{ value: "2", label: "İki" }, { value: "3", label: "Üç" }, { value: "4", label: "Dört" }])} />
         <span class="sc-vs-cap">Biçim</span>
-        <Segmented bind:value={$shape} indicator="slide" aria-label="Kare biçimi" options={[{ value: "auto", label: "Kendi" }, { value: "square", label: "Kare" }, { value: "portrait", label: "Dikey" }]} />
+        <Segmented bind:value={$shape} indicator="slide" aria-label="Kare biçimi" options={tx([{ value: "auto", label: "Kendi" }, { value: "square", label: "Kare" }, { value: "portrait", label: "Dikey" }])} />
         <Button variant="primary" on:click={() => openGallery(0)}>Galeriyi aç</Button>
-        <p class="sc-vs-note"><Icon of={heart} /> {() => ($likes ? `${num($likes)} beğeni` : "Bir kareye çift dokun")}</p>
+        <p class="sc-vs-note"><Icon of={heart} /> {() => ($likes ? t`${num($likes)} beğeni` : "Bir kareye çift dokun")}</p>
       </div>
     </Reveal>
   </section>
@@ -180,22 +183,26 @@ function Gallery() {
 // ── 3. landing kit: pricing and what people say ─────────────────────────────────────────────────────────────────
 
 const PRO = { monthly: 399, yearly: 319 }
+// the cards draw each text as a child: a function stays in the active language
 const PLANS: PricingPlan[] = [
-  { name: "Başlangıç", description: "Küçük bir kulüp için.", price: 0, features: ["Sınırsız etkinlik", "Sohbet ve hikâyeler", { label: "Özel alan adı", included: false }], cta: { label: "Ücretsiz başla" } },
-  { name: "Topluluk Pro", description: "Büyüyen topluluklar için.", price: PRO, featured: true, badge: "En çok seçilen",
-    features: ["Özel alan adı", "Ödemeli etkinlikler", "Gelişmiş istatistik", "Öncelikli destek"], cta: { label: "Pro'ya geç" } },
-  { name: "Kurumsal", description: "Şirketler ve federasyonlar.", price: null, features: ["Tek oturum açma", "Denetim kaydı", "Ayrılmış sunucu"], cta: { label: "Bize yazın" } },
+  { name: () => t`Başlangıç`, description: () => t`Küçük bir kulüp için.`, price: 0,
+    features: [() => t`Sınırsız etkinlik`, () => t`Sohbet ve hikâyeler`, { label: () => t`Özel alan adı`, included: false }], cta: { label: () => t`Ücretsiz başla` } },
+  { name: () => t`Topluluk Pro`, description: () => t`Büyüyen topluluklar için.`, price: PRO, featured: true, badge: () => t`En çok seçilen`,
+    features: [() => t`Özel alan adı`, () => t`Ödemeli etkinlikler`, () => t`Gelişmiş istatistik`, () => t`Öncelikli destek`], cta: { label: () => t`Pro'ya geç` } },
+  { name: () => t`Kurumsal`, description: () => t`Şirketler ve federasyonlar.`, price: null,
+    features: [() => t`Tek oturum açma`, () => t`Denetim kaydı`, () => t`Ayrılmış sunucu`], cta: { label: () => t`Bize yazın` } },
 ]
 /** Months free when paying yearly, from the Pro prices. */
 const FREE = Math.round(12 * (1 - PRO.yearly / PRO.monthly))
 const tl = new Intl.NumberFormat("tr", { style: "currency", currency: "TRY", maximumFractionDigits: 0 })
-const VOICES = [
-  { quote: "Üyelik sayfamızı bir öğleden sonrada kurduk, fiyat tablosu hazır geldi.", name: "HADİ Koşu Kulübü", role: "Topluluk", rating: 5, avatar: PHOTO("ride") },
-  { quote: "Yıllık plana geçen üye sayısı ikiye katlandı; anahtar çok net.", name: "Fotoğraf Atölyesi", role: "Atölye", rating: 5, avatar: PHOTO("city") },
-  { quote: "Telefonda kartlar alt alta diziliyor, öne çıkan plan en üstte.", name: "Pazar Bisiklet Grubu", role: "Gönüllü ekip", rating: 4, avatar: PHOTO("sea") },
-  { quote: "Hareketler zarif ama dikkat dağıtmıyor. Tam istediğimiz gibi.", name: "Kitap Kulübü", role: "Okuma grubu", rating: 5, avatar: PHOTO("coffee") },
-  { quote: "Sıfır bağımlılık, hızlı açılıyor. Üyeler bekletilmiyor.", name: "Masa Oyunları Ekibi", role: "Topluluk", rating: 5, avatar: PHOTO("confetti") },
-  { quote: "Kendi renklerimizi verdik, her parça uydu.", name: "Sahil Yürüyüşçüleri", role: "Yürüyüş grubu", rating: 4, avatar: PHOTO("sunset") },
+/** What people say, in the active language (read again on a language switch: Testimonials draws its list once). */
+const voices = () => [
+  { quote: t`Üyelik sayfamızı bir öğleden sonrada kurduk, fiyat tablosu hazır geldi.`, name: t`HADİ Koşu Kulübü`, role: t`Topluluk`, rating: 5, avatar: PHOTO("ride") },
+  { quote: t`Yıllık plana geçen üye sayısı ikiye katlandı; anahtar çok net.`, name: t`Fotoğraf Atölyesi`, role: t`Atölye`, rating: 5, avatar: PHOTO("city") },
+  { quote: t`Telefonda kartlar alt alta diziliyor, öne çıkan plan en üstte.`, name: t`Pazar Bisiklet Grubu`, role: t`Gönüllü ekip`, rating: 4, avatar: PHOTO("sea") },
+  { quote: t`Hareketler zarif ama dikkat dağıtmıyor. Tam istediğimiz gibi.`, name: t`Kitap Kulübü`, role: t`Okuma grubu`, rating: 5, avatar: PHOTO("coffee") },
+  { quote: t`Sıfır bağımlılık, hızlı açılıyor. Üyeler bekletilmiyor.`, name: t`Masa Oyunları Ekibi`, role: t`Topluluk`, rating: 5, avatar: PHOTO("confetti") },
+  { quote: t`Kendi renklerimizi verdik, her parça uydu.`, name: t`Sahil Yürüyüşçüleri`, role: t`Yürüyüş grubu`, rating: 4, avatar: PHOTO("sunset") },
 ]
 
 function Landing() {
@@ -206,12 +213,12 @@ function Landing() {
       lead="Aylık ve yıllık arasında geçince rakamlar yeni tutara yuvarlanır, öne çıkan plan parlar. Altında üyelerin sözleri iki şerit halinde akar. Hepsi tek satırlık bileşen." />
     <Reveal class="sc-vs-landing" effect="up">
       <div class="sc-vs-card sc-vs-pricing">
-        <Pricing plans={PLANS} bind:period={$period} currency="TRY" saving={`${num(FREE)} ay bedava`} />
+        <Pricing plans={PLANS} bind:period={$period} currency="TRY" saving={t`${num(FREE)} ay bedava`} />
         <p class="sc-vs-note sc-vs-save" aria-live="polite">{() => ($period === "yearly"
-          ? `Topluluk Pro ile yılda ${tl.format(saved)} cebinizde kalır.`
-          : `Yıllığa geçin: ${num(FREE)} ay bizden.`)}</p>
+          ? t`Topluluk Pro ile yılda ${tl.format(saved)} cebinizde kalır.`
+          : t`Yıllığa geçin: ${num(FREE)} ay bizden.`)}</p>
       </div>
-      <Testimonials class="sc-vs-voices" variant="marquee" items={VOICES} />
+      {() => <Testimonials class="sc-vs-voices" variant="marquee" items={voices()} />}
     </Reveal>
   </section>
 }
@@ -240,11 +247,12 @@ const STORIES: StoryGroup[] = [
 ]
 const HANDLES: Record<string, string> = { kosu: "hadi.kosu", foto: "foto.atolye", bisiklet: "pazar.bisiklet", kitap: "kitap.kulubu", oyun: "masa.oyun" }
 const PROFILE = { followers: 12480, posts: 316, events: 42 }
+// texts are keys: the thread shows them in the active language (tx)
 const REPLIES = [
-  "Harika! Pazar sabahı sahilde görüşürüz 🏃",
-  "Rotayı az önce paylaştım, bir bak.",
-  "Kahveler benden ☕",
-  "Yağmur yağarsa kapalı parkura geçeriz.",
+  { text: "Harika! Pazar sabahı sahilde görüşürüz 🏃" },
+  { text: "Rotayı az önce paylaştım, bir bak." },
+  { text: "Kahveler benden ☕" },
+  { text: "Yağmur yağarsa kapalı parkura geçeriz." },
 ]
 const FIRST: ChatMessage[] = [
   { id: "m1", text: "Pazar koşusu için kimler geliyor?", time: minutesAgo(18), senderId: "kosu", senderName: "HADİ Koşu Kulübü", senderAvatar: PHOTO("ride") },
@@ -292,7 +300,7 @@ function Social() {
     after(600, () => { $msgs = $msgs.map((x) => (x.id === id ? { ...x, status: "read" } : x)); $typing = ["HADİ Koşu Kulübü"] })
     after(2000, () => {
       $typing = []
-      const text = REPLIES[replyAt++ % REPLIES.length]!
+      const { text } = REPLIES[replyAt++ % REPLIES.length]!
       $msgs = [...$msgs, { id: `r${Date.now()}`, text, time: new Date(), senderId: "kosu", senderName: "HADİ Koşu Kulübü", senderAvatar: PHOTO("ride") }]
     })
   }
@@ -303,41 +311,42 @@ function Social() {
     <Reveal class="sc-vs-social" effect="up">
       <div class="sc-vs-card sc-vs-profile">
         <div class="sc-vs-tray" role="list" aria-label="Hikâyeler">
-          <div role="listitem"><StoryRing name="Siz" state="none" add label="Hikâyen" onClick={() => toast("Hikâye eklemek için bir fotoğraf seç.")} /></div>
-          {STORIES.map((g) => <div role="listitem"><StoryRing name={g.name} src={g.avatar} label={HANDLES[g.id]}
+          <div role="listitem"><StoryRing name={t`Siz`} state="none" add label="Hikâyen" onClick={() => toast("Hikâye eklemek için bir fotoğraf seç.")} /></div>
+          {STORIES.map((g) => <div role="listitem"><StoryRing name={() => t(g.name)} src={g.avatar} label={HANDLES[g.id]}
             state={() => ($seen.includes(g.id) ? "seen" : g.id === "kosu" ? "close" : "new")} loading={() => $loading === g.id}
             onClick={() => openStory(g.id)} /></div>)}
         </div>
         <div class="sc-vs-who">
-          <StoryRing name="Fotoğraf Atölyesi" src={PHOTO("city")} size="lg" state={() => ($seen.includes("foto") ? "seen" : "new")} onClick={() => openStory("foto")} />
+          <StoryRing name={t`Fotoğraf Atölyesi`} src={PHOTO("city")} size="lg" state={() => ($seen.includes("foto") ? "seen" : "new")} onClick={() => openStory("foto")} />
           <div class="sc-vs-whotext">
             <b>Fotoğraf Atölyesi</b>
             <span>@foto.atolye</span>
           </div>
-          <FollowButton state={() => $follow} name="Fotoğraf Atölyesi" onChange={(s) => { $follow = s }} />
+          <FollowButton state={() => $follow} name={t`Fotoğraf Atölyesi`} onChange={(s) => { $follow = s }} />
         </div>
         <dl class="sc-vs-counts">
           <div><dt>Gönderi</dt><dd>{num(PROFILE.posts)}</dd></div>
           <div><dt>Takipçi</dt><dd>{() => num(followers())}</dd></div>
           <div><dt>Etkinlik</dt><dd>{num(PROFILE.events)}</dd></div>
         </dl>
-        <p class="sc-vs-note">{() => ($seen.length ? `${num($seen.length)} / ${num(STORIES.length)} hikâye izlendi.` : "Bir halkaya dokun.")}</p>
+        <p class="sc-vs-note">{() => ($seen.length ? t`${num($seen.length)} / ${num(STORIES.length)} hikâye izlendi.` : "Bir halkaya dokun.")}</p>
       </div>
       <div class="sc-vs-card sc-vs-chat">
-        <div class="sc-vs-chathead"><b>Pazar koşusu</b><span>{() => `${num(new Set($msgs.map((m) => m.senderId ?? "me")).size)} kişi`}</span></div>
-        <ChatThread class="sc-vs-thread" messages={() => $msgs} typing={() => $typing} group onReact={react} label="Pazar koşusu sohbeti" />
+        <div class="sc-vs-chathead"><b>Pazar koşusu</b><span>{() => t`${num(new Set($msgs.map((m) => m.senderId ?? "me")).size)} kişi`}</span></div>
+        <ChatThread class="sc-vs-thread" messages={() => tx($msgs, ["text", "senderName"])} typing={() => $typing.map((n) => t(n))} group onReact={react} label="Pazar koşusu sohbeti" />
         <ChatComposer onSend={send} placeholder="Bir mesaj yaz" />
       </div>
     </Reveal>
-    <StoryViewer open={() => $open} onClose={() => { $open = false }} groups={STORIES} start={() => $start}
+    <StoryViewer open={() => $open} onClose={() => { $open = false }} groups={() => STORIES.map((g) => ({ ...g, name: t(g.name), items: tx(g.items, ["caption", "alt"]) }))} start={() => $start}
       onSeen={(g) => { if (!$seen.includes(g.id)) $seen = [...$seen, g.id] }} />
   </section>
 }
 
 // ── 5. markdown: write on the left, see it on the right ─────────────────────────────────────────────────────────
 
+// a template's text in the active language (the code sample stays as written: its braces are code, not values)
 const TEMPLATES = [
-  { id: "event", label: "Duyuru", text: `# Pazar sabahı koşusu
+  { id: "event", label: "Duyuru", text: () => t`# Pazar sabahı koşusu
 
 **Moda sahili**, saat *08.30*. Tempo herkese göre, sonunda kahve var.
 
@@ -351,7 +360,7 @@ const TEMPLATES = [
 
 Rota ve harita: [marchjs.com](https://marchjs.com)
 ` },
-  { id: "recipe", label: "Tarif", text: `# Koşu sonrası yulaf
+  { id: "recipe", label: "Tarif", text: () => t`# Koşu sonrası yulaf
 
 Hazırlık süresi *beş dakika*, tok tutar.
 
@@ -361,7 +370,7 @@ Hazırlık süresi *beş dakika*, tok tutar.
 
 > İpucu: bir gece önceden hazırlarsan sabah sadece ısıtırsın.
 ` },
-  { id: "code", label: "Kod", text: `# Bir sayaç
+  { id: "code", label: "Kod", text: () => `# Bir sayaç
 
 March'ta durum bir \`$\` ile başlar:
 
@@ -377,7 +386,12 @@ let $count = 0
 ]
 
 function MarkdownLive() {
-  let $md = TEMPLATES[0]!.text
+  // the template put in last: while its text is not edited, a language switch puts it in again in the new language
+  let tpl = TEMPLATES[0]!
+  let put = untrack(tpl.text)
+  let $md = put
+  const choose = (x: typeof tpl) => { tpl = x; put = untrack(x.text); $md = put }
+  effect(() => { const next = tpl.text(); untrack(() => { if ($md === put) { put = next; $md = next } }) })
   let box: HTMLElement | undefined
   const words = () => $md.trim().split(/\s+/).filter(Boolean).length
   const heads = () => $md.split("\n").filter((l) => /^#{1,6}\s/.test(l)).length
@@ -456,11 +470,11 @@ function MarkdownLive() {
               on:pointerdown={(e: PointerEvent) => e.preventDefault()} on:click={t.toggle}><Icon of={t.icon} /></button>)}
           </div>
           <div class="sc-vs-tpls">
-            {TEMPLATES.map((t) => <Button variant="ghost" size="sm" on:click={() => { $md = t.text }}>{t.label}</Button>)}
+            {TEMPLATES.map((x) => <Button variant="ghost" size="sm" on:click={() => choose(x)}>{x.label}</Button>)}
           </div>
         </div>
         <Textarea class="sc-vs-mdarea" bind:value={$md} rows={16} autosize={false} mono tabIndent aria-label="Markdown metni" spellcheck={false} />
-        <p class="sc-vs-note">{() => `${num(words())} kelime · ${num($md.length)} karakter · ${num(heads())} başlık`}</p>
+        <p class="sc-vs-note">{() => t`${num(words())} kelime · ${num($md.length)} karakter · ${num(heads())} başlık`}</p>
       </div>
       <div class="sc-vs-card sc-vs-mdout" role="region" aria-label="Önizleme" tabindex="0">
         {() => markdownNodes($md)}

@@ -115,7 +115,7 @@ function WorldMap() {
         <Card class={`sc-map-world sc-card${rows.length > LONG ? " is-wide" : ""}`} title={s.label} subtitle={s.desc}>
           <Reveal class="sc-map-rows" effect="end" distance={24} stagger={40} delay={300} duration={500}>
             {rows.map((p) => { const n = under(p), color = BRAND_COLORS_ALL[k++ % BRAND_COLORS_ALL.length]!; return <ListRow class="sc-map-row" href={p.path} overflow="ellipsis" color={color}
-              lead={<IconTile icon={p.icon} m:color={color} size="sm" />} title={p.title} sub={p.desc}
+              lead={<IconTile icon={p.icon} m:color={color} size="sm" />} title={p.title} sub={() => (p.desc ? t(p.desc) : p.desc)}
               trail={n ? <span class="sc-map-n" data-m-color={color}>{n}</span> : undefined} /> })}
           </Reveal>
         </Card>
@@ -135,7 +135,7 @@ function WorldMap() {
 
 function Fast(props: { report: () => Report | null }) {
   // measured sizes of this build; no line when the build wrote none (never "0 KB")
-  const measured = (): string | null => { const r = props.report(); return r?.boot?.js ? `Bu derlemede ölçülen açılış: ${kb(r.boot.js)} KB (gzip).` : null }
+  const measured = (): string | null => { const r = props.report(); return r?.boot?.js ? t`Bu derlemede ölçülen açılış: ${kb(r.boot.js)} KB (gzip).` : null }
   const cards: Array<{ value: number; unit?: string; color: ColorToken; label: string; text: string; more?: () => string | null }> = [
     { value: S.budget.boot / 1024, unit: " KB", color: "brand-orange", label: "Açılış bütçesi", text: "Vitrinin tamamı bu bütçeyle açılır; yalnız kullandığın bileşen derlenir.", more: measured },
     { value: S.budget.route / 1024, unit: " KB", color: "brand-blue", label: "Sayfa bütçesi", text: "Hiçbir sayfa bundan büyük açılamaz; sayfalar ve ağır özellikler tembel gelir." },
