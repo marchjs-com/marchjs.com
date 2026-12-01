@@ -7,5 +7,5 @@
 export const DEFAULT_LANG = "en";
 /** The language the site's texts are written in (the keys of lang/<code>.json). */
 export const SOURCE_LANG = "tr";
-/** The languages the picker offers: each has a complete lang/<code>.json (tools/lang.mjs check fails otherwise). */
-export const LANGS: readonly string[] = ["en", "tr", "zh", "es", "fr", "de", "ja", "pt", "ru", "ko", "it", "hi", "ar"];
+/** The languages the picker offers, in its order (Turkish, the site's own, first): each has a complete lang/<code>.json (tools/lang.mjs check fails otherwise). */
+export const LANGS: readonly string[] = ["tr", "en", "zh", "es", "fr", "de", "ja", "pt", "ru", "ko", "it", "hi", "ar"];

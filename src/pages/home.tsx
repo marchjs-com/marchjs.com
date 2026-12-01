@@ -7,7 +7,7 @@
 import "./home.css";
 import { lazy } from "march/lazy";
 import { onFrame, inView, reducedMotion, spotlight } from "march/motion";
-import { onCleanup, t } from "march";
+import { onCleanup, effect, untrack, locale, t } from "march";
 import { cascade, elastic, blurIn, typewriter, flip, scramble, fade, type TextAnimation } from "march/motion/text";
 import { Button, Badge, CopyButton, LinkCard, SectionLabel, Overlay, type DrawContext } from "march/ui";
 import { Link } from "march/router";
@@ -114,6 +114,23 @@ const PHRASES: readonly { text: string; fx: string; play: Play }[] = [
 ]
 /** How long a phrase stays, ms. */
 const STAY = 3400
+/** The title is one sentence with the turning phrase in it ("Arayüzün {0} tek pakette."): each language puts the phrase
+ *  where its grammar wants it, and what comes before and after are the fixed lines (an empty one is left out). */
+const SLOT = ""
+const titleParts = (): { before: string; after: string } => {
+  const [before = "", after = ""] = t`Arayüzün ${SLOT} tek pakette.`.split(SLOT)
+  return { before: before.trim(), after: after.trim() }
+}
+/** A phrase in the active language; at the start of the sentence (nothing before it) with a capital letter. */
+const phraseText = (i: number): string => {
+  const s = t(PHRASES[i]!.text)
+  return titleParts().before ? s : s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1)
+}
+/** A right-to-left page: letters split one by one would lose their joining (Arabic) and their order, so the phrase
+ *  enters word by word. */
+const rtl = (): boolean => document.documentElement.dir === "rtl"
+/** The effect shown for a right-to-left page (a name, not a text to translate). */
+const RTL_FX = "fade"
 
 function Title() {
   let $at = 0
@@ -130,9 +147,8 @@ function Title() {
       if (!live) return
       out.stop()
       $at = ($at + 1) % PHRASES.length
-      const p = PHRASES[$at]!
-      el.textContent = p.text
-      run = p.play(el)
+      el.textContent = phraseText($at)
+      run = rtl() ? fade(el, { by: "word", keep: true }) : PHRASES[$at]!.play(el)
       busy = false
     }
     const off = inView(el, {
@@ -140,20 +156,23 @@ function Title() {
       enter: () => { if (!stopClock && !reducedMotion()) stopClock = onFrame((_t, dt) => { if (held || busy) return; waited += Math.min(dt, 100); if (waited >= STAY) { waited = 0; void next() } }) },
       leave: () => { stopClock?.(); stopClock = null },
     })
-    return () => { live = false; off(); stopClock?.(); run?.stop() }
+    // another language: the phrase on screen is written again in it at once (the next one enters with its effect)
+    let first = true
+    const stopLang = effect(() => { const text = phraseText(untrack(() => $at)); if (first) { first = false; return } run?.stop(); el.textContent = text })
+    return () => { live = false; off(); stopLang(); stopClock?.(); run?.stop() }
   }
   // while the hero is pressed (a card is being dragged, a control held) the phrase waits
   const hold = (on: boolean) => () => { held = on }
   return { hold, view: <>
     <h1 id="sc-hero-title" class="sc-hero-title">
-      <span class="sc-hero-word">Arayüzün</span>
-      <span class="sc-hero-turn" use:turn>{PHRASES[0]!.text}</span>
-      <span class="sc-hero-word">tek pakette.</span>
+      {() => (titleParts().before ? <span class="sc-hero-word">{titleParts().before}</span> : null)}
+      <span class="sc-hero-turn" use:turn>{untrack(() => phraseText(0))}</span>
+      {() => (titleParts().after ? <span class="sc-hero-word">{titleParts().after}</span> : null)}
     </h1>
     <p class="sc-hero-fx">
       <span class="sc-hero-fx-dot" aria-hidden="true" />
       <span>metin efekti:</span>
-      <code class="sc-hero-fx-name">{() => PHRASES[$at]!.fx}</code>
+      <code class="sc-hero-fx-name">{() => (locale() && rtl() ? RTL_FX : PHRASES[$at]!.fx)}</code>
       <Link href="/text-motion" class="sc-hero-fx-all">{t`${S.animations.text} efektin hepsi`}</Link>
     </p>
   </> }
