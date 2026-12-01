@@ -210,7 +210,7 @@ body:has(.sc-topic-pager) .sc-page-foot { display: none; }
   .sc-rail:not([data-float], [data-pin]) + .m-sb-wrap { display: none; }
   /* pinned (a section or a page with pages under it was chosen): the menu sits beside the page, which makes room for
      it; it slides in with the rail toward a narrow page (the card: the wrapper is display: contents) */
-  .sc-rail[data-pin] + .m-sb-wrap .m-nav.m-sb { translate: var(--sc-shift-l, 0px) 0; transition: translate var(--m-dur-slow) var(--m-ease-out); }
+  .sc-rail[data-pin] + .m-sb-wrap .m-nav.m-sb { translate: calc(var(--sc-shift-l, 0px) * var(--sc-dir, 1)) 0; transition: translate var(--m-dur-slow) var(--m-ease-out); }
   /* the start page: the menu a section shows floats beside the rail, over the page (the page does not move) */
   .sc-rail[data-float]:not([data-pin]) + .m-sb-wrap .m-nav.m-sb { position: fixed; z-index: calc(var(--m-z-sticky) + 3); inset-block-start: var(--m-sb-gap-top, var(--sc-gap));
     inset-inline-start: calc(2 * var(--sc-gap) + 4.75rem + var(--sc-shift-l, 0px)); margin: 0; animation: sc-menu-in var(--m-dur-slow) var(--m-ease-out); }
@@ -222,7 +222,7 @@ body:has(.sc-topic-pager) .sc-page-foot { display: none; }
 .sc-tools-placeholder { display: block; flex: 1 1 0; block-size: 2.375rem; }
 /* the rail: the March mark, then the start page and the six sections (ActivityBar with names) */
 /* the rail and the menu float as two cards off the screen edge (the menu: NavSidebar floating) */
-.sc-rail { display: flex; flex: none; flex-direction: column; align-items: center; inline-size: 4.75rem; block-size: calc(100% - 2 * var(--sc-gap)); margin: var(--sc-gap) 0 var(--sc-gap) var(--sc-gap);
+.sc-rail { display: flex; flex: none; flex-direction: column; align-items: center; inline-size: 4.75rem; block-size: calc(100% - 2 * var(--sc-gap)); margin-block: var(--sc-gap); margin-inline: var(--sc-gap) 0;
   background: var(--m-surface); border: 1px solid var(--m-border-subtle); border-radius: var(--m-radius-4); box-shadow: var(--m-shadow-3); overflow: hidden; }
 /* the mark at the top-left corner: its own control (app.tsx), shown on wide screens (floating shell below) */
 .sc-corner-logo { display: none; }
@@ -435,6 +435,8 @@ button.sc-part:hover, button.sc-part:focus-visible, a.sc-part:hover, a.sc-part:f
 :root { --m-glass-tint: 47%; --m-glass-blur: 8.5px; }
 /* how far the frame comes in to a narrow page (shell-menu.tsx fit): set on the parts that move; not inherited, so a
    change restyles only them */
+/* the shifts are toward the content's start: a translate (a physical x) points the other way right to left */
+:root { --sc-dir: 1; } :root[dir="rtl"] { --sc-dir: -1; }
 @property --sc-shift-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --sc-shift-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
 /* ---------- floating shell (wide screens): the top bar and the rail are cards off the screen edges meeting at the
@@ -477,7 +479,7 @@ button.sc-part:hover, button.sc-part:focus-visible, a.sc-part:hover, a.sc-part:f
      ActivityBar's own glass (shell-menu.tsx): the rail itself is only the frame (the mask, the room under the mark) */
   /* (the shadow is the rail's, not the bar's: the rail scrolls, so a shadow inside it would be cut off) */
   .sc-rail { align-self: flex-start; block-size: auto; max-block-size: calc(100% - 2 * var(--sc-gap)); overflow-y: auto; scrollbar-width: none; margin-block-start: var(--sc-gap);
-    border: 0; border-radius: var(--m-radius-4); background: none; translate: var(--sc-shift-l, 0px) 0; transition: translate var(--m-dur-slow) var(--m-ease-out);
+    border: 0; border-radius: var(--m-radius-4); background: none; translate: calc(var(--sc-shift-l, 0px) * var(--sc-dir, 1)) 0; transition: translate var(--m-dur-slow) var(--m-ease-out);
     box-shadow: 0 .75rem 2rem color-mix(in srgb, var(--sc-rail-shade) 18%, transparent), 0 .125rem .5rem color-mix(in srgb, var(--sc-rail-shade) 12%, transparent); }
   .sc-rail { --sc-rail-shade: black; }
   /* the cut (mask) makes the rail a backdrop root, so a blur on the bar inside it would see nothing: the rail itself
@@ -497,7 +499,7 @@ button.sc-part:hover, button.sc-part:focus-visible, a.sc-part:hover, a.sc-part:f
     backdrop-filter: blur(10px) saturate(180%); -webkit-backdrop-filter: blur(10px) saturate(180%);
     box-shadow: 0 .75rem 2rem color-mix(in srgb, var(--m-text) 18%, transparent), 0 .125rem .375rem color-mix(in srgb, var(--m-text) 12%, transparent),
       inset 0 -.5rem 1rem color-mix(in srgb, black var(--sc-glass-rim), transparent), inset 0 .125rem .25rem color-mix(in srgb, color-mix(in srgb, var(--m-surface), white 35%) var(--sc-glass-lip), transparent);
-    translate: var(--sc-shift-l, 0px) 0; transition: scale var(--m-dur) var(--m-ease-spring), translate var(--m-dur-slow) var(--m-ease-out); }
+    translate: calc(var(--sc-shift-l, 0px) * var(--sc-dir, 1)) 0; transition: scale var(--m-dur) var(--m-ease-spring), translate var(--m-dur-slow) var(--m-ease-out); }
   .sc-corner-logo:hover { scale: 1.06; }
   /* the glass's lights are mixed from the theme's surface (white on a light page, a lighter tone of it on a dark one) */
   .sc-corner-logo { --sc-glass-edge: 70%; --sc-glass-lip: 85%; --sc-glass-gloss: 75%; --sc-glass-rim: 9%; }

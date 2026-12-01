@@ -15,6 +15,7 @@ import { Counter } from "march/components/landing/counter";
 import { Head } from "./head.tsx";
 import { Features } from "./features.tsx";
 import { HomeToc } from "./toc.tsx";
+import { liveTexts } from "../lang/site-lang.ts";
 import { lazy } from "march/lazy";
 
 // the further sections, each file a lazy part loaded as it comes near (the home page's first chunk stays small)
@@ -56,7 +57,8 @@ function Stats() {
   // the figures wait at 0 until the whole band is in view, then count up together in a second and a half (ease in-out);
   // as each reaches its value, a firework of the brand colours goes off over it and a ghost of the number zooms out
   const ready = signal(false)
-  const counted = items.map((it) => ({ ...it, value: () => (ready() ? it.value : 0) }))
+  // the labels answer in the active language (liveTexts)
+  const counted = liveTexts(items.map((it) => ({ ...it, value: () => (ready() ? it.value : 0) })))
   const burst = (band: Element) => band.querySelectorAll<HTMLElement>(".m-stats-item").forEach((item, i) => {
     setTimeout(() => celebrate(item, item.querySelector<HTMLElement>(".m-stat-tile-value")), i * 90)
   })

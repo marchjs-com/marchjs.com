@@ -143,8 +143,8 @@ export default function ShellMenu() {
   // the pointer leaving the window altogether
   globalThis.document?.addEventListener("pointerout", (e) => { if (wide() && !e.relatedTarget && peek.peek()) hideSoon() })
   // wide screens: when the page's content is narrower than the room it has, the frame comes in to it: the rail and the
-  // mark slide toward the content's start, the top bar narrows to the content (--sc-shift-l / --sc-shift-r on the root,
-  // read by showcase.css; they slide). The page itself does not move.
+  // mark slide toward the content's start, the top bar narrows to the content (--sc-shift-l / --sc-shift-r: the start and
+  // end shifts, logical, read by showcase.css; they slide). The page itself does not move.
   const fit = (): void => {
     const root = globalThis.document?.documentElement, main = globalThis.document?.querySelector<HTMLElement>(".m-shell-main")
     if (!root || !main) return
@@ -159,9 +159,15 @@ export default function ShellMenu() {
     let left = 0, right = 0
     if (page && !narrow()) {
       const r = page.getBoundingClientRect(), cs = getComputedStyle(page), m = main.getBoundingClientRect(), gap = parseFloat(getComputedStyle(root).fontSize) * 0.75
-      const start = r.left + parseFloat(cs.paddingLeft), end = r.right - parseFloat(cs.paddingRight)
-      left = Math.max(0, start - m.left - 2 * gap)
-      right = Math.max(0, root.clientWidth - end - 2 * gap)
+      // measured from the content's start (the right edge, right to left): the frame's start and end shifts
+      const l0 = r.left + parseFloat(cs.paddingLeft), r0 = r.right - parseFloat(cs.paddingRight)
+      if (cs.direction === "rtl") {
+        left = Math.max(0, m.right - r0 - 2 * gap)
+        right = Math.max(0, l0 - 2 * gap)
+      } else {
+        left = Math.max(0, l0 - m.left - 2 * gap)
+        right = Math.max(0, root.clientWidth - r0 - 2 * gap)
+      }
     }
     // set on the parts that move, not on the root: a value on the root restyles the whole page (a stall when a page
     // changes); the properties do not inherit (showcase.css @property). The start page's "Açık Kaynak" ribbon hangs

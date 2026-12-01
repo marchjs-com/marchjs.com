@@ -3,6 +3,7 @@
 // section when pressed (a section in a lazy part not loaded yet is reached through the part's slot).
 import "./toc.css";
 import { SectionTimeline, type SectionTimelineItem } from "march/components/navigation/section-timeline";
+import { liveTexts } from "../lang/site-lang.ts";
 
 /** One section: the id of its heading, its address (#name), its timeline label, the lazy part it lives in (-1: none). */
 interface Item { head: string; slug: string; label: string; part: number }
@@ -67,10 +68,11 @@ const sectionOf = (head: string): Element | null => document.getElementById(head
 /** The slot of a lazy part (it holds the part's room until it arrives). */
 const slotOf = (part: number): Element | null => document.querySelectorAll(".sc-home-body > .m-lazy-slot")[part] ?? null
 
-const SECTIONS: SectionTimelineItem[] = ITEMS.map((it) => ({
+// the labels answer in the active language (liveTexts: the timeline reads them live, its dots stay where they are)
+const SECTIONS: SectionTimelineItem[] = liveTexts(ITEMS.map((it) => ({
   label: it.label, slug: it.slug, target: () => sectionOf(it.head),
   placeholder: it.part < 0 ? undefined : () => slotOf(it.part),
-}))
+})))
 
 export function HomeToc() {
   return <SectionTimeline class="sc-toc" items={SECTIONS} fixed hash intro />
