@@ -28,7 +28,7 @@ import { idle } from "../idle.ts";
 import { HUBS } from "../../topics.ts";
 import { IDE_PAGES } from "../ide-pages.ts";
 import { ExtensionsPanel, extensionOptions, extensionSpec, withExtensionSuggestions, NO_EXT, type ExtInfo, type OwnProp } from "../extensions-tab.tsx";
-import { CORE_PROPS } from "../prop-suggest.ts";
+import { coreProps } from "../prop-suggest.ts";
 import { ProblemsPanel, lineColOf, type IdeProblem } from "../problems-panel.tsx";
 import { QuickPick, type PickItem } from "../quick-pick.tsx";
 import { parseSourceMap, originalAt, blobFrames, type SourceMap } from "../source-map.ts";
@@ -229,7 +229,7 @@ const GLOBAL_ATTRS = ["dir", "id", "lang", "title", "translate"]
 // the Accessibility tab: the attributes of accessibility, and the props a component exports for it (its accessible
 // name, its texts for screen readers: from the API reference)
 const A11Y_ATTRS = ["accesskey", "aria-describedby", "aria-description", "aria-hidden", "aria-label", "aria-labelledby", "role", "tabindex"]
-const A11Y_GROUP = "Erişilebilirlik", COMMON_GROUP = "Ortak (m:)", SX_GROUP = "sx"
+const SX_GROUP = "sx"
 // sx: the design-token shorthands (march's SX table), one property per key, on any component (its root)
 const SX_SPEC = SX as unknown as Record<string, readonly (string | number)[]>
 /** A key's values: a number range (0–8) or its words. */
@@ -368,7 +368,7 @@ const target = (): string => {
   if (!name) return ""
   if (k) { const it = liveTree().find((x) => x.key === k); return it?.text ? `${name} · “${it.text}”` : name }
   const many = liveTree().filter((x) => x.name === name).length
-  return many > 1 ? `tüm ${name} örnekleri (${many})` : name
+  return many > 1 ? t`tüm ${name} örnekleri (${many})` : name
 }
 const values = computed((): Record<string, unknown> => { const k = instOn(), v = (k ? valuesByInst()[k] : valuesBy()[selected()]) ?? {}; return Object.fromEntries(options().map((o) => [o.key, v[o.key] ?? defaultOf(o)])) })
 const setValues = (v: Record<string, unknown>, reset = false) => {
@@ -448,11 +448,11 @@ const classList = (): string[] => {
 const comboControl = (list: () => readonly string[], set: ValueSet, label: string, placeholder?: string) => (cp: Record<string, unknown>): unknown => h(Combobox, {
   get value() { const v = String(cp["value"] ?? ""); return set.multi ? v.split(/\s+/).filter(Boolean) : v || null },
   onChange: (v: unknown) => (cp["setValue"] as (v: unknown) => void)(Array.isArray(v) ? v.join(" ") : String(v ?? "")),
-  options: list(), multiple: !!set.multi, allowCustom: !!set.own, placeholder: placeholder ?? (set.own ? "seç ya da yaz" : "seç"), "aria-label": label,
+  options: list(), multiple: !!set.multi, allowCustom: !!set.own, placeholder: placeholder ?? (set.own ? t`seç ya da yaz` : t`seç`), "aria-label": label,
 })
-const classControl = comboControl(classList, { list: [], own: true, multi: true }, "class", "m-… ya da kendi sınıfın")
+const classControl = comboControl(classList, { list: [], own: true, multi: true }, "class", t`m-… ya da kendi sınıfın`)
 // data-*: rows of key and value, written as data-key="value"
-const dataControl = (cp: Record<string, unknown>): unknown => h(KeyValueEditor, { ...cp, keyPlaceholder: "anahtar", valuePlaceholder: "değer", labels: { key: "anahtar", value: "değer", add: "Ekle" } })
+const dataControl = (cp: Record<string, unknown>): unknown => h(KeyValueEditor, { ...cp, keyPlaceholder: t`anahtar`, valuePlaceholder: t`değer`, labels: { key: t`anahtar`, value: t`değer`, add: t`Ekle` } })
 // each property's text under its name (muted, small): the API reference's (the prop's JSDoc), else the component's
 // docs table; in the showcase's language: Turkish (the prop's `@tr` JSDoc tag, `props[].tr`) when the page is Turkish
 const tableBy = signal<Record<string, Record<string, string>>>({})
@@ -506,10 +506,10 @@ const asPropertyBase = (o: PlaygroundOption): PropertySpec => {
   if (isTri(o)) return { key: o.key, label: o.label, group: MARCH_GROUP, control: (cp: Record<string, unknown>) => h(Toggle, { ...cp, tristate: true }), ...(o.visibleWhen ? { hidden: (v: Record<string, unknown>) => !o.visibleWhen!(v as never) } : {}) } as PropertySpec
   if (isIcon(o)) return { key: o.key, label: o.label, control: (cp: Record<string, unknown>) => IconPicker({ value: () => (cp["value"] as string | null) ?? null, onChange: (n: string | null) => (cp["setValue"] as (v: unknown) => void)(n), label: o.label, packs: iconPickerPacks }), group: MARCH_GROUP, ...(o.visibleWhen ? { hidden: (v: Record<string, unknown>) => !o.visibleWhen!(v as never) } : {}) } as PropertySpec
   if (o.key.startsWith("ext:")) {
-    const x = untrack(() => extensionSpec(extInfo(), selected(), o.key)), t = x?.spec.type
-    const base = { key: o.key, label: o.label, group: x?.group ?? "Askı", ...(x?.spec.doc ? { description: x.spec.doc } : {}) }
+    const x = untrack(() => extensionSpec(extInfo(), selected(), o.key)), xt = x?.spec.type
+    const base = { key: o.key, label: o.label, group: x?.group ?? t`Askı`, ...(x?.spec.doc ? { description: x.spec.doc } : {}) }
     if (x?.spec.values?.length) return { ...base, type: "select", options: x.spec.values.map((v) => ({ value: v, label: String(v) })) } as PropertySpec
-    return { ...base, type: t === "boolean" ? "switch" : t === "number" ? "number" : "text" } as PropertySpec
+    return { ...base, type: xt === "boolean" ? "switch" : xt === "number" ? "number" : "text" } as PropertySpec
   }
   if (isHtml(o)) {
     const name = String(o.prop)
@@ -522,9 +522,9 @@ const asPropertyBase = (o: PlaygroundOption): PropertySpec => {
       if (k === "color") return { key: o.key, label: o.label, group: SX_GROUP, control: chipsControl(opts.map((x) => (x.value && x.value !== "muted" ? { ...x, color: x.value } : x)), k) } as PropertySpec
       return (opts.length <= SEGMENTS ? { key: o.key, label: o.label, group: SX_GROUP, type: "segmented", options: opts } : { key: o.key, label: o.label, group: SX_GROUP, control: chipsControl(opts, k) }) as PropertySpec
     }
-    const group = isA11y(o) ? A11Y_GROUP : o.key.startsWith("mp:") ? COMMON_GROUP : o.key.startsWith("api:") ? MARCH_GROUP : HTML_GROUP, label = o.label
+    const group = isA11y(o) ? t`Erişilebilirlik` : o.key.startsWith("mp:") ? t`Ortak (m:)` : o.key.startsWith("api:") ? MARCH_GROUP : HTML_GROUP, label = o.label
     if (o.default === null) return { key: o.key, label, group, type: "number" } as PropertySpec
-    if (name === "m:theme") return { key: o.key, label, group, control: chipsControl([{ value: "", label: "—", title: "sayfanın teması" }, ...colorThemes().map((x) => ({ value: x.id, label: x.name }))], name) } as PropertySpec
+    if (name === "m:theme") return { key: o.key, label, group, control: chipsControl([{ value: "", label: "—", title: t`sayfanın teması` }, ...colorThemes().map((x) => ({ value: x.id, label: x.name }))], name) } as PropertySpec
     if (name === "class") return { key: o.key, label, group, control: classControl } as PropertySpec
     if (name === "data") return { key: o.key, label, group, control: dataControl } as PropertySpec
     const set = valuesOf.get(o.key) ?? ATTR_VALUES[name]
@@ -532,7 +532,7 @@ const asPropertyBase = (o: PlaygroundOption): PropertySpec => {
     // a fixed list of values: a button group (with the empty value first: not set, the component's default) while it
     // fits, a select past SEGMENTS values
     if (set) {
-      const opts = [{ value: "", label: "—", title: "boş (bileşenin varsayılanı)" }, ...set.list.map((x) => ({ value: x, label: x }))]
+      const opts = [{ value: "", label: "—", title: t`boş (bileşenin varsayılanı)` }, ...set.list.map((x) => ({ value: x, label: x }))]
       if (opts.length <= SEGMENTS) return { key: o.key, label, group, type: "segmented", options: opts } as PropertySpec
       return { key: o.key, label, group, control: chipsControl(opts.map((x) => (name === "m:color" && x.value ? { ...x, color: x.value } : x)), name) } as PropertySpec
     }
@@ -778,11 +778,11 @@ const gridPanel = (make: () => unknown) => () => {
   </div>
 }
 const a11yPanel = gridPanel(() => { const list = options().filter(isA11y); return list.length
-  ? <PropertyGrid persist="sc.playground.a11y" properties={list.map(asProperty)} value={values()} onChange={(v: Record<string, unknown>) => setValues(v)} label={`${selected()} erişilebilirliği`} saved={values()} footer={false} history={false} dirty={false} search={false} />
+  ? <PropertyGrid persist="sc.playground.a11y" properties={list.map(asProperty)} value={values()} onChange={(v: Record<string, unknown>) => setValues(v)} label={t`${selected()} erişilebilirliği`} saved={values()} footer={false} history={false} dirty={false} search={false} />
   : <div class="sc-playground-empty"><b>Erişilebilirlik</b><span>Dışa aktarılan bileşen yok</span></div> })
 const propsPanel = gridPanel(() => (options().length
-  ? <PropertyGrid persist="sc.playground.props" openGroups={[MARCH_GROUP]} properties={options().filter((o) => !isA11y(o)).map(asProperty)} value={values()} onChange={(v: Record<string, unknown>) => setValues(v)} label={`${selected()} özellikleri`} saved={values()} footer={false} history={false} dirty={false} search={false} />
-  : <div class="sc-playground-empty"><b>Özellik yok</b><span>{selected() ? `${selected()} prop almıyor` : "Dışa aktarılan bileşen yok"}</span></div>))
+  ? <PropertyGrid persist="sc.playground.props" openGroups={[MARCH_GROUP]} properties={options().filter((o) => !isA11y(o)).map(asProperty)} value={values()} onChange={(v: Record<string, unknown>) => setValues(v)} label={t`${selected()} özellikleri`} saved={values()} footer={false} history={false} dirty={false} search={false} />
+  : <div class="sc-playground-empty"><b>Özellik yok</b><span>{selected() ? t`${selected()} prop almıyor` : t`Dışa aktarılan bileşen yok`}</span></div>))
 // Hierarchy: every component the preview draws, one row per instance, under the instance that drew it (its root's id
 // and text beside it); before the preview has drawn, the tree of what the file writes (depTree). The filter keeps the
 // rows whose name, id or text has what is typed (and the rows above them). Choosing one shows its Properties and
@@ -878,7 +878,7 @@ const depsPanel = () => <div class="sc-deps">
         const i = /#i(\d+)$/.exec(n.id), it = i ? liveTree.peek().find((x) => x.id === +i[1]!) : undefined
         if (it) { chooseInst(it); runtimeNow?.highlight(it.id) } else { selectedInst.set(null); pickedId.set(n.id); selected.set(labelOfId(n.id)) }
       }} />
-    : <div class="sc-playground-empty"><b>{filtering() ? "Eşleşen yok" : "Hiyerarşi boş"}</b><span>{filtering() ? "Süzgeci gevşetin ya da temizleyin" : "Dışa aktarılan bileşen yok"}</span></div>)}
+    : <div class="sc-playground-empty"><b>{filtering() ? t`Eşleşen yok` : t`Hiyerarşi boş`}</b><span>{filtering() ? t`Süzgeci gevşetin ya da temizleyin` : t`Dışa aktarılan bileşen yok`}</span></div>)}
 </div>
 
 // Events: the callbacks a component exports (its on… props, from the API reference), each with a handler to try
@@ -936,7 +936,7 @@ const editorProps = async (name: string): Promise<OwnProp[]> => {
   // the rest the component takes (events, children…): March's too, written as code
   for (const a of api.values()) if (!seen.has(a.name) && a.name !== "children") { seen.add(a.name); out.push({ name: a.name, type: a.type, doc: textOf(a), group: "March", ...(/^on[A-Z]/.test(a.name) ? { write: "code" as const } : /icon/i.test(a.name) || ICON_TYPE.test(a.type ?? "") ? { write: "code" as const, icon: true } : {}) }) }
   // the directives every tag takes: sx, class, style, ref and the DOM events (on:click…)
-  for (const p of CORE_PROPS) if (!seen.has(p.name)) out.push(p)
+  for (const p of coreProps()) if (!seen.has(p.name)) out.push(p)
   return out
 }
 /** A component's options and API props, loaded once (the Properties panel loads them for the components on screen; the
@@ -957,7 +957,7 @@ async function ensureOptions(name: string): Promise<void> {
 /** A component under the pointer in the code editor: the file's own (no summary), else March's from the API index
  * (its subpath and its summary in the page's language); null for a name that is no component. */
 const editorComponent = async (name: string): Promise<{ sub?: string; summary?: string } | null> => {
-  if (untrack(localComps)[name]) return { summary: "Bu dosyanın bileşeni." }
+  if (untrack(localComps)[name]) return { summary: t`Bu dosyanın bileşeni.` }
   const idx = await apiIndex() as unknown as { subpaths: { subpath: string; items: [string, string, string?][] }[] }
   let hit: { sub: string; summary?: string } | null = null
   for (const sp of idx.subpaths) for (const it of sp.items) if (it[0] === name && it[1] === "component" && (!hit || sp.subpath === "march/ui")) hit = { sub: sp.subpath, ...(it[2] ? { summary: plain(it[2]) } : {}) }
@@ -975,7 +975,7 @@ async function loadEvents(name: string): Promise<void> {
 }
 effect(() => { for (const name of inTree()) if (!(name in untrack(eventsBy))) void loadEvents(name) })
 type Handler = "" | "log" | "toast" | "count"
-const HANDLERS: { value: Handler; label: string }[] = [{ value: "", label: "yok" }, { value: "log", label: "konsola yaz" }, { value: "toast", label: "bildirim" }, { value: "count", label: "sayaç" }]
+const handlers = (): { value: Handler; label: string }[] => [{ value: "", label: t`yok` }, { value: "log", label: t`konsola yaz` }, { value: "toast", label: t`bildirim` }, { value: "count", label: t`sayaç` }]
 /** The handler chosen for each component's events: { Button: { onChange: "log" } }. */
 const handlersBy = signal<Record<string, Record<string, Handler>>>({})
 /** How many times each event ran: "IconPicker.onChange" → n. */
@@ -1015,16 +1015,16 @@ const eventsPanel = () => <div class="sc-events">
     const row = (ev: string, sub: string) => <li class="sc-events-row">
       <span class="sc-events-name"><code>{ev}</code><small>{sub}</small></span>
       <Badge tone="info">{() => String(fired()[`${name}.${ev}`] ?? 0)}</Badge>
-      <Select size="sm" placeholder={false} aria-label={`${ev} işleyicisi`} options={HANDLERS} value={handlersBy()[name]?.[ev] ?? ""}
+      <Select size="sm" placeholder={false} aria-label={t`${ev} işleyicisi`} options={handlers()} value={handlersBy()[name]?.[ev] ?? ""}
         onChange={(v: Handler | null) => handlersBy.set({ ...handlersBy.peek(), [name]: { ...handlersBy.peek()[name], [ev]: v ?? "" } })} />
     </li>
     return untrack(() => <div>
       {tag ? null : <h3 class="sc-events-head">Bileşen olayları</h3>}
       {tag ? null : list.length
-        ? <ul class="sc-events-list" aria-label={`${name} olayları`}>{list.map((p) => row(p.name, p.doc || p.type))}</ul>
+        ? <ul class="sc-events-list" aria-label={t`${name} olayları`}>{list.map((p) => row(p.name, p.doc || p.type))}</ul>
         : <p class="sc-events-none">{name} olay dışa aktarmıyor</p>}
       {dom.length ? <h3 class="sc-events-head">HTML olayları</h3> : null}
-      {dom.length ? <ul class="sc-events-list" aria-label={`${name} HTML olayları`}>{dom.map((ev) => row(`on:${ev}`, `<${tag ?? (rootTags()[name] || "öğe")}> üzerinde`))}</ul> : null}
+      {dom.length ? <ul class="sc-events-list" aria-label={t`${name} HTML olayları`}>{dom.map((ev) => row(`on:${ev}`, t`<${tag ?? (rootTags()[name] || t`öğe`)}> üzerinde`))}</ul> : null}
     </div>)
   }}
 </div>
@@ -1048,7 +1048,7 @@ const dataRow = (d: DataItem) => {
     <span class="sc-data-name"><code>{d.name}</code><Badge tone={KIND_TONE[d.kind]} size="xs">{d.kind}</Badge></span>
     {d.kind === "computed"
       ? <code class="sc-data-value">{() => json(liveData()[d.name])}</code>
-      : <TextInput aria-label={`${d.name} değeri`} placeholder="Enter ile uygula" value={d.kind === "signal" ? json(liveData()[d.name]) : d.init}
+      : <TextInput aria-label={t`${d.name} değeri`} placeholder="Enter ile uygula" value={d.kind === "signal" ? json(liveData()[d.name]) : d.init}
           onChange={(v: string) => { draft = v }} onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") commit() }} />}
     {d.kind === "signal" && Array.isArray(untrack(liveData)[d.name])
       ? <span class="sc-data-push"><TextInput aria-label={`${d.name} listesine eklenecek`} placeholder="eklenecek" onChange={(v: string) => { more = v }} onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") push() }} />
@@ -1073,7 +1073,7 @@ const stateRow = (s: StateRow) => {
   }
   return <li class="sc-data-row">
     <span class="sc-data-name"><code>{s.name}</code><Badge tone="info" size="xs">durum</Badge>{s.file ? <small class="m-muted">{`${s.file}:${s.line}`}</small> : null}</span>
-    <TextInput aria-label={`${s.name} değeri`} placeholder="Enter ile uygula" value={json(stateValues()[s.id])}
+    <TextInput aria-label={t`${s.name} değeri`} placeholder="Enter ile uygula" value={json(stateValues()[s.id])}
       onChange={(v: string) => { draft = v }} onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") commit() }} />
   </li>
 }
@@ -1352,7 +1352,7 @@ const COMMANDS: Record<string, TerminalCommand> = {
     io.print(t`Değiştirmek için JavaScript: ad.set(değer) · listeye ekle: ad.set([...ad(), x])`, { tone: "muted" })
   } },
   code: { desc: t`Önizlemedeki bileşenin kodu`, run: (_a, io) => { if (usage()) io.print(usage(), { color: 6 }); else io.print(t`Dışa aktarılan bileşen yok`, { tone: "muted" }) } },
-  copy: { desc: t`Bileşenin kodunu panoya kopyala`, run: async (_a, io) => { await navigator.clipboard.writeText(usage()); io.success("Kod panoda") } },
+  copy: { desc: t`Bileşenin kodunu panoya kopyala`, run: async (_a, io) => { await navigator.clipboard.writeText(usage()); io.success(t`Kod panoda`) } },
   download: { desc: t`Bir dosyayı indir (varsayılan: öndeki)`, args: [{ name: "dosya", get choices() { return fileNames() } }], run: (a, io) => {
     const path = String(a.args["dosya"] ?? active()), url = URL.createObjectURL(new Blob([files.get(path)?.() ?? ""], { type: "text/plain" }))
     const link = document.createElement("a")
@@ -1404,7 +1404,7 @@ const evalLine = async (line: string, io: TerminalIO): Promise<void> => {
 let termApi: TerminalApi | null = null
 const focusTerminal = (): void => { const at = document.activeElement; if (at && at !== document.body) termApi?.focus() }
 const terminalPanel = () => <Terminal ref={(api: TerminalApi) => { termApi = api }} scheme="dark" height="100%" prompt="› " persist="sc.playground" label="Playground terminali" class="sc-console"
-  commands={COMMANDS} fallback={evalLine} labels={{ command: "Komut ya da JavaScript" }}
+  commands={COMMANDS} fallback={evalLine} labels={{ command: t`Komut ya da JavaScript` }}
   welcome={["[info] " + t`help: komutlar · Tab: tamamla · ↑ ↓: geçmiş`, "[info] " + t`Komut olmayan satır JavaScript olarak önizlemede çalışır: count.set(3), $el, $props`]} />
 // lang.json: the shared languages (languages.tsx): the texts of the last build (not a test file's) and the languages
 // added to them, kept per workspace and built file in this browser (another tab's build shows its own)
@@ -1446,7 +1446,7 @@ let runtimeNow: Runtime | null = null
 /** The runtime is gone: its frame was taken away, replaced or loaded again (a panel moved in the page reloads it). */
 const dropRuntime = (): void => { runtimeNow = null; previewEl = null; pvRoot.set(null); probing = null; litNow = [] }
 const host = createPreviewHost({
-  title: "Önizleme",
+  title: t`Önizleme`,
   onReload: () => { dropRuntime(); if (lastCode) void render(lastCode) },
   onReady: (r, root) => {
     previewEl = root
@@ -1591,20 +1591,20 @@ const preview = () => <AppPreview tools={captureTools()} toolbar={PREVIEW_TOOLBA
 </AppPreview>
 
 const PANELS: AppPanel[] = [
-  { id: "preview", title: "Önizleme", icon: monitor, content: preview },
+  { id: "preview", title: () => t`Önizleme`, icon: monitor, content: preview },
   // Canlı kod: the file in front, whole, with what Properties changed written in; the chosen component marked
-  { id: "livecode", title: "Canlı kod", icon: braces, content: () => <div class="sc-livecode"><CodeView class="sc-pv-code" code={tsxCode} lang="tsx" copy wrap buttons="icon" label="Canlı kod" /></div> },
-  { id: "props", title: "Özellikler", icon: sliders, disabled: () => !options().length, content: propsPanel },
-  { id: "events", title: "Olaylar", icon: zap, content: eventsPanel },
-  { id: "data", title: "Veriler", icon: database, content: dataPanel },
-  { id: "deps", title: "Hiyerarşi", icon: layers, disabled: () => !depTree().length && !liveTree().length, content: depsPanel },
-  { id: "a11y", title: "Erişilebilirlik", icon: users, content: a11yPanel },
-  { id: "ext", title: "Askılar", icon: plug, content: () => <ExtensionsPanel info={extInfo} selected={selected} ownProps={(n) => exportedProps(n).map((p) => p.name)} refresh={readExtensions} /> },
-  { id: "console", title: "Konsol", icon: code, content: consolePanel },
-  { id: "tests", title: "Testler", icon: checkCircle, content: () => <TestsPanel runs={() => testRuns()} running={() => testsRunning()} run={() => void runAllTests()} go={goToLine} /> },
-  { id: "react", title: "Tepki", icon: activity, content: () => <ReactivityPanel rows={() => reactRows()} dom={() => reactDom()} reset={() => runtimeNow?.resetProbes()} go={goToLine} /> },
-  { id: "bundle", title: "Paket", icon: packageBox, onShow: loadSizes, content: () => { loadSizes(); return <BundlePanel own={() => bundleOwn()} imports={() => bundleImports()} sizes={() => exportSizes()} /> } },
-  { id: "terminal", title: "Terminal", icon: terminal, content: terminalPanel, onShow: focusTerminal },
+  { id: "livecode", title: () => t`Canlı kod`, icon: braces, content: () => <div class="sc-livecode"><CodeView class="sc-pv-code" code={tsxCode} lang="tsx" copy wrap buttons="icon" label="Canlı kod" /></div> },
+  { id: "props", title: () => t`Özellikler`, icon: sliders, disabled: () => !options().length, content: propsPanel },
+  { id: "events", title: () => t`Olaylar`, icon: zap, content: eventsPanel },
+  { id: "data", title: () => t`Veriler`, icon: database, content: dataPanel },
+  { id: "deps", title: () => t`Hiyerarşi`, icon: layers, disabled: () => !depTree().length && !liveTree().length, content: depsPanel },
+  { id: "a11y", title: () => t`Erişilebilirlik`, icon: users, content: a11yPanel },
+  { id: "ext", title: () => t`Askılar`, icon: plug, content: () => <ExtensionsPanel info={extInfo} selected={selected} ownProps={(n) => exportedProps(n).map((p) => p.name)} refresh={readExtensions} /> },
+  { id: "console", title: () => t`Konsol`, icon: code, content: consolePanel },
+  { id: "tests", title: () => t`Testler`, icon: checkCircle, content: () => <TestsPanel runs={() => testRuns()} running={() => testsRunning()} run={() => void runAllTests()} go={goToLine} /> },
+  { id: "react", title: () => t`Tepki`, icon: activity, content: () => <ReactivityPanel rows={() => reactRows()} dom={() => reactDom()} reset={() => runtimeNow?.resetProbes()} go={goToLine} /> },
+  { id: "bundle", title: () => t`Paket`, icon: packageBox, onShow: loadSizes, content: () => { loadSizes(); return <BundlePanel own={() => bundleOwn()} imports={() => bundleImports()} sizes={() => exportSizes()} /> } },
+  { id: "terminal", title: () => t`Terminal`, icon: terminal, content: terminalPanel, onShow: focusTerminal },
 ]
 // the files' tabs: a live list. The layout stays on screen while MarchIDE moves between pages: the next ide.json's
 // files replace the tabs (and MarchIDE loads nothing else)
@@ -1624,14 +1624,14 @@ const setProblems = (path: string, list: readonly CodeProblem[], text: string): 
 const allProblems = computed((): IdeProblem[] => Object.values(problemsBy()).flat())
 // the quick picks (Ctrl+P, Ctrl+Shift+O)
 const pickFiles = signal(false)
-const fileItems = (): PickItem<string>[] => Object.values(FILE_OF).map((name) => ({ label: name, hint: isDirty(name) ? "kaydedilmedi" : name === active() ? "önde" : "", value: name }))
+const fileItems = (): PickItem<string>[] => Object.values(FILE_OF).map((name) => ({ label: name, hint: isDirty(name) ? t`kaydedilmedi` : name === active() ? t`önde` : "", value: name }))
 // the kinds TypeScript names, as the list says them (a Map: "class" is a kind here, not a CSS class)
-const SYMBOL_KIND = new Map<string, string>([["function", "işlev"], ["local function", "işlev"], ["const", "sabit"], ["let", "değişken"], ["var", "değişken"], ["class", "sınıf"], ["method", "metot"], ["property", "özellik"], ["interface", "arayüz"], ["type", "tür"], ["alias", "tür"], ["enum", "enum"], ["module", "modül"]])
+const symbolKind = (): Map<string, string> => new Map<string, string>([["function", t`işlev`], ["local function", t`işlev`], ["const", t`sabit`], ["let", t`değişken`], ["var", t`değişken`], ["class", t`sınıf`], ["method", t`metot`], ["property", t`özellik`], ["interface", t`arayüz`], ["type", t`tür`], ["alias", t`tür`], ["enum", "enum"], ["module", t`modül`]])
 const symbolItems = signal<PickItem<{ from: number; to: number }>[] | null>(null)
 const openSymbols = async (): Promise<void> => {
   const f = active(), text = files.get(f)?.peek() ?? ""
   const list = tsSvc ? await tsSvc.symbols(f, text).catch(() => []) : []
-  symbolItems.set(list.map((x) => ({ label: `${"  ".repeat(x.depth)}${x.name}`, hint: `${SYMBOL_KIND.get(x.kind) ?? x.kind} · ${lineColOf(text, x.from).line}`, value: { from: x.from, to: x.from + x.name.length } })))
+  symbolItems.set(list.map((x) => ({ label: `${"  ".repeat(x.depth)}${x.name}`, hint: `${symbolKind().get(x.kind) ?? x.kind} · ${lineColOf(text, x.from).line}`, value: { from: x.from, to: x.from + x.name.length } })))
 }
 const problemCount = computed(() => allProblems().length)
 const goTo = signal<Record<string, { from: number; to?: number }>>({})
@@ -1874,13 +1874,13 @@ export default function ComponentLayout(props: { ide: () => IdeJson; id: () => s
   })
   onCleanup(() => { clearTimeout(timer); void host.pending()?.then((r) => r.stop()) })
   // Ctrl+P: the files; Ctrl+Shift+O: the named things of the file in front (TypeScript's), the caret goes to the one picked
-  hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: "Dosyaya git", group: "MarchIDE" })
-  hotkeys.bind("mod+shift+o", () => { void openSymbols() }, { inInputs: true, description: "Dosyadaki sembole git", group: "MarchIDE" })
+  hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: t`Dosyaya git`, group: "MarchIDE" })
+  hotkeys.bind("mod+shift+o", () => { void openSymbols() }, { inInputs: true, description: t`Dosyadaki sembole git`, group: "MarchIDE" })
   return <div class="sc-playground">
     <QuickPick open={() => pickFiles()} onClose={() => pickFiles.set(false)} title="Dosyaya git" placeholder="Dosya adı…" items={fileItems} onPick={(name: string) => debugTab(name)} />
     <QuickPick open={() => !!symbolItems()} onClose={() => symbolItems.set(null)} title="Sembole git" placeholder="Bileşen, işlev, değişken…" items={() => symbolItems() ?? []}
-      empty="Bu dosyada adı olan bir şey yok." onPick={(r: { from: number; to: number }) => { const f = active(); debugTab(f); goTo.set({ ...goTo.peek(), [f]: r }) }} />
-    <AppUI title={() => ideTitle(props.id())} description={() => (props.ide().description ? t(props.ide().description!) : "") || props.id() || "bileşeni yaz, özelliklerini ayarla, önizlemede canlı dene"} tools={<><IconButton icon={save} size="sm" variant={() => (anyDirty() ? "solid" : undefined)} disabled={() => !anyDirty()} class="sc-ide-save" label="Kaydet ve derle (Ctrl + S)" onClick={() => saveAndBuild()} /><PaletteButton label="Komut ara…" class="sc-playground-pal" /></>}
+      empty={t`Bu dosyada adı olan bir şey yok.`} onPick={(r: { from: number; to: number }) => { const f = active(); debugTab(f); goTo.set({ ...goTo.peek(), [f]: r }) }} />
+    <AppUI title={() => ideTitle(props.id())} description={() => (props.ide().description ? t(props.ide().description!) : "") || props.id() || t`bileşeni yaz, özelliklerini ayarla, önizlemede canlı dene`} tools={<><IconButton icon={save} size="sm" variant={() => (anyDirty() ? "solid" : undefined)} disabled={() => !anyDirty()} class="sc-ide-save" label="Kaydet ve derle (Ctrl + S)" onClick={() => saveAndBuild()} /><PaletteButton label="Komut ara…" class="sc-playground-pal" /></>}
       panels={allPanels} presets={PRESETS} plugins={PLUGINS} commands="playground" persist="sc.march-ide.v3" label="MarchIDE" narrowTabs="bottom" api={followTabs}
       kit={(k: AppKit) => { debugSvc.set(k.service<DebuggerService>("debugger") ?? null); tsSvc = k.service<TypeScriptService>("typescript") ?? null; aiSvc = k.service<AiService>("ai") ?? null }} />
   </div>

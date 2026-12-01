@@ -2,7 +2,7 @@
 // which view (image, video, audio, PDF, Markdown, hex). The views themselves (viewers.tsx) load with the other late
 // panels the first time a file of theirs opens (late.tsx). Text files of any other kind open in the code editor
 // (codeEditorPlugin); these match first by priority.
-import { h } from "march"
+import { h, t } from "march"
 import { definePlugin, type AppFile } from "march/app-ui"
 import * as views from "./viewers.tsx"
 
@@ -21,15 +21,15 @@ export function viewersPlugin(o: { read: (path: string) => Promise<Uint8Array>; 
     id: "project.viewers", title: "Dosya görüntüleyiciler",
     activate(ctx) {
       const r = (f: AppFile) => () => o.read(f.path)
-      ctx.fileType({ id: "image", title: "Görsel", priority: 20, match: (p) => IMAGE.test(p) && !/\.svg$/i.test(p), mount: (f) => show((m) => m.ImageView, { file: f, read: r(f) }) })
+      ctx.fileType({ id: "image", title: t`Görsel`, priority: 20, match: (p) => IMAGE.test(p) && !/\.svg$/i.test(p), mount: (f) => show((m) => m.ImageView, { file: f, read: r(f) }) })
       // an SVG is text: it opens in the code editor, its picture one click away (Aç › Görsel)
       ctx.fileType({ id: "video", title: "Video", priority: 20, match: VIDEO, mount: (f) => show((m) => m.MediaView, { file: f, read: r(f), kind: "video" }) })
       ctx.fileType({ id: "audio", title: "Ses", priority: 20, match: AUDIO, mount: (f) => show((m) => m.MediaView, { file: f, read: r(f), kind: "audio" }) })
       ctx.fileType({ id: "pdf", title: "PDF", priority: 20, match: PDF, mount: (f) => show((m) => m.PdfView, { file: f, read: r(f) }) })
       ctx.fileType({ id: "markdown", title: "Markdown", priority: 20, match: MD, mount: (f) => show((m) => m.MarkdownView, { file: f, edit: o.edit }) })
       // anything the code editor does not take and that is not text: bytes
-      ctx.fileType({ id: "hex", title: "Onaltılık", priority: 5, match: (p) => o.binary(p) && !TEXT.test(p), mount: (f) => show((m) => m.HexView, { file: f, read: r(f) }) })
-      ctx.fileType({ id: "image-svg", title: "SVG görseli", priority: -1, match: /\.svg$/i, mount: (f) => show((m) => m.ImageView, { file: f, read: r(f) }) })
+      ctx.fileType({ id: "hex", title: t`Onaltılık`, priority: 5, match: (p) => o.binary(p) && !TEXT.test(p), mount: (f) => show((m) => m.HexView, { file: f, read: r(f) }) })
+      ctx.fileType({ id: "image-svg", title: t`SVG görseli`, priority: -1, match: /\.svg$/i, mount: (f) => show((m) => m.ImageView, { file: f, read: r(f) }) })
     },
   })
 }

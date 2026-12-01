@@ -1,7 +1,7 @@
 // MarchIDE's History tab: every save of the file in front kept for the visit (newest first), each one's difference
 // from the text now (lines taken out red, lines put in green, the rest folded to a few lines of context), and a
 // button that brings that version back (as an unsaved change, Ctrl+Z takes it back).
-import { signal } from "march";
+import { signal, t } from "march";
 import { Button, CopyButton } from "march/ui";
 import "./history-panel.css";
 
@@ -60,10 +60,10 @@ export interface HistoryRow { k: number; title: string; before: string; after: s
 export function historyRows(list: readonly Snapshot[], now: string): HistoryRow[] {
   const time = (at: number): string => new Date(at).toLocaleTimeString("tr", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
   const rows: HistoryRow[] = []
-  if (list[0] && list[0].text !== now) rows.push({ k: -1, title: "Kaydedilmemiş değişiklikler", before: list[0].text, after: now })
+  if (list[0] && list[0].text !== now) rows.push({ k: -1, title: t`Kaydedilmemiş değişiklikler`, before: list[0].text, after: now })
   list.forEach((x, k) => {
     const prev = list[k + 1]
-    rows.push(prev ? { k, title: `${time(x.at)} kaydı`, before: prev.text, after: x.text, at: x.at } : { k, title: `${time(x.at)} · açılış`, before: x.text, after: x.text, at: x.at })
+    rows.push(prev ? { k, title: t`${time(x.at)} kaydı`, before: prev.text, after: x.text, at: x.at } : { k, title: t`${time(x.at)} · açılış`, before: x.text, after: x.text, at: x.at })
   })
   return rows
 }
@@ -74,7 +74,7 @@ export function HistoryPanel(props: { file: () => string; snapshots: (file: stri
   return <div class="sc-history">
     {() => {
       const f = props.file(), rows = historyRows(props.snapshots(f), props.current(f))
-      if (rows.length < 2 && rows[0]?.k !== -1) return <p class="sc-history-none">{`${f || "Dosya"} henüz değişmedi. Yazdıkların burada "Kaydedilmemiş değişiklikler" olarak, her Ctrl+S da bir kayıt olarak görünür; bir kaydın neyi değiştirdiği yeşil / kırmızı satırlarla gösterilir, istersen o sürüm geri getirilir.`}</p>
+      if (rows.length < 2 && rows[0]?.k !== -1) return <p class="sc-history-none">{t`${f || t`Dosya`} henüz değişmedi. Yazdıkların burada "Kaydedilmemiş değişiklikler" olarak, her Ctrl+S da bir kayıt olarak görünür; bir kaydın neyi değiştirdiği yeşil / kırmızı satırlarla gösterilir, istersen o sürüm geri getirilir.`}</p>
       const i = Math.min(chosen(), rows.length - 1), row = rows[i]!
       const diff = lineDiff(row.before, row.after), folded = foldDiff(diff), c = diffCount(diff)
       return <div class="sc-history-body">
@@ -88,7 +88,7 @@ export function HistoryPanel(props: { file: () => string; snapshots: (file: stri
         })}</ul>
         <div class="sc-history-diff">
           <div class="sc-history-bar">
-            <span><b class="is-add">{`+${c.added}`}</b> <b class="is-del">{`−${c.removed}`}</b> <span class="m-muted">{row.k === -1 ? "son kayıttan bu yana" : "bir önceki kayda göre"}</span></span>
+            <span><b class="is-add">{`+${c.added}`}</b> <b class="is-del">{`−${c.removed}`}</b> <span class="m-muted">{row.k === -1 ? t`son kayıttan bu yana` : t`bir önceki kayda göre`}</span></span>
             <span class="sc-history-gap" />
             <CopyButton text={() => diffText(folded)} label="Farkı kopyala" iconOnly size="sm" variant="ghost" />
             {row.k === -1
@@ -99,7 +99,7 @@ export function HistoryPanel(props: { file: () => string; snapshots: (file: stri
             ? <pre class="sc-history-lines">{folded.map((l) => (l
               ? <div class={`sc-history-line is-${l.op === "+" ? "add" : l.op === "-" ? "del" : "same"}`}><span class="sc-history-n">{l.a ?? ""}</span><span class="sc-history-n">{l.b ?? ""}</span><span class="sc-history-op">{l.op}</span><span>{l.text || " "}</span></div>
               : <div class="sc-history-line is-gap"><span>…</span></div>))}</pre>
-            : <p class="sc-history-none">{row.k === -1 ? "Değişiklik yok." : "Dosyanın açıldığı hali; sonraki kayıtlar bunun üzerine."}</p>}
+            : <p class="sc-history-none">{row.k === -1 ? t`Değişiklik yok.` : t`Dosyanın açıldığı hali; sonraki kayıtlar bunun üzerine.`}</p>}
         </div>
       </div>
     }}

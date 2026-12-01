@@ -5,7 +5,7 @@
 // is chosen in the tree. The code is esbuild's print of it (laid out the same way every time). The toolbar has one
 // button: download every file as a zip.
 import "./output.css";
-import { signal, computed, effect, untrack } from "march";
+import { signal, computed, effect, untrack, t } from "march";
 import { openDialog, Tree, Button } from "march/ui";
 import { AppUI, codeEditorPlugin, groups, row, tabs, type AppPanel, type DockApi, type Preset } from "march/app-ui";
 import { fileText, folder, download } from "march/icons";
@@ -159,13 +159,13 @@ export async function openBuildOutput(o: OutputSource): Promise<void> {
     open.set([...now, { path, place: near ? { near: tabId(near), zone: "center" } : { near: "files", zone: "right", size: 0.76 } }]);
   };
   const panels = computed((): AppPanel[] => [
-    { id: "files", title: "Dosyalar", icon: folder, content: () => <div class="sc-out-tree">
+    { id: "files", title: () => t`Dosyalar`, icon: folder, content: () => <div class="sc-out-tree">
       <Tree nodes={nodes} toggle="chevron" expanded={folders(nodes)} selected={chosen} label="Derlemenin dosyaları"
         onSelect={(n: { id: string }) => show(n.id)} />
     </div> },
     ...open().map(({ path, place }): AppPanel => ({ id: tabId(path), title: path.split("/").pop() ?? path, icon: fileText, closable: true, place, file: { path, text: () => files[path] ?? "" } })),
   ]);
-  const presets: Record<string, Preset> = { main: { title: "Dosyalar ve kod", tree: () => row([0.24, tabs(["files"])], [0.76, tabs([tabId(first)])]) } };
+  const presets: Record<string, Preset> = { main: { title: t`Dosyalar ve kod`, tree: () => row([0.24, tabs(["files"])], [0.76, tabs([tabId(first)])]) } };
   const size = paths.reduce((n, p) => n + new Blob([files[p] ?? ""]).size, 0);
   const save = (): void => {
     const url = URL.createObjectURL(zip(files, new Date(o.build.at)));
@@ -192,5 +192,5 @@ export async function openBuildOutput(o: OutputSource): Promise<void> {
         if (fresh) chosen.set(fresh)
         else if (fronts.length && !fronts.includes(now)) chosen.set(fronts[0] as string)
       })
-    }} />, { title: `Son derleme · ${o.name}`, size: "full", class: "sc-out-dialog" })
+    }} />, { title: t`Son derleme · ${o.name}`, size: "full", class: "sc-out-dialog" })
 }

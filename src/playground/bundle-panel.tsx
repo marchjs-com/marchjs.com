@@ -2,6 +2,7 @@
 // and gzipped (measured on the last build). March: the components it imports, each with what it costs alone (the core
 // it needs included; export-sizes.json, made by tools/gen-export-sizes.js), and an estimate of the whole (the core once,
 // then each component's own part): tree shaking ships only these.
+import { t } from "march";
 import { Badge } from "march/ui";
 import "./bundle-panel.css";
 
@@ -45,12 +46,12 @@ export function BundlePanel(props: { own: () => { min: number; gzip: number; fil
       return <div class="sc-bundle-body">
         <div class="sc-bundle-sum">
           <div><b>{total != null ? `≈ ${kb(total)}` : "—"}</b><span class="m-muted">tahmini toplam (gzip)</span></div>
-          <div><b>{kb(own.gzip)}</b><span class="m-muted">{`senin kodun (küçültülmüş ${kb(own.min)})`}</span></div>
+          <div><b>{kb(own.gzip)}</b><span class="m-muted">{t`senin kodun (küçültülmüş ${kb(own.min)})`}</span></div>
           <div><b>{cost.total != null ? kb(cost.total) : "—"}</b><span class="m-muted">March (yalnız kullandıkların)</span></div>
         </div>
         <h4 class="sc-bundle-head">Senin kodun</h4>
         <ul class="sc-bundle-list">{own.files.map(([f, b]) => <li><span>{f}</span><span class="sc-bundle-bar"><i style={{ width: `${Math.max(2, Math.round((b / Math.max(1, own.files[0]![1])) * 100))}%` }} /></span><span class="m-muted">{kb(b)}</span></li>)}</ul>
-        <h4 class="sc-bundle-head">March <Badge tone="neutral">{`çekirdek ${props.sizes() ? kb(props.sizes()!.base.gzip) : "—"}`}</Badge></h4>
+        <h4 class="sc-bundle-head">March <Badge tone="neutral">{t`çekirdek ${props.sizes() ? kb(props.sizes()!.base.gzip) : "—"}`}</Badge></h4>
         {() => {
           // the components with their sizes; icons and the small functions in one line each
           const comps = cost.rows.filter((r) => r.gzip != null)
@@ -59,9 +60,9 @@ export function BundlePanel(props: { own: () => { min: number; gzip: number; fil
           const names = (list: typeof rest): string => list.map((r) => r.key.split("#")[1]).join(", ")
           return cost.rows.length
             ? <ul class="sc-bundle-list">
-                {comps.map((r) => <li><code>{r.key.replace("#", " › ")}</code><span /><span class="m-muted">{`${kb(r.gzip!)} tek başına`}</span></li>)}
-                {icons.length ? <li><span title={names(icons)}>{`${icons.length} ikon: ${names(icons)}`}</span><span /><span class="m-muted">ikon başına ≈ 0.1–0.3 KB</span></li> : null}
-                {rest.length ? <li><span title={names(rest)}>{`İşlevler: ${names(rest)}`}</span><span /><span class="m-muted">küçük, çekirdekle paylaşılır</span></li> : null}
+                {comps.map((r) => <li><code>{r.key.replace("#", " › ")}</code><span /><span class="m-muted">{t`${kb(r.gzip!)} tek başına`}</span></li>)}
+                {icons.length ? <li><span title={names(icons)}>{t`${icons.length} ikon: ${names(icons)}`}</span><span /><span class="m-muted">ikon başına ≈ 0.1–0.3 KB</span></li> : null}
+                {rest.length ? <li><span title={names(rest)}>{t`İşlevler: ${names(rest)}`}</span><span /><span class="m-muted">küçük, çekirdekle paylaşılır</span></li> : null}
               </ul>
             : <p class="m-muted">Kod March'tan bir şey içe aktarmıyor.</p>
         }}

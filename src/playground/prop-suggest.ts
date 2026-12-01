@@ -1,6 +1,8 @@
 // The code editor's props of a component tag, without the DOM: where the caret's tag is, what is written in it, how a
 // prop is written when picked, the word under the pointer. extensions-tab.tsx (withExtensionSuggestions) uses them.
 
+import { t } from "march"
+
 /** A prop of a component tag as the editor offers it: its name, its type and what it does (in the page's language); its
  * group ("March", "Ortak", "HTML": the list's order) and the values it takes (offered inside its quotes). */
 export interface OwnProp {
@@ -84,25 +86,25 @@ export function writtenProps(tag: string, value: string, caret: number): Set<str
 }
 
 /** The DOM events `on:` listens to, with what each is (the list inside a tag offers `on:click={…}` and the rest). */
-export const DOM_EVENTS: readonly [string, string][] = [
-  ["click", "Tıklanınca"], ["dblclick", "Çift tıklanınca"], ["contextmenu", "Sağ tıklanınca (bağlam menüsü)"],
-  ["input", "Değer her değiştiğinde (yazarken)"], ["change", "Değer değişip onaylanınca"], ["submit", "Form gönderilince"],
-  ["keydown", "Tuşa basılınca"], ["keyup", "Tuş bırakılınca"], ["focus", "Odak gelince"], ["blur", "Odak gidince"],
-  ["focusin", "Kendisine ya da içindekine odak gelince"], ["focusout", "Kendisinden ya da içindekinden odak gidince"],
-  ["pointerdown", "İşaretçi basılınca"], ["pointerup", "İşaretçi bırakılınca"], ["pointermove", "İşaretçi üzerinde gezinince"],
-  ["pointerenter", "İşaretçi girince"], ["pointerleave", "İşaretçi çıkınca"], ["mouseenter", "Fare girince"], ["mouseleave", "Fare çıkınca"],
-  ["wheel", "Tekerlek dönünce"], ["scroll", "Kaydırılınca"], ["touchstart", "Dokunulunca"], ["touchend", "Dokunma bitince"],
-  ["dragstart", "Sürükleme başlayınca"], ["drop", "Üzerine bırakılınca"], ["animationend", "CSS animasyonu bitince"], ["transitionend", "CSS geçişi bitince"],
+export const domEvents = (): readonly [string, string][] => [
+  ["click", t`Tıklanınca`], ["dblclick", t`Çift tıklanınca`], ["contextmenu", t`Sağ tıklanınca (bağlam menüsü)`],
+  ["input", t`Değer her değiştiğinde (yazarken)`], ["change", t`Değer değişip onaylanınca`], ["submit", t`Form gönderilince`],
+  ["keydown", t`Tuşa basılınca`], ["keyup", t`Tuş bırakılınca`], ["focus", t`Odak gelince`], ["blur", t`Odak gidince`],
+  ["focusin", t`Kendisine ya da içindekine odak gelince`], ["focusout", t`Kendisinden ya da içindekinden odak gidince`],
+  ["pointerdown", t`İşaretçi basılınca`], ["pointerup", t`İşaretçi bırakılınca`], ["pointermove", t`İşaretçi üzerinde gezinince`],
+  ["pointerenter", t`İşaretçi girince`], ["pointerleave", t`İşaretçi çıkınca`], ["mouseenter", t`Fare girince`], ["mouseleave", t`Fare çıkınca`],
+  ["wheel", t`Tekerlek dönünce`], ["scroll", t`Kaydırılınca`], ["touchstart", t`Dokunulunca`], ["touchend", t`Dokunma bitince`],
+  ["dragstart", t`Sürükleme başlayınca`], ["drop", t`Üzerine bırakılınca`], ["animationend", t`CSS animasyonu bitince`], ["transitionend", t`CSS geçişi bitince`],
 ]
 /** The core directives every tag takes (docs/core.md): written as code, in the Ortak group. */
-export const CORE_PROPS: readonly OwnProp[] = [
-  { name: "sx", group: "Ortak", write: "code", insert: "sx={{  }}", back: 3, type: "Sx", doc: "Tasarım belirteçleriyle stil: boşluk, renk, yazı, köşe… (sx={{ p: 4, bg: \"surface\" }})." },
-  { name: "class", group: "Ortak", write: "text", type: "string | string[] | Record<string, boolean>", doc: "Sınıf adları: metin, dizi ya da { ad: koşul } nesnesi." },
-  { name: "m:parts", group: "Ortak", write: "code", insert: "m:parts={{  }}", back: 3, type: "{ Bileşen: { özellik: değer } }", doc: "İçeride çizilen bileşenlere özellik verir: m:parts={{ Avatar: { size: \"lg\" } }} içerideki her Avatar'ı büyütür." },
-  { name: "style", group: "Ortak", write: "code", insert: "style={{  }}", back: 3, type: "Record<string, string | number>", doc: "Satır içi stil (yalnız nesne)." },
-  { name: "ref", group: "Ortak", write: "code", type: "(el: Element) => void", doc: "Çizilen öğeyi alır." },
-  ...DOM_EVENTS.map(([ev, doc]): OwnProp => ({ name: `on:${ev}`, group: "Ortak", write: "code", type: `(e: Event) => void`,
-    doc: `${doc} çalışır. Değiştiriciler: on:${ev}|prevent|stop|once|self|capture|passive.` })),
+export const coreProps = (): readonly OwnProp[] => [
+  { name: "sx", group: "Ortak", write: "code", insert: "sx={{  }}", back: 3, type: "Sx", doc: t`Tasarım belirteçleriyle stil: boşluk, renk, yazı, köşe… (sx={{ p: 4, bg: "surface" }}).` },
+  { name: "class", group: "Ortak", write: "text", type: "string | string[] | Record<string, boolean>", doc: t`Sınıf adları: metin, dizi ya da { ad: koşul } nesnesi.` },
+  { name: "m:parts", group: "Ortak", write: "code", insert: "m:parts={{  }}", back: 3, type: "{ Bileşen: { özellik: değer } }", doc: t`İçeride çizilen bileşenlere özellik verir: m:parts={{ Avatar: { size: "lg" } }} içerideki her Avatar'ı büyütür.` },
+  { name: "style", group: "Ortak", write: "code", insert: "style={{  }}", back: 3, type: "Record<string, string | number>", doc: t`Satır içi stil (yalnız nesne).` },
+  { name: "ref", group: "Ortak", write: "code", type: "(el: Element) => void", doc: t`Çizilen öğeyi alır.` },
+  ...domEvents().map(([ev, doc]): OwnProp => ({ name: `on:${ev}`, group: "Ortak", write: "code", type: `(e: Event) => void`,
+    doc: t`${doc} çalışır. Değiştiriciler: on:${ev}|prevent|stop|once|self|capture|passive.` })),
 ]
 
 /** How a prop is written when picked: a boolean bare, a text in quotes, anything else (a function, an icon) in braces. */

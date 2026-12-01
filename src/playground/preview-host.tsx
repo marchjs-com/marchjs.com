@@ -240,7 +240,7 @@ export function CaptureTools(props: { host: PreviewHost; name: () => string; say
   onCleanup(() => recording.peek()?.stop());
   return <>
     <IconButton icon={image} size="sm" variant="ghost" label="Önizlemenin ekran görüntüsü (PNG)" onClick={() => void snap()} />
-    <IconButton icon={video} size="sm" variant={() => (recording() ? "primary" : "ghost")} pressed={() => !!recording()} label={() => (recording() ? "Kaydı durdur ve kaydet (WebM)" : "Önizlemeyi kaydet (WebM)")} onClick={() => void toggle()} />
+    <IconButton icon={video} size="sm" variant={() => (recording() ? "primary" : "ghost")} pressed={() => !!recording()} label={() => (recording() ? t`Kaydı durdur ve kaydet (WebM)` : t`Önizlemeyi kaydet (WebM)`)} onClick={() => void toggle()} />
   </>;
 }
 
@@ -317,9 +317,9 @@ export function createConsole(o: { onUncaught?: (err: unknown) => void } = {}): 
 export function ConsoleTools(p: { mode: () => "debug" | "release"; setMode: (m: "debug" | "release") => void; langs: () => boolean; toggleLangs: () => void; hasBuild: () => boolean; showOutput: () => void }) {
   return <>
     <Segmented size="sm" class="sc-build-mode" aria-label="Derleme türü" value={p.mode()} onChange={(v: unknown) => p.setMode(v === "release" ? "release" : "debug")}
-      options={[{ value: "debug", label: "Debug", hint: "Kaynak yerleri ve adlar derlemede: Alt+tık, Tepki, hata satırları" }, { value: "release", label: "Release", hint: "Dosya adı, kaynak yeri, hata ayıklama bilgisi yok; küçültülmüş" }]} />
+      options={[{ value: "debug", label: "Debug", hint: t`Kaynak yerleri ve adlar derlemede: Alt+tık, Tepki, hata satırları` }, { value: "release", label: "Release", hint: t`Dosya adı, kaynak yeri, hata ayıklama bilgisi yok; küçültülmüş` }]} />
     <IconButton icon={globe} size="sm" variant="raised" pressed={() => p.langs()} disabled={() => !p.hasBuild()}
-      label={() => (p.langs() ? "Derleme çıktısına dön" : "Son derlemenin dilleri")} onClick={p.toggleLangs} />
+      label={() => (p.langs() ? t`Derleme çıktısına dön` : t`Son derlemenin dilleri`)} onClick={p.toggleLangs} />
     <Button size="sm" variant="secondary" icon={history} class="sc-console-out" disabled={() => !p.hasBuild()} onClick={() => p.showOutput()}>Son derlemeyi göster</Button>
   </>;
 }

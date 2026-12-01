@@ -1,7 +1,7 @@
 // MarchIDE's Problems tab: every open file's errors and warnings (TypeScript's, as the editors get them), filtered by
 // kind, copied as text, a row taking the caret to its place. The tab is there only while there is a problem
 // (layouts/component.tsx adds and removes it); the count under a file's code opens it.
-import { signal } from "march";
+import { signal, t } from "march";
 import { Chip, CopyButton } from "march/ui";
 import { Icon, xCircle, alertTriangle } from "march/icons";
 import "./problems-panel.css";
@@ -24,14 +24,14 @@ export function ProblemsPanel(props: { problems: () => readonly IdeProblem[]; on
   const visible = (): readonly IdeProblem[] => props.problems().filter((p) => (p.error ? showErrors() : showWarnings()))
   return <div class="sc-problems">
     <div class="sc-problems-bar">
-      <Chip size="sm" tone="danger" icon={xCircle} selectedIcon={xCircle} selected={showErrors} onClick={() => showErrors.set(!showErrors.peek())}>{() => `Hatalar ${count(true)}`}</Chip>
-      <Chip size="sm" tone="warn" icon={alertTriangle} selectedIcon={alertTriangle} selected={showWarnings} onClick={() => showWarnings.set(!showWarnings.peek())}>{() => `Uyarılar ${count(false)}`}</Chip>
+      <Chip size="sm" tone="danger" icon={xCircle} selectedIcon={xCircle} selected={showErrors} onClick={() => showErrors.set(!showErrors.peek())}>{() => t`Hatalar ${count(true)}`}</Chip>
+      <Chip size="sm" tone="warn" icon={alertTriangle} selectedIcon={alertTriangle} selected={showWarnings} onClick={() => showWarnings.set(!showWarnings.peek())}>{() => t`Uyarılar ${count(false)}`}</Chip>
       <span class="sc-problems-gap" />
       <CopyButton text={() => problemsText(visible())} label="Görünenleri kopyala" iconOnly size="sm" variant="ghost" />
     </div>
     {() => {
       const list = visible()
-      if (!list.length) return <p class="sc-problems-none">{props.problems().length ? "Seçili türde sorun yok." : "Sorun yok."}</p>
+      if (!list.length) return <p class="sc-problems-none">{props.problems().length ? t`Seçili türde sorun yok.` : t`Sorun yok.`}</p>
       const byFile = new Map<string, IdeProblem[]>()
       for (const p of list) byFile.set(p.file, [...(byFile.get(p.file) ?? []), p])
       return <div class="sc-problems-list">{[...byFile].map(([file, rows]) => <section class="sc-problems-file">

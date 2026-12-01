@@ -46,7 +46,7 @@ export function projectShell(host: ShellHost): { commands: Record<string, Comman
       if (!(await must(dir, io))) return
       const list = await ls(dir, flags.includes("a"))
       if (flags.includes("l")) {
-        const rows = await Promise.all(list.map(async (e) => { const st = await fs().stat(join(dir, e.name)); return { ad: e.type === "dir" ? `${e.name}/` : e.name, boyut: e.type === "dir" ? "" : `${st?.size ?? 0}`, değişti: st?.mtimeMs ? new Date(st.mtimeMs).toLocaleString("tr") : "" } }))
+        const rows = await Promise.all(list.map(async (e) => { const st = await fs().stat(join(dir, e.name)); return { [t`ad`]: e.type === "dir" ? `${e.name}/` : e.name, [t`boyut`]: e.type === "dir" ? "" : `${st?.size ?? 0}`, [t`değişti`]: st?.mtimeMs ? new Date(st.mtimeMs).toLocaleString("tr") : "" } }))
         io.table(rows)
       } else io.print(list.map((e) => (e.type === "dir" ? `${e.name}/` : e.name)).join("  ") || t`(boş)`)
     } },

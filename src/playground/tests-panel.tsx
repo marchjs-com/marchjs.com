@@ -20,7 +20,7 @@ export function TestsPanel(props: { runs: () => readonly TestRun[] | null; runni
       {() => {
         const runs = props.runs() ?? [], all = runs.flatMap((r) => r.results), bad = all.filter((r) => !r.ok).length + runs.filter((r) => r.error).length
         return runs.length
-          ? <span>{bad ? <Badge tone="danger">{`${bad} kaldı`}</Badge> : <Badge tone="success">{`${all.length} geçti`}</Badge>}<span class="m-muted">{` ${all.length} test · ${Math.round(all.reduce((s, r) => s + r.ms, 0))} ms`}</span></span>
+          ? <span>{bad ? <Badge tone="danger">{t`${bad} kaldı`}</Badge> : <Badge tone="success">{t`${all.length} geçti`}</Badge>}<span class="m-muted">{t` ${all.length} test · ${Math.round(all.reduce((s, r) => s + r.ms, 0))} ms`}</span></span>
           : <span class="m-muted">{props.running() ? t`Çalışıyor…` : t`Henüz çalıştırılmadı.`}</span>
       }}
       <span class="sc-tests-gap" />

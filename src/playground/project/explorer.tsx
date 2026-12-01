@@ -88,7 +88,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
       const pr = dir ? (folderProb.get(path) ? { errors: folderProb.get(path)!, warnings: 0 } : undefined) : probs.get(path)
       if (!st && !pr) return undefined
       return <span class="pj-ex-meta">
-        {pr && (pr.errors || pr.warnings) ? <span class={pr.errors ? "pj-ex-prob is-error" : "pj-ex-prob"} title={`${pr.errors} hata, ${pr.warnings} uyarı`}>{pr.errors || pr.warnings}</span> : null}
+        {pr && (pr.errors || pr.warnings) ? <span class={pr.errors ? "pj-ex-prob is-error" : "pj-ex-prob"} title={t`${pr.errors} hata, ${pr.warnings} uyarı`}>{pr.errors || pr.warnings}</span> : null}
         {st && st !== "ignored" ? (dir ? <span class={`pj-ex-git is-${st}`} title={st}>●</span> : <span class={`pj-ex-git is-${st}`} title={st}>{GIT_LETTER[st]}</span>) : null}
       </span>
     }
@@ -318,26 +318,26 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     const sel = untrack(selected), one = sel.length === 1 ? sel[0]! : null, dir = one ? isDir(one) : true
     const into = one ? (dir ? one : dirname(one)) : "/"
     return [
-      ...(one && !dir ? [{ label: "Aç", onSelect: () => host.open(one, { preview: false }) }, { label: "Yanda aç", shortcut: "Ctrl+Enter", onSelect: () => host.open(one, { side: true }) }, "-" as const] : []),
-      { label: "Yeni dosya", shortcut: "", icon: plus, onSelect: () => startNew("file") },
-      ...(host.newFiles ? [{ label: "Türden yeni dosya…", icon: sparkles, onSelect: () => pickType.set(true) }] : []),
-      { label: "Yeni klasör", icon: folderIcon, onSelect: () => startNew("dir") },
-      { label: "Dosya yükle…", icon: upload, onSelect: () => pickUpload(into) },
-      { label: "Zip'i buraya aç…", onSelect: () => pickZip(into) },
+      ...(one && !dir ? [{ label: t`Aç`, onSelect: () => host.open(one, { preview: false }) }, { label: t`Yanda aç`, shortcut: "Ctrl+Enter", onSelect: () => host.open(one, { side: true }) }, "-" as const] : []),
+      { label: t`Yeni dosya`, shortcut: "", icon: plus, onSelect: () => startNew("file") },
+      ...(host.newFiles ? [{ label: t`Türden yeni dosya…`, icon: sparkles, onSelect: () => pickType.set(true) }] : []),
+      { label: t`Yeni klasör`, icon: folderIcon, onSelect: () => startNew("dir") },
+      { label: t`Dosya yükle…`, icon: upload, onSelect: () => pickUpload(into) },
+      { label: t`Zip'i buraya aç…`, onSelect: () => pickZip(into) },
       "-",
-      { label: "Kes", shortcut: "Ctrl+X", disabled: !sel.length, onSelect: () => clip.set({ mode: "cut", paths: sel }) },
-      { label: "Kopyala", shortcut: "Ctrl+C", disabled: !sel.length, onSelect: () => clip.set({ mode: "copy", paths: sel }) },
-      { label: "Yapıştır", shortcut: "Ctrl+V", disabled: !untrack(clip), onSelect: () => void paste(into) },
-      { label: "Çoğalt", disabled: !one, onSelect: () => one && void duplicate(one) },
+      { label: t`Kes`, shortcut: "Ctrl+X", disabled: !sel.length, onSelect: () => clip.set({ mode: "cut", paths: sel }) },
+      { label: t`Kopyala`, shortcut: "Ctrl+C", disabled: !sel.length, onSelect: () => clip.set({ mode: "copy", paths: sel }) },
+      { label: t`Yapıştır`, shortcut: "Ctrl+V", disabled: !untrack(clip), onSelect: () => void paste(into) },
+      { label: t`Çoğalt`, disabled: !one, onSelect: () => one && void duplicate(one) },
       "-",
-      { label: "Yeniden adlandır", shortcut: "F2", disabled: !one, onSelect: () => startRename(one ?? undefined) },
-      { label: sel.length > 1 ? `${sel.length} öğeyi sil` : "Sil", shortcut: "Delete", danger: true, disabled: !sel.length, onSelect: () => void remove(sel) },
+      { label: t`Yeniden adlandır`, shortcut: "F2", disabled: !one, onSelect: () => startRename(one ?? undefined) },
+      { label: sel.length > 1 ? t`${sel.length} öğeyi sil` : t`Sil`, shortcut: "Delete", danger: true, disabled: !sel.length, onSelect: () => void remove(sel) },
       "-",
-      { label: dir ? "Klasörü zip olarak indir" : "İndir", disabled: !one && sel.length > 0, onSelect: () => void download(one ?? "/") },
-      { label: "Yolu kopyala", disabled: !one, onSelect: () => one && copyText(one, t`Yol`) },
-      { label: "Göreli yolu kopyala", disabled: !one, onSelect: () => one && copyText(relative("/", one), t`Göreli yol`) },
-      ...(dir ? [{ label: "Klasörde ara…", onSelect: () => host.searchIn(into) }] : []),
-      { label: "Geri al", shortcut: "Ctrl+Z", disabled: !undo.length, onSelect: () => void undoLast() },
+      { label: dir ? t`Klasörü zip olarak indir` : t`İndir`, disabled: !one && sel.length > 0, onSelect: () => void download(one ?? "/") },
+      { label: t`Yolu kopyala`, disabled: !one, onSelect: () => one && copyText(one, t`Yol`) },
+      { label: t`Göreli yolu kopyala`, disabled: !one, onSelect: () => one && copyText(relative("/", one), t`Göreli yol`) },
+      ...(dir ? [{ label: t`Klasörde ara…`, onSelect: () => host.searchIn(into) }] : []),
+      { label: t`Geri al`, shortcut: "Ctrl+Z", disabled: !undo.length, onSelect: () => void undoLast() },
     ]
   }
   const onKey = (e: KeyboardEvent): void => {
@@ -374,7 +374,7 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
     on:dragover={(e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); (e.currentTarget as HTMLElement).classList.add("is-drop") } }}
     on:dragleave={(e: DragEvent) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) (e.currentTarget as HTMLElement).classList.remove("is-drop") }}
     on:drop={(e: DragEvent) => { if (!e.dataTransfer?.types.includes("Files")) return; e.preventDefault(); (e.currentTarget as HTMLElement).classList.remove("is-drop"); void dropFromComputer(e) }}>
-    {() => (pickType() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => pickType()} onClose={() => pickType.set(false)} title="Türden yeni dosya" placeholder="Tema, animasyon, akış, çeviri, altyazı, LED…" items={typeItems} empty="Kayıtlı dosya türü yok."
+    {() => (pickType() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => pickType()} onClose={() => pickType.set(false)} title="Türden yeni dosya" placeholder="Tema, animasyon, akış, çeviri, altyazı, LED…" items={typeItems} empty={t`Kayıtlı dosya türü yok.`}
       onPick={(name: string) => { pickType.set(false); startNew("file", name) }} /> })() : null)}
     <div class="pj-ex-head">
       <span class="pj-ex-title">{() => host.project()?.title() ?? "Proje"}</span>
@@ -397,19 +397,19 @@ export function Explorer(props: { host: ExplorerHost; follow: () => boolean; set
         onActivate={(n: TreeViewNode) => { if (!(n.data as { dir: boolean }).dir) host.open(n.id, { preview: false }) }}
         canDrop={(_ids: string[], target: TreeViewNode, pos: string) => pos !== "inside" || !!(target.data as { dir: boolean }).dir}
         onMove={(ids: string[], targetId: string, pos: "before" | "after" | "inside") => void move(ids, targetId, pos)}
-        labels={{ empty: "Bu proje boş: yeni bir dosya ekle ya da bilgisayarından sürükle", noMatch: (q: string) => `"${q}" adında dosya yok` }} /> : <div class="pj-empty">Proje açılıyor…</div>)}
+        labels={{ empty: t`Bu proje boş: yeni bir dosya ekle ya da bilgisayarından sürükle`, noMatch: (q: string) => t`"${q}" adında dosya yok` }} /> : <div class="pj-empty">Proje açılıyor…</div>)}
     </ContextMenu>
     {() => {
       const r = renaming()
       if (!r) return null
       const initial = r.isNew ? basename(r.path) : basename(r.path)
       return <div class="pj-ex-rename" ref={(el: HTMLElement) => { el.style.setProperty("inset-block-start", `${r.top}px`); el.style.setProperty("inset-inline-start", `${r.left}px`); el.style.setProperty("inline-size", `${r.width}px`) }}>
-        <TextInput value={initial} aria-label={r.isNew === "dir" ? "Klasör adı" : r.isNew ? "Dosya adı" : "Yeni ad"} autofocus
+        <TextInput value={initial} aria-label={r.isNew === "dir" ? t`Klasör adı` : r.isNew ? t`Dosya adı` : t`Yeni ad`} autofocus
           ref={(inp: HTMLInputElement) => queueMicrotask(() => { inp.focus(); const dot = initial.lastIndexOf("."); inp.setSelectionRange?.(0, dot > 0 ? dot : initial.length) })}
           onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); void commitName((e.target as HTMLInputElement).value) } else if (e.key === "Escape") { e.preventDefault(); renaming.set(null) } }}
           onBlur={(e: FocusEvent) => { if (untrack(renaming) === r) void commitName((e.target as HTMLInputElement).value) }} />
       </div>
     }}
-    {() => (clip() ? <div class="pj-ex-clip" role="status"><Badge tone="info">{clip()!.mode === "cut" ? "Kesildi" : "Kopyalandı"}</Badge><span>{`${clip()!.paths.length} öğe · yapıştırmak için bir klasör seç, Ctrl+V`}</span><IconButton icon={xIcon} size="sm" variant="ghost" label="Bırak" onClick={() => clip.set(null)} /></div> : null)}
+    {() => (clip() ? <div class="pj-ex-clip" role="status"><Badge tone="info">{clip()!.mode === "cut" ? t`Kesildi` : t`Kopyalandı`}</Badge><span>{t`${clip()!.paths.length} öğe · yapıştırmak için bir klasör seç, Ctrl+V`}</span><IconButton icon={xIcon} size="sm" variant="ghost" label="Bırak" onClick={() => clip.set(null)} /></div> : null)}
   </div>
 }

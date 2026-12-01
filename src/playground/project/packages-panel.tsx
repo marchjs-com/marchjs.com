@@ -112,7 +112,7 @@ export function createPackages(o: PackagesOptions) {
         onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter" && typedSpec.trim()) void add(typedSpec) }} />
       <Button size="sm" variant="primary" icon={plus} disabled={() => !!busy()} on:click={() => { if (typedSpec.trim()) void add(typedSpec) }}>Ekle</Button>
     </div>
-    {() => (error() ? <Alert tone="danger" class="sc-pkgs-error" dismissable onDismiss={() => error.set("")} dismissLabel="Hatayı kapat">{error()}</Alert> : null)}
+    {() => (error() ? <Alert tone="danger" class="sc-pkgs-error" dismissable onDismiss={() => error.set("")} dismissLabel={t`Hatayı kapat`}>{error()}</Alert> : null)}
     {() => (busy() ? <p class="sc-pkgs-busy" role="status"><Spinner size="sm" /> {busy()}…</p> : null)}
     {() => {
       const list = Object.entries(deps())
@@ -122,8 +122,8 @@ export function createPackages(o: PackagesOptions) {
           <span class="sc-pkgs-name">{name}</span>
           <span class="sc-pkgs-ver">{v}</span>
           <span class="sc-pkgs-size" title="Son derlemede uygulamaya eklediği (küçültmeden önce)">{() => { const n = sizes().get(name); return n == null ? "—" : kb(n) }}</span>
-          <IconButton size="xs" icon={refresh} label={`${name} paketini güncelle`} disabled={() => !!busy()} on:click={() => void update(name)} />
-          <IconButton size="xs" icon={xIcon} label={`${name} paketini kaldır`} on:click={() => void remove(name)} />
+          <IconButton size="xs" icon={refresh} label={t`${name} paketini güncelle`} disabled={() => !!busy()} on:click={() => void update(name)} />
+          <IconButton size="xs" icon={xIcon} label={t`${name} paketini kaldır`} on:click={() => void remove(name)} />
         </li>)}
       </ul>
     }}

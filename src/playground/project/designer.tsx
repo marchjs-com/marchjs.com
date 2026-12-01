@@ -46,11 +46,11 @@ const loadDesigner = (): Promise<DesignerMod> => (mod ??= import("march/designer
 
 // ------------------------------------------------------------------------------------------------- the palette
 /** Category titles of the palette, in the order people look for them (layout first: a page starts with its frame). */
-const CATEGORIES: Record<string, string> = {
-  layout: "Yerleşim", landing: "Web siteleri", typography: "Yazı", actions: "Eylemler", forms: "Formlar",
-  data: "Veri gösterimi", navigation: "Gezinme", feedback: "Geri bildirim", overlays: "Katmanlar", media: "Medya",
-  social: "Sosyal", motion: "Hareket", composite: "Uygulama parçaları",
-}
+const categories = (): Record<string, string> => ({
+  layout: t`Yerleşim`, landing: t`Web siteleri`, typography: t`Yazı`, actions: t`Eylemler`, forms: t`Formlar`,
+  data: t`Veri gösterimi`, navigation: t`Gezinme`, feedback: t`Geri bildirim`, overlays: t`Katmanlar`, media: t`Medya`,
+  social: t`Sosyal`, motion: t`Hareket`, composite: t`Uygulama parçaları`,
+})
 // The code a component starts with: what a person writes first (a label for a button, a gap for a stack). Anything
 // not here drops as `<Name />`; its required props come from the inspector.
 const STARTERS: Record<string, string> = {
@@ -69,17 +69,17 @@ const STARTERS: Record<string, string> = {
 }
 const CONTAINERS = new Set(["Stack", "Grid", "Layout", "Card", "SiteSection", "Reveal", "Disclosure", "Window", "Joined", "Accordion", "Splitter", "AppShell", "Parallax", "HorizontalScroll"])
 // Page sections: a landing block with content to start from, in its section (the props each block needs)
-const SECTIONS: readonly PaletteItem[] = [
-  { name: "SiteNav", title: "Üst menü", category: "landing", from: "march/landing", section: true, code: `<SiteNav brand="Marka" links={[{ label: "Özellikler", href: "#ozellikler" }, { label: "Fiyatlar", href: "#fiyatlar" }]} />` },
-  { name: "Hero", title: "Karşılama", category: "landing", from: "march/landing", section: true, code: `<Hero title="Bugün başla" lead="Ürününü bir cümleyle anlat." actions={[{ label: "Hemen dene" }, { label: "Daha fazla", variant: "secondary" }]} />` },
-  { name: "FeatureGrid", title: "Özellikler", category: "landing", from: "march/landing", section: true, code: `<SiteSection id="ozellikler" eyebrow="Neler var" title="Her şey tek yerde">\n  <FeatureGrid items={[{ title: "Hızlı", body: "Açılır açılmaz hazır." }, { title: "Güvenli", body: "Verin sende kalır." }, { title: "Esnek", body: "İstediğin gibi değiştir." }]} />\n</SiteSection>` },
-  { name: "StatsBand", title: "Rakamlar", category: "landing", from: "march/landing", section: true, code: `<StatsBand items={[{ value: 1200, label: "kullanıcı" }, { value: 98, label: "memnuniyet %" }, { value: 24, label: "ülke" }]} />` },
-  { name: "Pricing", title: "Fiyatlar", category: "landing", from: "march/landing", section: true, code: `<SiteSection id="fiyatlar" title="Fiyatlar">\n  <Pricing plans={[{ name: "Ücretsiz", price: 0 }, { name: "Pro", price: { monthly: 99, yearly: 990 } }]} />\n</SiteSection>` },
-  { name: "Testimonials", title: "Yorumlar", category: "landing", from: "march/landing", section: true, code: `<SiteSection title="Ne diyorlar">\n  <Testimonials items={[{ quote: "Çok kolay oldu.", name: "Ada" }, { quote: "Ekibimiz bayıldı.", name: "Can" }]} />\n</SiteSection>` },
-  { name: "Faq", title: "Sık sorulanlar", category: "landing", from: "march/landing", section: true, code: `<SiteSection title="Sık sorulanlar">\n  <Faq items={[{ q: "Ücretli mi?", a: "Temel kullanım ücretsiz." }, { q: "Verilerim nerede?", a: "Senin hesabında." }]} />\n</SiteSection>` },
-  { name: "LogoCloud", title: "Logolar", category: "landing", from: "march/landing", section: true, code: `<LogoCloud title="Bize güvenenler" logos={[{ name: "Birinci" }, { name: "İkinci" }, { name: "Üçüncü" }]} />` },
-  { name: "CtaBand", title: "Harekete geçir", category: "landing", from: "march/landing", section: true, code: `<CtaBand title="Hazır mısın?" actions={[{ label: "Ücretsiz başla" }]} />` },
-  { name: "SiteFooter", title: "Alt bilgi", category: "landing", from: "march/landing", section: true, code: `<SiteFooter brand="Marka" />` },
+const sections = (): readonly PaletteItem[] => [
+  { name: "SiteNav", title: t`Üst menü`, category: "landing", from: "march/landing", section: true, code: `<SiteNav brand="Marka" links={[{ label: "Özellikler", href: "#ozellikler" }, { label: "Fiyatlar", href: "#fiyatlar" }]} />` },
+  { name: "Hero", title: t`Karşılama`, category: "landing", from: "march/landing", section: true, code: `<Hero title="Bugün başla" lead="Ürününü bir cümleyle anlat." actions={[{ label: "Hemen dene" }, { label: "Daha fazla", variant: "secondary" }]} />` },
+  { name: "FeatureGrid", title: t`Özellikler`, category: "landing", from: "march/landing", section: true, code: `<SiteSection id="ozellikler" eyebrow="Neler var" title="Her şey tek yerde">\n  <FeatureGrid items={[{ title: "Hızlı", body: "Açılır açılmaz hazır." }, { title: "Güvenli", body: "Verin sende kalır." }, { title: "Esnek", body: "İstediğin gibi değiştir." }]} />\n</SiteSection>` },
+  { name: "StatsBand", title: t`Rakamlar`, category: "landing", from: "march/landing", section: true, code: `<StatsBand items={[{ value: 1200, label: "kullanıcı" }, { value: 98, label: "memnuniyet %" }, { value: 24, label: "ülke" }]} />` },
+  { name: "Pricing", title: t`Fiyatlar`, category: "landing", from: "march/landing", section: true, code: `<SiteSection id="fiyatlar" title="Fiyatlar">\n  <Pricing plans={[{ name: "Ücretsiz", price: 0 }, { name: "Pro", price: { monthly: 99, yearly: 990 } }]} />\n</SiteSection>` },
+  { name: "Testimonials", title: t`Yorumlar`, category: "landing", from: "march/landing", section: true, code: `<SiteSection title="Ne diyorlar">\n  <Testimonials items={[{ quote: "Çok kolay oldu.", name: "Ada" }, { quote: "Ekibimiz bayıldı.", name: "Can" }]} />\n</SiteSection>` },
+  { name: "Faq", title: t`Sık sorulanlar`, category: "landing", from: "march/landing", section: true, code: `<SiteSection title="Sık sorulanlar">\n  <Faq items={[{ q: "Ücretli mi?", a: "Temel kullanım ücretsiz." }, { q: "Verilerim nerede?", a: "Senin hesabında." }]} />\n</SiteSection>` },
+  { name: "LogoCloud", title: t`Logolar`, category: "landing", from: "march/landing", section: true, code: `<LogoCloud title="Bize güvenenler" logos={[{ name: "Birinci" }, { name: "İkinci" }, { name: "Üçüncü" }]} />` },
+  { name: "CtaBand", title: t`Harekete geçir`, category: "landing", from: "march/landing", section: true, code: `<CtaBand title="Hazır mısın?" actions={[{ label: "Ücretsiz başla" }]} />` },
+  { name: "SiteFooter", title: t`Alt bilgi`, category: "landing", from: "march/landing", section: true, code: `<SiteFooter brand="Marka" />` },
 ]
 
 // the catalog (cards-info.gen.ts: the cards without their loaders) comes when design mode opens, not with the layout;
@@ -97,11 +97,11 @@ const loadPalette = (): PaletteItem[] => (palette ??= (() => {
     if (!c.a || !/^[A-Z]/.test(c.n)) continue
     const path = c.a.split("/").slice(0, -1).join("/"), category = c.f.split("/")[0]!
     const page = c.w ? byPath.get(c.w) : undefined
-    out.push({ name: c.n, title: page?.title ?? c.n, category, categoryTitle: CATEGORIES[category] ?? category, summary: c.s, from: path === "core" ? "march" : `march/${path}`,
+    out.push({ name: c.n, title: page?.title ?? c.n, category, categoryTitle: categories()[category] ?? category, summary: c.s, from: path === "core" ? "march" : `march/${path}`,
       ...(STARTERS[c.n] ? { code: STARTERS[c.n] } : {}), ...(CONTAINERS.has(c.n) ? { container: true } : {}),
       href: appUrl(`api/${c.a}`), keywords: `${c.f} ${page?.desc ?? ""}` })
   }
-  return [...out, ...SECTIONS.map((x) => ({ ...x, categoryTitle: CATEGORIES.landing }))]
+  return [...out, ...sections().map((x) => ({ ...x, categoryTitle: categories().landing }))]
 })())
 
 // ------------------------------------------------------------------------------------------------- props for the inspector
@@ -121,7 +121,7 @@ const propsOf = async (name: string): Promise<readonly PropInfo[]> => {
 /** Adds "Tasarım modu" to layout: "project"; `open()` shows it (loading march/designer the first time). */
 export function installDesigner(host: DesignHost): { open: () => void; close: () => void; toggle: () => void; active: () => boolean; dispose: () => void } {
   // the canvas: its own frame running the project's last bundle (the same build as the preview)
-  const canvasHost = createPreviewHost({ title: "Tasarım tuvali: derlenmiş sayfa", allow: "clipboard-write", idle: 0, onReload: () => void draw() })
+  const canvasHost = createPreviewHost({ title: t`Tasarım tuvali: derlenmiş sayfa`, allow: "clipboard-write", idle: 0, onReload: () => void draw() })
   const box = <div class="pj-design-frame" /> as HTMLElement
   let attached = false
   // Each edit runs the page again (the same bundle as the preview). What the designer was looking at stays: the
@@ -179,7 +179,7 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
     const kit = untrack(host.kit)
     if (!kit) { loading = null; return }
     kit.add(m.designModePlugin({
-      title: "Tasarım modu",
+      title: t`Tasarım modu`,
       file: host.file,
       dataFiles: () => dataFiles(),
       files: () => (host.project()?.paths() ?? []).filter((e) => !e.dir && /\.[jt]sx$/.test(e.path)).map((e) => e.path),
@@ -187,7 +187,7 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
       page,
       palette: loadPalette,
       props: propsOf,
-      categories: CATEGORIES,
+      categories: categories(),
       storageKey: "sc.design.favorites",
       onEdit: () => host.build(),
       // "show in code": leave design mode (the layout comes back as it was), then the caret on the element
@@ -206,7 +206,7 @@ export function installDesigner(host: DesignHost): { open: () => void; close: ()
   const close = (): void => { svc()?.close() }
   /** The toolbar button and Ctrl+Shift+D: in and out of design mode. */
   const toggle = (): void => { if (untrack(shown)) close(); else open() }
-  const offKey = hotkeys.bind("mod+shift+d", toggle, { inInputs: true, description: "Tasarım modu", group: "MarchIDE" })
+  const offKey = hotkeys.bind("mod+shift+d", toggle, { inInputs: true, description: t`Tasarım modu`, group: "MarchIDE" })
   return {
     open, close, toggle, active: () => shown(),
     dispose: () => { stopDraw(); offKey?.(); canvasHost.dispose(); untrack(host.kit)?.remove("march.design-mode") },
