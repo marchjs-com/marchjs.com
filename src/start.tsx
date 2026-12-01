@@ -3,6 +3,7 @@
 // which is needed before anything is drawn anyway, so the entry stays small and nothing waits longer.
 import { render, effect, locale, setLocale, untrack } from "march";
 import { createRouter, Router, path } from "march/router";
+import { langBase } from "march/router/lang";
 import { followSections } from "./lang/site-lang.ts";
 import { LANGS } from "./lang/langs.ts";
 import { isIdePage } from "./playground/ide-pages.ts";
@@ -21,8 +22,8 @@ export async function start(table: typeof Table, el: HTMLElement | null, hydrate
   // every page sits in the shell layout (kept alive while pages change)
   // every address starts with the language (/en/navigation/language-picker): a shared link opens in its language, and
   // the language menu moves to the same page's address in the new one
-  createRouter({ mode: "history", base: "auto", routes: table.ROUTES, outlets: table.OUTLETS, title: table.pageTitle,
-    lang: { codes: LANGS, get: locale, set: (code) => void setLocale(code) } });
+  createRouter({ mode: "history", base: langBase({ codes: LANGS, get: locale, set: (code) => void setLocale(code) }), routes: table.ROUTES,
+    outlets: table.OUTLETS, title: table.pageTitle });
   // the translations of a section arrive when one of its pages opens (MarchIDE's pages share one file)
   followSections((p) => (isIdePage(p) ? "ide" : p.split("/").filter(Boolean)[0] ?? "home"), path);
   // the tab's title follows a language switch too (the router writes it on each navigation)
