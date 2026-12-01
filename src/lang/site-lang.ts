@@ -102,13 +102,15 @@ export function tx<T extends object>(items: readonly T[], extra: readonly string
   });
 }
 
-/** The same items, kept: their read fields become getters that answer in the active language. For a list a component
- * keeps by identity (a panel list: a new object would draw the panel again). */
-export function live<T extends object>(items: T[]): T[] {
+/** The same items, kept: their read fields become functions that answer in the active language. For a list a
+ * component keeps by identity and reads with `val()` (MarchIDE's panels: a new object would draw the panel again).
+ * Functions, not getters: a component that copies an item (`{ ...panel }`) keeps a function, while a getter would be
+ * read once and its first language kept (the dock's tab titles stayed in it). */
+export function liveTexts<T extends object>(items: T[]): T[] {
   for (const it of items) {
     for (const f of FIELDS) {
       const src = (it as Record<string, unknown>)[f];
-      if (typeof src === "string" && src) Object.defineProperty(it, f, { get: () => t(src), enumerable: true, configurable: true });
+      if (typeof src === "string" && src) (it as Record<string, unknown>)[f] = () => t(src);
     }
   }
   return items;
