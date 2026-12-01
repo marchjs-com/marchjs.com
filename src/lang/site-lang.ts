@@ -19,7 +19,15 @@ let files: Record<string, string> = {};
 const have = new Set<string>();
 /** The section of the open page (start-up: the address's first segment; the route table's chunk makes it exact). */
 let sectionOf = (p: string): string => p.split("/").filter(Boolean)[0] ?? "home";
-const here = (): string => sectionOf(globalThis.location?.pathname.replace(new URL(appUrl(""), globalThis.location.href).pathname, "/") ?? "/");
+/** The address under the site's base, with the 404 hand-over (?m-path=…) read too: "/en/forms/input". */
+const address = (): string => {
+  const l = globalThis.location;
+  if (!l) return "/";
+  return new URLSearchParams(l.search).get("m-path") ?? l.pathname.replace(new URL(appUrl(""), l.href).pathname, "/");
+};
+/** The language the address starts with (/en/navigation/language-picker → "en"), or null. */
+export const addressLang = (): string | null => { const code = address().split("/")[1] ?? ""; return LANGS.includes(code) ? code : null; };
+const here = (): string => { const parts = address().split("/").filter(Boolean); if (addressLang()) parts.shift(); return sectionOf(`/${parts.join("/")}`); };
 
 const load = (code: string, file: string): Promise<Pack> => {
   have.add(`${code}/${file}`);
@@ -50,7 +58,8 @@ export function startLang(): Promise<string> {
   // the build's prerender (march build, at http://prerender.invalid) writes every page in the default language: not in
   // the build machine's language, and with no remembered choice
   const prerender = globalThis.location?.hostname === "prerender.invalid";
-  return startLocale({ available: LANGS, default: DEFAULT_LANG, ...(prerender ? { detect: false, persist: false } : {}) });
+  // the language the address names (/en/…) wins over the remembered one: a shared link opens in its language
+  return startLocale({ available: LANGS, default: DEFAULT_LANG, requested: addressLang(), ...(prerender ? { detect: false, persist: false } : {}) });
 }
 
 /** A language's file of a section, downloaded once (also while another request for it is on the way). */
