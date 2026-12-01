@@ -115,7 +115,8 @@ function Signals() {
 
 // ── everything in one package ───────────────────────────────────────────────────────────────────────────────────
 
-/** Names of a few components, in three rows that slide past (every one is a real component of the package). */
+/** Names of a few components, in three rows that slide past (every one is a real component of the package). They are
+ *  names, not words: given as text nodes, which the page language leaves as they are. */
 const ROWS: readonly (readonly string[])[] = [
   ["Button", "DatePicker", "DataTable", "Dialog", "CommandPalette", "Tabs", "ColorPicker", "Kanban", "Calendar", "Toast", "Tooltip", "Carousel"],
   ["FlowEditor", "CodeEditor", "Terminal", "DockLayout", "PropertyGrid", "Debugger", "TreeView", "JsonEditor", "BarChart", "Heatmap", "Stepper", "Wizard"],
@@ -136,7 +137,7 @@ function Package() {
     <Head id="sc-kit-h" kicker="Tek paket" color="brand-blue" title="Her şey tek pakette, başka bağımlılık yok" example={t`${S.components} bileşen, tek pakette`}
       lead={`${S.icons.total.toLocaleString("tr")} ikon, ${S.animations.total} animasyon, ${S.themes} tema, ${S.managers} yönetici. Hepsi aynı paketten, başka bağımlılık yok; yalnız kullandığın derlenir.`} />
     <div class="sc-kit-rows" aria-hidden="true">
-      {ROWS.map((row, i) => <div class={`sc-kit-row is-${i + 1}`}><div class="sc-kit-track">{[...row, ...row].map((n) => <span class="sc-kit-name">{n}</span>)}</div></div>)}
+      {ROWS.map((row, i) => <div class={`sc-kit-row is-${i + 1}`}><div class="sc-kit-track">{[...row, ...row].map((n) => <span class="sc-kit-name">{new Text(n)}</span>)}</div></div>)}
     </div>
     <Reveal class="sc-kit-grid" effect="scale" stagger={80}>
       <div class="sc-kit-tile sc-card"><span class="sc-kit-cap">Slider → Progress</span>

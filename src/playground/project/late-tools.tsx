@@ -38,10 +38,10 @@ export function ConflictBar(props: { b: Buffer; project: () => Project | null; o
     if (!c) return null
     return <div class="pj-conflict" role="alert">
       <Icon of={props.icon as never} />
-      <span>{c.theirs === null ? "Bu dosya başka yerde silindi." : "Bu dosya başka yerde (diskte, başka sekmede) değişti; sende de kaydedilmemiş değişiklik var."}</span>
+      <span>{c.theirs === null ? t`Bu dosya başka yerde silindi.` : t`Bu dosya başka yerde (diskte, başka sekmede) değişti; sende de kaydedilmemiş değişiklik var.`}</span>
       <span class="pj-fill" />
-      {c.theirs !== null ? <Button size="sm" variant="ghost" onClick={() => props.openDiff({ title: `${basename(b.path)}: diskteki ↔ seninki`, left: { path: b.path, text: c.theirs! }, right: { path: b.path, text: untrack(b.text) } })}>Karşılaştır</Button> : null}
-      <Button size="sm" variant="ghost" onClick={() => void untrack(props.project)!.takeTheirs(b.path)}>{c.theirs === null ? "Kapat" : "Diskteki sürümü al"}</Button>
+      {c.theirs !== null ? <Button size="sm" variant="ghost" onClick={() => props.openDiff({ title: t`${basename(b.path)}: diskteki ↔ seninki`, left: { path: b.path, text: c.theirs! }, right: { path: b.path, text: untrack(b.text) } })}>Karşılaştır</Button> : null}
+      <Button size="sm" variant="ghost" onClick={() => void untrack(props.project)!.takeTheirs(b.path)}>{c.theirs === null ? t`Kapat` : t`Diskteki sürümü al`}</Button>
       <Button size="sm" variant="primary" onClick={() => void untrack(props.project)!.save(b.path, true).then(() => toast(t`Senin sürümün yazıldı`))}>Benimkini yaz</Button>
     </div>
   }
@@ -50,7 +50,7 @@ export function ConflictBar(props: { b: Buffer; project: () => Project | null; o
 /** Opens a folder of the computer as the project (File System Access; asks first). */
 export async function openLocal(o: { leaveOk: () => Promise<boolean>; use: (origin: ProjectOrigin, label: string) => Promise<void>; error: (msg: string) => void }): Promise<void> {
   if (!canPickFolder()) { o.error(t`Bu tarayıcı bilgisayarındaki klasörleri açamıyor (Chrome, Edge ya da Opera gerekir). Zip olarak içe aktarabilirsin.`); return }
-  const go = await confirm({ title: "Bilgisayarındaki bir klasörü aç", message: "Tarayıcı bir klasör seçmeni ve MarchIDE'nin o klasörü okuyup yazmasına izin vermeni isteyecek. Yalnız seçtiğin klasöre erişilir; dosyalar hiçbir yere gönderilmez. Başka bir programda yaptığın değişiklikler burada görünür.", ok: "Klasör seç" })
+  const go = await confirm({ title: t`Bilgisayarındaki bir klasörü aç`, message: t`Tarayıcı bir klasör seçmeni ve MarchIDE'nin o klasörü okuyup yazmasına izin vermeni isteyecek. Yalnız seçtiğin klasöre erişilir; dosyalar hiçbir yere gönderilmez. Başka bir programda yaptığın değişiklikler burada görünür.`, ok: t`Klasör seç` })
   if (!go || !(await o.leaveOk())) return
   try {
     const handle = await pickFolder({ id: "march-project", mode: "readwrite" })
@@ -94,7 +94,7 @@ export async function share(p: Project): Promise<void> {
     return
   }
   // other projects travel as a zip: a link would need a server to hold the files
-  const ok = await confirm({ title: "Projeyi paylaş", message: "Bu proje yalnız senin tarayıcında ya da bilgisayarında. Paylaşmak için zip olarak indir ya da Kaynak Denetimi'nden GitHub'a gönder.", ok: "Zip olarak indir" })
+  const ok = await confirm({ title: t`Projeyi paylaş`, message: t`Bu proje yalnız senin tarayıcında ya da bilgisayarında. Paylaşmak için zip olarak indir ya da Kaynak Denetimi'nden GitHub'a gönder.`, ok: t`Zip olarak indir` })
   if (ok) await exportZip(p)
 }
 

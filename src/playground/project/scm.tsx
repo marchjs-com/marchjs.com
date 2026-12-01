@@ -58,7 +58,7 @@ export function installScm(host: ScmHost): () => void {
     try { const a = JSON.parse(localStorage.getItem("sc.git.author") ?? "null") as { name: string; email: string } | null; return a ?? undefined } catch { return undefined }
   }
   const off = registerActivity({
-    id: "scm", label: "Kaynak denetimi (git)", icon: gitBranch, order: 20,
+    id: "scm", label: t`Kaynak denetimi (git)`, icon: gitBranch, order: 20,
     badge: () => repo()?.changes().length || undefined,
     render: (ctx) => {
       const ui = signal<((p: Record<string, unknown>) => unknown) | null>(null), proxy = signal<string | undefined>(undefined)

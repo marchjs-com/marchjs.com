@@ -1,7 +1,7 @@
 // MarchIDE's quick pick: a field and a list in a small dialog (Ctrl+P: the files, Ctrl+Shift+O: the named things of the
 // file in front). Typing narrows the list (a name that starts with it first, then one that holds it); arrows and Enter
 // pick, Escape closes. Built from Dialog, TextInput and OptionList.
-import { signal, effect } from "march";
+import { signal, effect, t } from "march";
 import { Dialog, TextInput, OptionList } from "march/ui";
 import "./quick-pick.css";
 
@@ -32,6 +32,6 @@ export function QuickPick<T>(props: { open: () => boolean; onClose: () => void; 
     <TextInput value={query} placeholder={props.placeholder} ref={(el: HTMLInputElement) => { field = el; queueMicrotask(() => el.focus()) }} />
     {() => (rows().length
       ? <OptionList keysFrom={() => field} active={active} inline check={false} size="sm" label={props.title} options={() => rows().map((it, i) => ({ value: i, label: it.label, hint: it.hint, group: it.group }))} onPick={(i: number) => pick(i)} />
-      : <p class="sc-quick-pick-none">{props.empty ?? "Eşleşen yok."}</p>)}
+      : <p class="sc-quick-pick-none">{props.empty ?? t`Eşleşen yok.`}</p>)}
   </Dialog>
 }

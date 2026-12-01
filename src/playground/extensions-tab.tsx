@@ -2,6 +2,7 @@
 // extension did to the component chosen: props before → after, wrapped callbacks, render, setup), the Properties
 // panel's extension group (its options), and the editor's suggestions for the props extensions add (`<Button tr|` →
 // track). The data comes from the preview runtime's March (its `extensions`), read after every build and props change.
+import { t } from "march";
 import { Badge, Button, CodeView } from "march/ui";
 import type { AppPlugin, LanguageService } from "march/app-ui";
 import type { PlaygroundOption } from "../catalog/spec.ts";
@@ -13,7 +14,7 @@ import { tagAt, valueAt, writtenProps, insertOf, propAt, componentAt, shortType,
 export type { ExtInfo } from "./extensions-info.ts";
 export const NO_EXT: ExtInfo = { list: [], props: {}, traces: [] };
 
-const DID: Record<string, string> = { props: "özellikleri değiştirdi", on: "geri çağrıları sardı", render: "çıktıyı sardı / değiştirdi", setup: "çizimden sonra çalıştı", adds: "özellik ekler" };
+const did = (): Record<string, string> => ({ props: t`özellikleri değiştirdi`, on: t`geri çağrıları sardı`, render: t`çıktıyı sardı / değiştirdi`, setup: t`çizimden sonra çalıştı`, adds: t`özellik ekler` });
 const show = (v: unknown): string => {
   if (typeof v === "function") return "ƒ"
   if (typeof v === "string") return JSON.stringify(v)
@@ -49,36 +50,36 @@ export function ExtensionsPanel(props: { info: () => ExtInfo; selected: () => st
   }
   return <div class="sc-ext-tab">
     <div class="sc-ext-tab-head">
-      <b>{() => `Kayıtlı askılar (${props.info().list.length})`}</b>
+      <b>{() => t`Kayıtlı askılar (${props.info().list.length})`}</b>
       <Button size="sm" variant="ghost" onClick={() => props.refresh()}>Yenile</Button>
     </div>
     {() => (props.info().list.length
       ? <ul class="sc-ext-tab-list">{props.info().list.map((x) => <li>
           <code>{x.name}</code>
-          <span class="m-muted">{x.target === "*" ? "her bileşen" : x.target === "test" ? "test" : x.target}</span>
-          <Badge tone={x.scope === "global" ? "info" : "neutral"}>{x.scope === "global" ? "genel" : "kapsamlı"}</Badge>
-          {x.order ? <Badge tone="neutral">{`sıra ${x.order}`}</Badge> : null}
-          {x.does.map((d) => <span class="sc-ext-tab-chip" title={DID[d] ?? d}>{d}</span>)}
+          <span class="m-muted">{x.target === "*" ? t`her bileşen` : x.target === "test" ? "test" : x.target}</span>
+          <Badge tone={x.scope === "global" ? "info" : "neutral"}>{x.scope === "global" ? t`genel` : t`kapsamlı`}</Badge>
+          {x.order ? <Badge tone="neutral">{t`sıra ${x.order}`}</Badge> : null}
+          {x.does.map((d) => <span class="sc-ext-tab-chip" title={did()[d] ?? d}>{d}</span>)}
           {Object.keys(x.props).map((p) => <span class="sc-ext-tab-prop" title={x.props[p]?.doc ?? ""}>{p}</span>)}
         </li>)}</ul>
       : <div class="sc-ext-tab-empty">
           <span>Önizlemedeki kod henüz bir askı kaydetmedi. Bir dosyada <code>extend()</code> ya da <code>intercept()</code> çağır: kayıtlılar burada, seçili bileşene ne yaptıkları altta görünür.</span>
           <CodeView code={EXAMPLE} lang="tsx" copy label="Örnek askı" />
         </div>)}
-    <div class="sc-ext-tab-head"><b>{() => `Seçili bileşen: ${props.selected() || "—"}`}</b></div>
+    <div class="sc-ext-tab-head"><b>{() => t`Seçili bileşen: ${props.selected() || "—"}`}</b></div>
     {() => {
       const name = props.selected(), info = props.info()
-      const ran = info.traces.filter((t) => t.component === name || t.cell === name && t.component === name)
+      const ran = info.traces.filter((x) => x.component === name || x.cell === name && x.component === name)
       const added = info.props[name] ?? []
       const warn = hiding(name)
       if (!ran.length && !added.length) return <p class="m-muted">Bu bileşene bir askı dokunmadı.</p>
       return <div class="sc-ext-tab-sel">
-        {warn.length ? <p class="sc-ext-tab-warn">{`⚠ Bileşenin kendi özelliğini gizleyen askı özelliği: ${warn.join(", ")}`}</p> : null}
+        {warn.length ? <p class="sc-ext-tab-warn">{t`⚠ Bileşenin kendi özelliğini gizleyen askı özelliği: ${warn.join(", ")}`}</p> : null}
         {added.length ? <p>Eklenen özellikler: {added.flatMap((x) => Object.keys(x.props).map((p) => <span class="sc-ext-tab-prop" title={x.props[p]?.doc ?? ""}>{`${p} (${x.extension})`}</span>))}</p> : null}
-        {ran.map((t, i) => <div class="sc-ext-tab-run">
-          <span class="m-muted">{`${i + 1}. örnek (${t.cell})`}</span>
-          <ol>{t.steps.map((s) => <li>
-            <code>{s.name}</code> <span>{s.did.map((d) => DID[d] ?? d).join(", ")}</span>
+        {ran.map((tr, i) => <div class="sc-ext-tab-run">
+          <span class="m-muted">{t`${i + 1}. örnek (${tr.cell})`}</span>
+          <ol>{tr.steps.map((s) => <li>
+            <code>{s.name}</code> <span>{s.did.map((d) => did()[d] ?? d).join(", ")}</span>
             {changes(s).length ? <table class="sc-ext-tab-diff"><tbody>{changes(s).map(([k, a, b]) => <tr><th>{k}</th><td>{a}</td><td>→</td><td>{b}</td></tr>)}</tbody></table> : null}
           </li>)}</ol>
         </div>)}
@@ -101,7 +102,7 @@ export function extensionSpec(info: ExtInfo, name: string, key: string): { group
   const [, ext, prop] = /^ext:([^:]+):(.+)$/.exec(key) ?? []
   const x = (info.props[name] ?? []).find((e) => e.extension === ext)
   const spec = prop ? x?.props[prop] : undefined
-  return spec ? { group: `Askı: ${ext}`, spec } : null
+  return spec ? { group: t`Askı: ${ext}`, spec } : null
 }
 
 export type { OwnProp }
@@ -131,7 +132,7 @@ export function withExtensionSuggestions(plugin: AppPlugin, info: () => ExtInfo,
           return { from: ctx.caret - v.typed.length, to: ctx.caret, items: iconNameRows(v.prop, v.typed, sets) as never, all: true, open: true }
         }
         const items = (p?.values ?? []).filter((w) => w.toLowerCase().startsWith(v.typed.toLowerCase()))
-          .map((w) => ({ label: w, hint: v.prop, doc: { kind: "değer", signature: `${v.prop}="${w}"`, ...(p?.doc ? { doc: firstSentence(p.doc) } : {}) } }))
+          .map((w) => ({ label: w, hint: v.prop, doc: { kind: t`değer`, signature: `${v.prop}="${w}"`, ...(p?.doc ? { doc: firstSentence(p.doc) } : {}) } }))
         return { from: ctx.caret - v.typed.length, to: ctx.caret, items, all: true, open: true }
       }
       // an icon written by name outside a tag: an object's icon key (`{ icon: "|" }`, `closeIcon: "|"`) or icon("|") of
@@ -169,7 +170,7 @@ export function withExtensionSuggestions(plugin: AppPlugin, info: () => ExtInfo,
           label: p.name, group: p.group ?? "March", hint: p.values?.length ? p.values.slice(0, 4).join(" · ") : shortType(p.type, 28),
           ...insertOf(p), ...(helps(p) ? { again: true } : {}), doc: docOf(p),
         }))
-        if (fits("m:extend")) rows.push({ label: "m:extend", group: "Ortak", hint: "askılar", insert: "m:extend={false}", back: 0, doc: { kind: "property", signature: "m:extend: false | string[]", doc: "Bu örnek askı almaz (false) ya da yalnız adı verilenleri alır." } } as never)
+        if (fits("m:extend")) rows.push({ label: "m:extend", group: "Ortak", hint: t`askılar`, insert: "m:extend={false}", back: 0, doc: { kind: "property", signature: "m:extend: false | string[]", doc: t`Bu örnek askı almaz (false) ya da yalnız adı verilenleri alır.` } } as never)
         const order = (g: string): number => { const i = GROUP_ORDER.indexOf(g); return i < 0 ? GROUP_ORDER.length : i }
         rows.sort((a, b) => order(a.group) - order(b.group))
         return { from: ctx.caret - at.word.length, to: ctx.caret, items: rows as never, all: true, open: true }
@@ -180,9 +181,9 @@ export function withExtensionSuggestions(plugin: AppPlugin, info: () => ExtInfo,
       // the word under the pointer, inside a component's tag: an extension's prop or the component's own
       const at = propAt(q.value, q.at)
       if (at) {
-        for (const x of info().props[at.comp] ?? []) { const spec = x.props[at.name]; if (spec) return { kind: `askı · ${x.extension}`, signature: `${at.name}${spec.type ? `: ${spec.type}` : ""}`, ...(spec.doc ? { doc: spec.doc } : {}) } }
+        for (const x of info().props[at.comp] ?? []) { const spec = x.props[at.name]; if (spec) return { kind: t`askı · ${x.extension}`, signature: `${at.name}${spec.type ? `: ${spec.type}` : ""}`, ...(spec.doc ? { doc: spec.doc } : {}) } }
         const p = own ? (await own(at.comp).catch(() => [] as readonly OwnProp[])).find((x) => x.name === at.name) : undefined
-        if (p) return { ...docOf(p), kind: `${at.comp} · özellik` }
+        if (p) return { ...docOf(p), kind: t`${at.comp} · özellik` }
       }
       // a component's name (its tag, its import): what it is, where it comes from, what it does and its props
       const name = !at ? componentAt(q.value, q.at) : null
@@ -190,7 +191,7 @@ export function withExtensionSuggestions(plugin: AppPlugin, info: () => ExtInfo,
       if (name && c) {
         const props = own ? await own(name).catch(() => [] as readonly OwnProp[]) : []
         return {
-          kind: c.sub ? `bileşen · ${c.sub}` : "bileşen",
+          kind: c.sub ? t`bileşen · ${c.sub}` : t`bileşen`,
           signature: c.sub ? `import { ${name} } from "${c.sub}"` : `<${name} />`,
           ...(c.summary ? { doc: c.summary } : {}),
           ...(props.length ? { list: props.filter((x) => x.name !== "children").map((x) => ({ label: `${x.name}${x.type ? `: ${shortType(x.type)}` : ""}`, ...(x.doc ? { doc: firstSentence(x.doc) } : {}) })) } : {}),

@@ -135,7 +135,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
       <div class="pj-se-boxes">
         <div class="pj-se-field" ref={(el: HTMLElement) => { input = el }}>
           {() => <TextInput value={query} placeholder="Ara" aria-label="Projede ara" invalid={!!error()} />}
-          <span class="pj-se-opts">{toggle("Büyük/küçük harf", caseSense, "Aa")}{toggle("Tam sözcük", word, "ab")}{toggle("Düzenli ifade", regex, ".*")}</span>
+          <span class="pj-se-opts">{toggle(t`Büyük/küçük harf`, caseSense, "Aa")}{toggle(t`Tam sözcük`, word, "ab")}{toggle(t`Düzenli ifade`, regex, ".*")}</span>
         </div>
         {() => (showReplace() ? <div class="pj-se-field">
           <TextInput value={replace} placeholder="Değiştir" aria-label="Yerine yaz" onKeyDown={(e: KeyboardEvent) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void replaceAll() } }} />
@@ -145,7 +145,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
     </div>
     {() => (error() ? <p class="pj-se-err" role="alert">{error()}</p> : null)}
     <div class="pj-se-row pj-se-meta">
-      <button type="button" class="pj-link" on:click={() => showGlobs.set(!showGlobs.peek())}>{() => (showGlobs() ? "Dosya süzgecini gizle" : "Dosya süzgeci…")}</button>
+      <button type="button" class="pj-link" on:click={() => showGlobs.set(!showGlobs.peek())}>{() => (showGlobs() ? t`Dosya süzgecini gizle` : t`Dosya süzgeci…`)}</button>
       {() => (props.scope() !== "/" ? <span class="pj-se-scope"><Badge tone="info">{relative("/", props.scope())}</Badge><IconButton icon={xIcon} size="sm" variant="ghost" label="Bütün projede ara" onClick={() => props.setScope("/")} /></span> : null)}
       <span class="pj-fill" />
       <IconButton icon={refresh} size="sm" variant="ghost" label="Yeniden ara" onClick={() => void run()} />
@@ -170,7 +170,7 @@ export function SearchPanel(props: { project: () => Project | null; open: (path:
               <b>{basename(f.path)}</b><span class="m-muted">{relative("/", dirname(f.path))}</span>
             </button>
             <Badge>{f.hits.length}</Badge>
-            {() => (showReplace() ? <IconButton icon={searchIcon} size="sm" variant="ghost" label={`${basename(f.path)} içinde değiştir`} onClick={() => void replaceIn(f).then(() => run())} /> : null)}
+            {() => (showReplace() ? <IconButton icon={searchIcon} size="sm" variant="ghost" label={t`${basename(f.path)} içinde değiştir`} onClick={() => void replaceIn(f).then(() => run())} /> : null)}
           </div>
           {() => (isClosed() ? null : <ul class="pj-se-hits" role="group">{f.hits.slice(0, 200).map((h) => <li role="treeitem">
             <button type="button" class="pj-se-hitrow" title={`${relative("/", f.path)}:${h.line}:${h.col}`} on:click={() => props.open(f.path, { from: h.from, to: h.to })}>

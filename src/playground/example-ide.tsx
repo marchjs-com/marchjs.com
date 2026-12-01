@@ -44,7 +44,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   const host = signal<HTMLElement | null>(null)
   // the preview frame: the shared preview host (preview-host.tsx), only in this example's pane (never off screen)
   let sheet: CSSStyleSheet | null = null
-  const previewHost = createPreviewHost({ title: `${props.label}: önizleme`, offscreen: false, idle: 0, onReload: () => { sheet = null; void draw() } })
+  const previewHost = createPreviewHost({ title: t`${props.label}: önizleme`, offscreen: false, idle: 0, onReload: () => { sheet = null; void draw() } })
   const loadRuntime = async (el: HTMLElement): Promise<Frame> => {
     previewHost.attach(el)
     const r = await previewHost.runtime(), root = previewHost.root(), win = previewHost.frame()?.contentWindow as (Window & typeof globalThis) | null
@@ -92,7 +92,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
       const text = texts.get(f.name)!
       return { id: ids[i]!, title: f.name, icon: fileText, file: { path: f.name, text, set: (v: string) => text.set(v) } }
     }),
-    { id: pv, title: "Önizleme", icon: monitor, content: () => <AppPreview toolbar={{ theme: true, mode: true, fullscreen: true }} label={`${props.label}: önizleme`}>
+    { id: pv, title: () => t`Önizleme`, icon: monitor, content: () => <AppPreview toolbar={{ theme: true, mode: true, fullscreen: true }} label={t`${props.label}: önizleme`}>
       <div class="ex-host" ref={(el: HTMLElement) => host.set(el)} />
       {() => { const s = status(); return s ? <p class={s.error ? "ex-status is-error" : "ex-status"} role={s.error ? "alert" : "status"}>{s.text}</p> : null }}
     </AppPreview> },
@@ -103,7 +103,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
   // first file's text): a page with several examples opens without drawing their workspaces at once
   const live = signal(false)
   const placeholder = <div class="ex-ph" aria-hidden="true">
-    <div class="ex-ph-pv"><span>Önizleme</span></div>
+    <div class="ex-ph-pv"><span>{() => t`Önizleme`}</span></div>
     <div class="ex-ph-code">
       <div class="ex-ph-tabs">{props.files.map((f) => <span>{f.name}</span>)}</div>
       <pre>{props.files[0]?.code ?? ""}</pre>

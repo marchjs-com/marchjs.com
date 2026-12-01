@@ -3,6 +3,7 @@
 // icon={…}, sx's keys and values in sx={{ … }}, the components, their props and values in m:parts={{ … }}, a handler in
 // on:click={…}, the file's signals and functions in any other prop. extensions-tab.tsx (withExtensionSuggestions) uses
 // them; the data (props of a component, icons, components, the sx table) comes in from the IDE.
+import { t } from "march";
 import type { OwnProp } from "./prop-suggest.ts";
 
 /** An object (or call / array) the caret is in, inside a prop's braces. `key`: the key whose value is being written
@@ -102,9 +103,9 @@ export function iconRows(prop: string, typed: string, value: string, march: read
   const mine = importedFrom(value, (m) => m === "march/icons" || m.startsWith("march/icons/")).filter((n) => n !== "defineIcon" && n !== "Icon")
   const taken = new Set([...mine, ...march])
   const rows: HelperRow[] = [
-    ...mine.filter(ok).map((n): HelperRow => ({ label: n, group: "Bu dosyada", hint: "içe aktarıldı", doc: { kind: "simge", signature: `${prop}={${n}}` } })),
+    ...mine.filter(ok).map((n): HelperRow => ({ label: n, group: t`Bu dosyada`, hint: t`içe aktarıldı`, doc: { kind: t`simge`, signature: `${prop}={${n}}` } })),
     ...march.filter((n) => !mine.includes(n) && ok(n)).map((n): HelperRow => ({ label: n, group: "March", hint: "march/icons", head: `import { ${n} } from "march/icons"`,
-      doc: { kind: "simge", signature: `import { ${n} } from "march/icons"`, doc: "Seçince içe aktarma satırına eklenir." } })),
+      doc: { kind: t`simge`, signature: `import { ${n} } from "march/icons"`, doc: t`Seçince içe aktarma satırına eklenir.` } })),
   ]
   for (const pk of packs) {
     const from = `march/icons/${pk.id}`, prefix = pk.id.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
@@ -115,12 +116,12 @@ export function iconRows(prop: string, typed: string, value: string, march: read
       if (mine.includes(local)) continue
       const spec = local === exp ? exp : `${exp} as ${local}`
       rows.push({ label: exp, group: pk.label, hint: from, ...(local !== exp ? { insert: local } : {}), head: `import { ${spec} } from "${from}"`,
-        doc: { kind: `simge · ${pk.label}`, signature: `import { ${spec} } from "${from}"`, doc: "Seçince içe aktarma satırına eklenir." } })
+        doc: { kind: t`simge · ${pk.label}`, signature: `import { ${spec} } from "${from}"`, doc: t`Seçince içe aktarma satırına eklenir.` } })
       if (++n >= PACK_ROWS) break
     }
   }
-  if (ok("defineIcon")) rows.push({ label: "defineIcon", group: "Kendi ikonun", hint: "(ad, yollar)", insert: `defineIcon("ikon", ["M4 12h16"])`, back: 3, head: `import { defineIcon } from "march/icons"`,
-    doc: { kind: "işlev", signature: "defineIcon(name: string, d: string[], fill?: boolean): IconDef", doc: "24×24 ızgarada SVG yollarından bir simge tanımlar." } })
+  if (ok("defineIcon")) rows.push({ label: "defineIcon", group: t`Kendi ikonun`, hint: t`(ad, yollar)`, insert: `defineIcon("ikon", ["M4 12h16"])`, back: 3, head: `import { defineIcon } from "march/icons"`,
+    doc: { kind: t`işlev`, signature: "defineIcon(name: string, d: string[], fill?: boolean): IconDef", doc: t`24×24 ızgarada SVG yollarından bir simge tanımlar.` } })
   return rows
 }
 
@@ -131,19 +132,19 @@ export interface IconNames { id: string; label: string; names: readonly string[]
  * narrowing as it is typed; "lucide:" narrows to Lucide). The compiler turns the name into an import of that one icon.
  */
 export function iconNameRows(prop: string, typed: string, sets: readonly IconNames[]): HelperRow[] {
-  const t = typed.toLowerCase(), colon = t.indexOf(":")
+  const q = typed.toLowerCase(), colon = q.indexOf(":")
   const rows: HelperRow[] = []
   for (const s of sets) {
     const march = s.id === "march"
-    if (colon >= 0 && !march && !s.id.startsWith(t.slice(0, colon))) continue
-    if (colon >= 0 && march && t.slice(0, colon) !== "march") continue
-    const want = colon >= 0 ? t.slice(colon + 1) : t
+    if (colon >= 0 && !march && !s.id.startsWith(q.slice(0, colon))) continue
+    if (colon >= 0 && march && q.slice(0, colon) !== "march") continue
+    const want = colon >= 0 ? q.slice(colon + 1) : q
     let n = 0
     for (const name of s.names) {
       if (!name.includes(want)) continue
       const label = march ? name : `${s.id}:${name}`
       rows.push({ label, group: s.label, hint: march ? "march/icons" : `march/icons/${s.id}`,
-        doc: { kind: `simge · ${s.label}`, signature: `${prop}="${label}"`, doc: "Derleyici bu adı yalnız bu ikonun içe aktarımına çevirir: pakete yalnız kullanılan ikon girer." } })
+        doc: { kind: t`simge · ${s.label}`, signature: `${prop}="${label}"`, doc: t`Derleyici bu adı yalnız bu ikonun içe aktarımına çevirir: pakete yalnız kullanılan ikon girer.` } })
       if (!march && ++n >= PACK_ROWS) break
     }
   }
@@ -181,11 +182,11 @@ export function fileNames(value: string): { signals: string[]; fns: string[] } {
 const fit = (typed: string) => (label: string): boolean => label.toLowerCase().includes(typed.toLowerCase())
 const isEvent = (name: string, type?: string): boolean => /^on[A-Z]|^on:/.test(name) || /=>/.test(type ?? "") && !/^(render|children)/.test(name)
 const isBool = (p: OwnProp | undefined): boolean => !!p && (p.write === "bare" || /^\s*(MaybeFn<)?\s*boolean/.test(p.type ?? ""))
-const valueRows = (p: OwnProp | undefined, typed: string, quoted: boolean, group = "Değerler"): HelperRow[] => {
+const valueRows = (p: OwnProp | undefined, typed: string, quoted: boolean, group = t`Değerler`): HelperRow[] => {
   if (!p) return []
   const words = p.values ?? []
-  if (quoted) return words.filter(fit(typed)).map((w) => ({ label: w, group, hint: p.name, doc: { kind: "değer", signature: `${p.name}: "${w}"` } }))
-  if (words.length) return words.filter(fit(typed)).map((w) => ({ label: w, group, hint: p.name, insert: `"${w}"`, doc: { kind: "değer", signature: `${p.name}: "${w}"` } }))
+  if (quoted) return words.filter(fit(typed)).map((w) => ({ label: w, group, hint: p.name, doc: { kind: t`değer`, signature: `${p.name}: "${w}"` } }))
+  if (words.length) return words.filter(fit(typed)).map((w) => ({ label: w, group, hint: p.name, insert: `"${w}"`, doc: { kind: t`değer`, signature: `${p.name}: "${w}"` } }))
   if (isBool(p)) return ["true", "false"].filter(fit(typed)).map((w) => ({ label: w, group, hint: "boolean" }))
   return []
 }
@@ -220,11 +221,11 @@ export async function codeRows(place: Extract<TagPlace, { at: "code" }>, value: 
       if (!top.expectKey) return null
       const mine = importedFrom(value, (m) => m.startsWith("march")).filter((n) => /^[A-Z]/.test(n))
       const all = data.components ? await data.components().catch(() => [] as readonly string[]) : []
-      const row = (n: string, group: string): HelperRow => ({ label: n, group, hint: "bileşen", insert: `${n}: {  }`, back: 2, again: true,
+      const row = (n: string, group: string): HelperRow => ({ label: n, group, hint: t`bileşen`, insert: `${n}: {  }`, back: 2, again: true,
         ...(mine.includes(n) ? {} : { head: `import { ${n} } from "march/ui"` }),
-        doc: { kind: "m:parts", signature: `${n}: { özellik: değer }`, doc: `İçeride çizilen her ${n} bu özellikleri alır.` } })
+        doc: { kind: "m:parts", signature: `${n}: { özellik: değer }`, doc: t`İçeride çizilen her ${n} bu özellikleri alır.` } })
       return [...mine.filter((n) => !top.keys.includes(n) && ok(n)).map((n) => row(n, "Bu dosyada")),
-        ...all.filter((n) => !mine.includes(n) && !top.keys.includes(n) && ok(n)).map((n) => row(n, "March bileşenleri"))]
+        ...all.filter((n) => !mine.includes(n) && !top.keys.includes(n) && ok(n)).map((n) => row(n, t`March bileşenleri`))]
     }
     if (depth === 2) {
       const part = frames[1]!.key
@@ -232,7 +233,7 @@ export async function codeRows(place: Extract<TagPlace, { at: "code" }>, value: 
       if (top.expectKey) return list.filter((x) => !top.keys.includes(x.name) && /^[\w$]+$/.test(x.name) && !isEvent(x.name, x.type) && ok(x.name)).map((x) => ({
         label: x.name, group: x.group ?? "March", hint: x.values?.length ? x.values.slice(0, 4).join(" · ") : x.type ?? "",
         insert: x.values?.length ? `${x.name}: ""` : `${x.name}: `, back: x.values?.length ? 1 : 0, again: !!(x.values?.length || isBool(x)),
-        doc: { kind: `${part} · özellik`, signature: `${x.name}${x.type ? `: ${x.type}` : ""}`, ...(x.doc ? { doc: x.doc } : {}) },
+        doc: { kind: t`${part} · özellik`, signature: `${x.name}${x.type ? `: ${x.type}` : ""}`, ...(x.doc ? { doc: x.doc } : {}) },
       }))
       return valueRows(list.find((x) => x.name === top.key), typed, quoted, `${part} · ${top.key}`)
     }
@@ -245,20 +246,20 @@ export async function codeRows(place: Extract<TagPlace, { at: "code" }>, value: 
   const { signals, fns } = fileNames(value)
   const rows: HelperRow[] = []
   if (prop === "sx" || prop === "m:parts" || prop === "style")
-    rows.push({ label: "{ … }", group: "Yaz", hint: "nesne", insert: "{  }", back: 2, again: prop !== "style", doc: { kind: "nesne", signature: `${prop}={{ … }}` } })
-  if (prop === "ref") rows.push({ label: "(el) => …", group: "Yaz", hint: "öğeyi al", insert: "(el) => {  }", back: 2, doc: { kind: "işlev", signature: "ref={(el) => { … }}", doc: "Çizilen öğe gelir." } })
-  if (prop === "m:extend") rows.push({ label: "false", group: "Yaz", hint: "askı yok" }, { label: `["…"]`, group: "Yaz", hint: "yalnız bunlar", insert: `[""]`, back: 2 })
+    rows.push({ label: "{ … }", group: t`Yaz`, hint: t`nesne`, insert: "{  }", back: 2, again: prop !== "style", doc: { kind: t`nesne`, signature: `${prop}={{ … }}` } })
+  if (prop === "ref") rows.push({ label: "(el) => …", group: t`Yaz`, hint: t`öğeyi al`, insert: "(el) => {  }", back: 2, doc: { kind: t`işlev`, signature: "ref={(el) => { … }}", doc: t`Çizilen öğe gelir.` } })
+  if (prop === "m:extend") rows.push({ label: "false", group: t`Yaz`, hint: t`askı yok` }, { label: `["…"]`, group: t`Yaz`, hint: t`yalnız bunlar`, insert: `[""]`, back: 2 })
   if (isEvent(prop, p?.type)) {
-    rows.push({ label: "() => …", group: "Yaz", hint: "işleyici", insert: "() => {  }", back: 2, doc: { kind: "işlev", signature: `${prop}={() => { … }}` } },
-      { label: "(e) => …", group: "Yaz", hint: "olayla", insert: "(e) => {  }", back: 2, doc: { kind: "işlev", signature: `${prop}={(e) => { … }}` } })
-    for (const s of signals) if (ok(s)) rows.push({ label: `() => ${s} = !${s}`, group: "Bu dosyada", hint: "aç / kapa", insert: `() => ${s} = !${s}` })
-    for (const f of fns) if (ok(f)) rows.push({ label: f, group: "Bu dosyada", hint: "işlev" })
-    return rows.filter((r) => r.group !== "Yaz" || !typed)
+    rows.push({ label: "() => …", group: t`Yaz`, hint: t`işleyici`, insert: "() => {  }", back: 2, doc: { kind: t`işlev`, signature: `${prop}={() => { … }}` } },
+      { label: "(e) => …", group: t`Yaz`, hint: t`olayla`, insert: "(e) => {  }", back: 2, doc: { kind: t`işlev`, signature: `${prop}={(e) => { … }}` } })
+    for (const s of signals) if (ok(s)) rows.push({ label: `() => ${s} = !${s}`, group: t`Bu dosyada`, hint: t`aç / kapa`, insert: `() => ${s} = !${s}` })
+    for (const f of fns) if (ok(f)) rows.push({ label: f, group: t`Bu dosyada`, hint: t`işlev` })
+    return rows.filter((r) => r.group !== t`Yaz` || !typed)
   }
   if (rows.length) return rows.filter((r) => !typed || ok(r.label))
   // any other prop: its values, then the file's signals (a live value) and names
-  const vals = valueRows(p, typed, false, "Değerler")
-  const live = signals.filter(ok).map((s): HelperRow => ({ label: s, group: "Bu dosyada", hint: "sinyal (canlı)" }))
+  const vals = valueRows(p, typed, false, t`Değerler`)
+  const live = signals.filter(ok).map((s): HelperRow => ({ label: s, group: t`Bu dosyada`, hint: t`sinyal (canlı)` }))
   if (vals.length || live.length) return [...vals, ...live]
   return null
 }

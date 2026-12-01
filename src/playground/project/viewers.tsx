@@ -3,7 +3,7 @@
 // PDF (opened in a tab of its own: the IDE's CSP keeps blob frames out), Markdown (write / preview / side by side, the
 // text stays the file's: Ctrl+S saves it), and a hex view for any other binary file (offset, bytes, text; 4 KB pages).
 // The views only: which file opens in which is file-types.tsx (the plugin, at start); these load on first use (late.tsx).
-import { signal, computed, effect, onCleanup, untrack } from "march"
+import { signal, computed, effect, onCleanup, untrack, t } from "march"
 import { IconButton, Segmented, Button, Empty } from "march/ui"
 import { Markdown } from "march/forms"
 import { Icon, minus, plus, maximize, externalLink, download as downloadIcon, image as imageIcon } from "march/icons"
@@ -26,7 +26,7 @@ const save = (url: string, name: string): void => { const a = document.createEle
 function ImageView(props: { file: AppFile; read: () => Promise<Uint8Array> }) {
   const { url, err } = blobUrl(props.read, props.file.path)
   const zoom = signal<number | "fit">("fit"), size = signal<[number, number] | null>(null)
-  const label = computed(() => (zoom() === "fit" ? "Sığdır" : `%${Math.round((zoom() as number) * 100)}`))
+  const label = computed(() => (zoom() === "fit" ? t`Sığdır` : `%${Math.round((zoom() as number) * 100)}`))
   const step = (d: number): void => { const z = untrack(zoom), now = z === "fit" ? 1 : z; zoom.set(Math.min(8, Math.max(0.1, +(now * (d > 0 ? 1.25 : 0.8)).toFixed(3)))) }
   return <div class="pj-viewer pj-img">
     <div class="pj-viewer-bar">
@@ -65,7 +65,7 @@ function PdfView(props: { file: AppFile; read: () => Promise<Uint8Array> }) {
   return <div class="pj-viewer pj-pdf">
     <Empty title={basename(props.file.path)} icon={externalLink}
       action={<><Button size="sm" icon={externalLink} disabled={() => !url()} onClick={() => window.open(url()!, "_blank", "noopener")}>Yeni sekmede aç</Button><Button size="sm" variant="ghost" icon={downloadIcon} disabled={() => !url()} onClick={() => save(url()!, basename(props.file.path))}>İndir</Button></>}>
-      {() => (err() || "PDF tarayıcının kendi görüntüleyicisinde açılır.")}
+      {() => (err() || t`PDF tarayıcının kendi görüntüleyicisinde açılır.`)}
     </Empty>
   </div>
 }
@@ -73,7 +73,7 @@ function MarkdownView(props: { file: AppFile; edit: (file: AppFile) => unknown }
   const mode = signal<"code" | "preview" | "split">("split")
   return <div class="pj-viewer pj-md">
     <div class="pj-viewer-bar">
-      <Segmented size="sm" value={mode} aria-label="Markdown görünümü" options={[{ value: "code", label: "Kod" }, { value: "split", label: "Yan yana" }, { value: "preview", label: "Önizleme" }]} />
+      <Segmented size="sm" value={mode} aria-label="Markdown görünümü" options={[{ value: "code", label: t`Kod` }, { value: "split", label: t`Yan yana` }, { value: "preview", label: t`Önizleme` }]} />
     </div>
     <div class={() => `pj-md-body is-${mode()}`}>
       <div class="pj-md-code">{props.edit(props.file)}</div>

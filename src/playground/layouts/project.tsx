@@ -104,7 +104,7 @@ let lastCode = ""
 /** The last bundle drawn (the design view's canvas runs the same). */
 const builtCode = signal("")
 const host = createPreviewHost({
-  title: "Uygulama önizlemesi", allow: "microphone; camera; clipboard-write", idle: 0,
+  title: t`Uygulama önizlemesi`, allow: "microphone; camera; clipboard-write", idle: 0,
   onReady: (r) => r.onConsole(ideConsole.show),
   onReload: () => { if (lastCode) void draw(lastCode) },
 })
@@ -225,7 +225,7 @@ const closeNow = async (path: string): Promise<boolean> => {
     // three answers: save, don't save, or keep the tab (Vazgeç, Esc, ×): dismissing never throws the edits away
     // (the call apart from its await: March's compiler before 0.3.1 awaited only the callee of `await f<T>(…)`)
     const asked = openDialog<"save" | "discard" | "cancel">(() => <p class="m-dialog-msg">Kaydetmezsen değişiklikler gider.</p>, {
-      size: "sm", role: "alertdialog", title: `${basename(path)} kaydedilsin mi?`, dismissValue: "cancel",
+      size: "sm", role: "alertdialog", title: t`${basename(path)} kaydedilsin mi?`, dismissValue: "cancel",
       footer: (close) => [
         <Button variant="ghost" onClick={() => close("cancel")}>Vazgeç</Button>,
         <Button variant="secondary" onClick={() => close("discard")}>Kaydetme</Button>,
@@ -317,7 +317,7 @@ const openDiff: ProjectContext["openDiff"] = (o) => {
 const searchScope = signal("/")
 const searchFocus = signal(0)
 const pickFiles = signal(false)
-const fileItems = (): PickItem<string>[] => (project()?.paths() ?? []).filter((e) => !e.dir).map((e) => ({ label: basename(e.path), hint: relative("/", dirname(e.path)) || "kök", value: e.path }))
+const fileItems = (): PickItem<string>[] => (project()?.paths() ?? []).filter((e) => !e.dir).map((e) => ({ label: basename(e.path), hint: relative("/", dirname(e.path)) || t`kök`, value: e.path }))
 const symbolItems = signal<PickItem<{ from: number; to: number }>[] | null>(null)
 const outline = signal<{ name: string; kind: string; depth: number; from: number; line: number; range: { from: number; to: number } }[]>([])
 const readOutline = async (): Promise<void> => {
@@ -329,10 +329,10 @@ const readOutline = async (): Promise<void> => {
   // the name itself is selected (text.ts › nameRange): an unnamed `export default` starts at its keyword
   outline.set(list.map((x) => ({ name: x.name, kind: x.kind, depth: x.depth, from: x.from, line: lineColOf(text, x.from).line, range: nameRange(text, x.from, x.name, x.to) })))
 }
-const KIND_TR: Record<string, string> = { function: "işlev", "local function": "işlev", const: "sabit", let: "değişken", var: "değişken", class: "sınıf", method: "metot", property: "özellik", interface: "arayüz", type: "tür", alias: "tür", enum: "enum", module: "modül" }
+const kindTr = (): Record<string, string> => ({ function: t`işlev`, "local function": t`işlev`, const: t`sabit`, let: t`değişken`, var: t`değişken`, class: t`sınıf`, method: t`metot`, property: t`özellik`, interface: t`arayüz`, type: t`tür`, alias: t`tür`, enum: "enum", module: t`modül` })
 const openSymbols = async (): Promise<void> => {
   await readOutline()
-  symbolItems.set(untrack(outline).map((x) => ({ label: `${"  ".repeat(x.depth)}${x.name}`, hint: `${KIND_TR[x.kind] ?? x.kind} · ${x.line}`, value: x.range })))
+  symbolItems.set(untrack(outline).map((x) => ({ label: `${"  ".repeat(x.depth)}${x.name}`, hint: `${kindTr()[x.kind] ?? x.kind} · ${x.line}`, value: x.range })))
 }
 
 // ------------------------------------------------------------------------------------------------- status
@@ -388,8 +388,8 @@ const tabCommands = definePlugin({
     c.command({ id: "project.closeAll", title: () => t`Bütün sekmeleri kapat`, run: () => void (async () => { for (const t of [...open.peek()]) if (!t.pinned && !(await closeTab(t.path))) break })() })
     c.command({ id: "project.reveal", title: () => t`Açık dosyayı gezginde göster`, run: () => { follow.set(true); dock?.open("explorer") } })
     c.command({ id: "project.revert", title: () => t`Dosyayı kaydedilmiş haline döndür`, run: () => { const a = cur(); if (a) untrack(project)?.revert(a) } })
-    c.command({ id: "project.compareSaved", title: () => t`Kaydedilmiş hali ile karşılaştır`, run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; if (a && b) openDiff({ title: `${basename(a)}: kaydedilmiş ↔ şimdiki`, left: { path: a, text: untrack(b.saved) }, right: { path: a, text: untrack(b.text) } }) } })
-    c.command({ id: "project.compareExample", title: () => t`Örneğin aslı ile karşılaştır`, run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; const o = a ? originals.get(a) : undefined; if (!a || !b) return; if (o === undefined) { toast(t`Bu dosya örnekte yok (sonradan eklendi)`); return } openDiff({ title: `${basename(a)}: örnek ↔ seninki`, left: { path: a, text: o }, right: { path: a, text: untrack(b.text) } }) } })
+    c.command({ id: "project.compareSaved", title: () => t`Kaydedilmiş hali ile karşılaştır`, run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; if (a && b) openDiff({ title: t`${basename(a)}: kaydedilmiş ↔ şimdiki`, left: { path: a, text: untrack(b.saved) }, right: { path: a, text: untrack(b.text) } }) } })
+    c.command({ id: "project.compareExample", title: () => t`Örneğin aslı ile karşılaştır`, run: () => { const a = cur(), b = a ? untrack(project)?.buffers.get(a) : null; const o = a ? originals.get(a) : undefined; if (!a || !b) return; if (o === undefined) { toast(t`Bu dosya örnekte yok (sonradan eklendi)`); return } openDiff({ title: t`${basename(a)}: örnek ↔ seninki`, left: { path: a, text: o }, right: { path: a, text: untrack(b.text) } }) } })
     c.command({ id: "project.changes", title: () => t`Örneğe göre değişen dosyalar`, run: () => void late().then(async (m) => { const p = untrack(project); if (!p || p.origin !== "example") { toast(t`Bu bir örnek proje değil`); return } print(`[${stamp()}] ${await m.changesFrom(p, originals)}`, "info"); dock?.open("output") }) })
     c.command({ id: "project.new", title: () => t`Yeni proje…`, run: () => void newProject() })
     c.command({ id: "project.openFolder", title: () => t`Bilgisayardan klasör aç…`, run: () => void openLocal() })
@@ -397,7 +397,7 @@ const tabCommands = definePlugin({
     c.command({ id: "project.exportZip", title: () => t`Projeyi zip olarak indir`, run: () => void exportZip() })
   },
 })
-const originLabel = (k: Project["origin"]): string => ({ example: "örnek · bu tarayıcıda", browser: "bu tarayıcıda", local: "bilgisayarındaki klasör", zip: "zip", new: "yeni" } as Record<string, string>)[k] ?? k
+const originLabel = (k: Project["origin"]): string => ({ example: t`örnek · bu tarayıcıda`, browser: t`bu tarayıcıda`, local: t`bilgisayarındaki klasör`, zip: "zip", new: t`yeni` } as Record<string, string>)[k] ?? k
 /** Asks about unsaved edits before leaving the project. */
 const leaveOk = async (): Promise<boolean> => {
   const p = untrack(project)
@@ -420,7 +420,7 @@ const importZip = (): void => {
   input.click()
 }
 const newProject = async (): Promise<void> => {
-  const name = await prompt({ title: "Yeni proje", label: "Proje adı", value: "Yeni proje", validate: (v) => (v.trim() ? null : "Bir ad yaz") })
+  const name = await prompt({ title: t`Yeni proje`, label: t`Proje adı`, value: "Yeni proje", validate: (v) => (v.trim() ? null : t`Bir ad yaz`) })
   if (!name || !(await leaveOk())) return
   await useProject({ kind: "new", name: name.trim(), files: starter(name.trim()) }, name)
 }
@@ -430,13 +430,13 @@ const share = async (): Promise<void> => { const p = untrack(project); if (p) aw
 const projectMenu = (): MenuItem[] => {
   const recents = readRecents().filter((r) => r.kind !== "example" && r.key !== untrack(project)?.key)
   return [
-    { label: "Yeni proje…", icon: plus, onSelect: () => void newProject() },
-    { label: "Bilgisayardan klasör aç…", icon: folder, onSelect: () => void openLocal() },
-    { label: "Zip içe aktar…", icon: upload, onSelect: importZip },
+    { label: t`Yeni proje…`, icon: plus, onSelect: () => void newProject() },
+    { label: t`Bilgisayardan klasör aç…`, icon: folder, onSelect: () => void openLocal() },
+    { label: t`Zip içe aktar…`, icon: upload, onSelect: importZip },
     "-",
-    { label: "Zip olarak indir", icon: download, onSelect: () => void exportZip() },
-    { label: "Paylaş…", icon: link, onSelect: () => void share() },
-    ...(untrack(project)?.reset ? [{ label: "Örneğin aslına dön…", icon: rotateCcw, onSelect: () => void resetExample() } as MenuItem] : []),
+    { label: t`Zip olarak indir`, icon: download, onSelect: () => void exportZip() },
+    { label: t`Paylaş…`, icon: link, onSelect: () => void share() },
+    ...(untrack(project)?.reset ? [{ label: t`Örneğin aslına dön…`, icon: rotateCcw, onSelect: () => void resetExample() } as MenuItem] : []),
     ...(recents.length ? ["-" as const, ...recents.slice(0, 8).map((r): MenuItem => ({ label: r.title, icon: r.kind === "local" ? hardDrive : database, onSelect: () => void openRecent(r) }))] : []),
   ]
 }
@@ -496,9 +496,9 @@ const explorer = () => <Explorer follow={follow} setFollow={(v) => follow.set(v)
   starter: (path) => editors.starter(path),
 }} />
 // the outline panel's list comes with the late panels (late-tools.tsx)
-const outlinePanel = lateView((m) => h(m.OutlinePanel as never, { items: outline, kinds: KIND_TR, Empty, pick: (range: { from: number; to: number }) => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: range }); dock?.open(panelId(p)) } } } as never))
+const outlinePanel = lateView((m) => h(m.OutlinePanel as never, { items: outline, kinds: kindTr(), Empty, pick: (range: { from: number; to: number }) => { const p = active(); if (p) { goTo.set({ ...goTo.peek(), [p]: range }); dock?.open(panelId(p)) } } } as never))
 const previewTheme = signal(""), previewMode = signal<"system" | "light" | "dark">("system")
-const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={() => langsSig()?.languageList() ?? [{ value: "", label: "Varsayılan Dil" }]}
+const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope} theme={previewTheme} mode={previewMode} language={previewLang} languages={() => langsSig()?.languageList() ?? [{ value: "", label: t`Varsayılan Dil` }]}
   tools={<>
     <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
     <IconButton icon={zap} size="sm" variant={() => (autoRun() ? "secondary" : "ghost")} pressed={autoRun} label="Kaydedince çalıştır" onClick={() => autoRun.set(!autoRun.peek())} />
@@ -506,7 +506,7 @@ const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope}
     <CaptureTools host={host} name={() => untrack(project)?.manifest()?.name ?? "proje"} say={(text, tone) => print(`[${stamp()}] ${text}`, tone)} />
   </>}>
   <div class="sc-pv-host pj-pv-host" m:no-select ref={(box: HTMLElement) => host.attach(box)}>
-    {() => (drawn() ? null : <div class="sc-playground-empty sc-pv-wait"><b>Önizleme</b><span>{() => (opening() ? "Proje açılıyor…" : building() ? "Derleniyor…" : "Kaydedince burada çalışır")}</span></div>)}
+    {() => (drawn() ? null : <div class="sc-playground-empty sc-pv-wait"><b>Önizleme</b><span>{() => (opening() ? t`Proje açılıyor…` : building() ? t`Derleniyor…` : t`Kaydedince burada çalışır`)}</span></div>)}
   </div>
   {runErrors.Box}
 </AppPreview>
@@ -514,7 +514,7 @@ const preview = () => <AppPreview toolbar={PREVIEW_TOOLBAR} scope={previewScope}
 let shell: ReturnType<Awaited<ReturnType<typeof late>>["projectShell"]> | null = null
 const terminalPanel = lateView((m) => {
   shell ??= m.projectShell({ project: () => project(), open: (path) => void openFile(path), build: () => buildNow(), problems: () => allProblems() })
-  return <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={["MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)"]} />
+  return <Terminal scheme="dark" height="100%" class="sc-console" label="Proje terminali" commands={shell.commands} prompt={shell.prompt} persist="march-project" welcome={[t`MarchIDE proje terminali: ls, cd, cat, tree, find, grep, mkdir, touch, mv, cp, rm, open, build, zip, problems… (help)`]} />
 })
 // the Console's tools (preview-host.tsx › ConsoleTools, as in layout: component): Debug / Release, the last build's
 // languages over the output, its files
@@ -592,17 +592,17 @@ const ai = aiPlugin({ context: aiContext, apply: aiApply, open: (id) => dock?.op
   reference: async (text) => [await (await late()).aiReference(text), await aiProject(text)].filter(Boolean).join("\n\n") })
 
 const BASE: AppPanel[] = [
-  { id: "explorer", title: "Gezgin", icon: filesIcon, content: explorer, min: [180, 120] },
-  { id: "search", title: "Ara", icon: searchIcon, content: lateView((m) => h(m.SearchPanel, { project: () => project(), scope: () => searchScope(), setScope: (d: string) => searchScope.set(d), focusToken: () => searchFocus(), open: (path: string, range?: { from: number; to: number }) => void openFile(path, { range }) } as never)) },
-  { id: "outline", title: "Ana hat", icon: listIcon, content: outlinePanel },
-  { id: "preview", title: "Önizleme", icon: monitor, content: preview },
-  { id: "problems", title: "Problemler", icon: alertTriangle, badge: () => allProblems().length || null, content: lateView((m) => h(m.ProblemsPanel, { problems: () => allProblems(), onPick: (p: IdeProblem) => void openFile(p.file, { range: { from: p.from, to: p.to } }) })) },
-  { id: "output", title: "Çıktı", icon: fileText, content: outputPanel },
-  { id: "terminal", title: "Terminal", icon: terminalIcon, content: terminalPanel },
+  { id: "explorer", title: () => t`Gezgin`, icon: filesIcon, content: explorer, min: [180, 120] },
+  { id: "search", title: () => t`Ara`, icon: searchIcon, content: lateView((m) => h(m.SearchPanel, { project: () => project(), scope: () => searchScope(), setScope: (d: string) => searchScope.set(d), focusToken: () => searchFocus(), open: (path: string, range?: { from: number; to: number }) => void openFile(path, { range }) } as never)) },
+  { id: "outline", title: () => t`Ana hat`, icon: listIcon, content: outlinePanel },
+  { id: "preview", title: () => t`Önizleme`, icon: monitor, content: preview },
+  { id: "problems", title: () => t`Problemler`, icon: alertTriangle, badge: () => allProblems().length || null, content: lateView((m) => h(m.ProblemsPanel, { problems: () => allProblems(), onPick: (p: IdeProblem) => void openFile(p.file, { range: { from: p.from, to: p.to } }) })) },
+  { id: "output", title: () => t`Çıktı`, icon: fileText, content: outputPanel },
+  { id: "terminal", title: () => t`Terminal`, icon: terminalIcon, content: terminalPanel },
   // lang.json: the project's languages (the default texts of the last build, the languages in lang/, the AI's)
-  { id: "langs", title: "Diller", icon: globe, place: { near: "output" } as never, content: lateView((m) => langsOf(m).Panel()) },
+  { id: "langs", title: () => t`Diller`, icon: globe, place: { near: "output" } as never, content: lateView((m) => langsOf(m).Panel()) },
   // march.project.json › dependencies: npm packages (ESM from jsDelivr, bundled into the app)
-  { id: "packages", title: "Paketler", icon: packageBox, place: { near: "output" } as never, content: lateView((m) => packagesOf(m).Panel()) },
+  { id: "packages", title: () => t`Paketler`, icon: packageBox, place: { near: "output" } as never, content: lateView((m) => packagesOf(m).Panel()) },
 ]
 const tabPanels = computed((): AppPanel[] => {
   const p = project()
@@ -633,11 +633,11 @@ const SIDE = ["explorer", "search", "outline"]
 const LEFT = (w: number, o: { collapsed?: boolean } = {}) => [w, col([0.55, tabs(SIDE, o)], [0.45, tabs(["act:scm"], o)])] as [number, ReturnType<typeof col>]
 const PRESETS: Record<string, Preset> = {
   main: {
-    title: "Proje",
+    get title() { return t`Proje` },
     tree: () => row(LEFT(0.19), [0.41, tabs(BOTTOM, { active: "output" })], [0.4, tabs(["preview"])]),
   },
-  code: { title: "Yalnız kod", tree: () => row(LEFT(0.2), [0.8, tabs(BOTTOM, { active: "output" })]) },
-  preview: { title: "Önizleme büyük", tree: () => row(LEFT(0.16, { collapsed: true }), [0.34, tabs(BOTTOM, { active: "output" })], [0.5, tabs(["preview"])]) },
+  code: { get title() { return t`Yalnız kod` }, tree: () => row(LEFT(0.2), [0.8, tabs(BOTTOM, { active: "output" })]) },
+  preview: { get title() { return t`Önizleme büyük` }, tree: () => row(LEFT(0.16, { collapsed: true }), [0.34, tabs(BOTTOM, { active: "output" })], [0.5, tabs(["preview"])]) },
 }
 /** Where an editor tab goes the first time: beside the first editor already open, else above the Output group. */
 const editorPlace = (first: string | null): never => (first ? { near: first } : { near: "output", zone: "top", size: 0.75 }) as never
@@ -759,20 +759,20 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     editors.plugin,
     editors.preview,
   ]
-  hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: "Dosyaya git", group: "MarchIDE" })
-  hotkeys.bind("mod+shift+f", () => { dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) }, { inInputs: true, description: "Projede ara", group: "MarchIDE" })
-  hotkeys.bind("mod+shift+o", () => { void openSymbols() }, { inInputs: true, description: "Dosyadaki sembole git", group: "MarchIDE" })
-  hotkeys.bind("mod+shift+s", () => { void saveAll() }, { inInputs: true, description: "Hepsini kaydet", group: "MarchIDE" })
-  hotkeys.bind("mod+enter", () => { void buildNow(true) }, { inInputs: true, description: "Derle ve çalıştır", group: "MarchIDE" })
-  hotkeys.bind("mod+b", () => { toggleActivity("explorer") }, { inInputs: true, description: "Gezgini aç / kapat", group: "MarchIDE" })
-  hotkeys.bind("mod+`", () => { dock?.open("terminal") }, { inInputs: true, description: "Terminal", group: "MarchIDE" })
+  hotkeys.bind("mod+p", () => { pickFiles.set(true) }, { inInputs: true, description: t`Dosyaya git`, group: "MarchIDE" })
+  hotkeys.bind("mod+shift+f", () => { dock?.open("search"); searchFocus.set(searchFocus.peek() + 1) }, { inInputs: true, description: t`Projede ara`, group: "MarchIDE" })
+  hotkeys.bind("mod+shift+o", () => { void openSymbols() }, { inInputs: true, description: t`Dosyadaki sembole git`, group: "MarchIDE" })
+  hotkeys.bind("mod+shift+s", () => { void saveAll() }, { inInputs: true, description: t`Hepsini kaydet`, group: "MarchIDE" })
+  hotkeys.bind("mod+enter", () => { void buildNow(true) }, { inInputs: true, description: t`Derle ve çalıştır`, group: "MarchIDE" })
+  hotkeys.bind("mod+b", () => { toggleActivity("explorer") }, { inInputs: true, description: t`Gezgini aç / kapat`, group: "MarchIDE" })
+  hotkeys.bind("mod+`", () => { dock?.open("terminal") }, { inInputs: true, description: t`Terminal`, group: "MarchIDE" })
 
   const activityItems = computed(() => [
-    { id: "explorer", label: "Gezgin (Ctrl+B)", icon: <Icon of={filesIcon} /> },
-    { id: "search", label: "Ara (Ctrl+Shift+F)", icon: <Icon of={searchIcon} /> },
+    { id: "explorer", label: () => t`Gezgin (Ctrl+B)`, icon: <Icon of={filesIcon} /> },
+    { id: "search", label: () => t`Ara (Ctrl+Shift+F)`, icon: <Icon of={searchIcon} /> },
     ...activities().slice().sort((a, b) => (a.order ?? 20) - (b.order ?? 20)).map((a) => ({ id: `act:${a.id}`, label: a.label, icon: <Icon of={a.icon as never} />, badge: () => { const n = a.badge?.(); return typeof n === "number" ? n || null : null } })),
-    ...(activities().some((a) => a.id === "scm") ? [] : [{ id: "scm-soon", label: "Kaynak denetimi (git)", icon: <Icon of={gitBranch} />, onSelect: () => toast(t`Git (march/git) bu düzende Kaynak Denetimi olarak açılır; GitHub'dan klonla, değişiklikleri işle, gönder.`) }]),
-    { id: "outline", label: "Ana hat", icon: <Icon of={listIcon} /> },
+    ...(activities().some((a) => a.id === "scm") ? [] : [{ id: "scm-soon", label: () => t`Kaynak denetimi (git)`, icon: <Icon of={gitBranch} />, onSelect: () => toast(t`Git (march/git) bu düzende Kaynak Denetimi olarak açılır; GitHub'dan klonla, değişiklikleri işle, gönder.`) }]),
+    { id: "outline", label: () => t`Ana hat`, icon: <Icon of={listIcon} /> },
   ])
   // the bar marks what is on screen (the dock says): the activity chosen last while its panel shows, else the first one
   // that shows, else none. A panel hidden any way (its group collapsed, closed, moved behind another tab) unmarks it
@@ -802,15 +802,15 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
   })
   return <div class="sc-playground pj-root">
     {() => (pickFiles() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => pickFiles()} onClose={() => pickFiles.set(false)} title="Dosyaya git" placeholder="Dosya adı (harflerin sırası yeter: mntx → main.tsx)…" items={fileItems} onPick={(path: string) => void openFile(path)} /> })() : null)}
-    {() => (!!symbolItems() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => !!symbolItems()} onClose={() => symbolItems.set(null)} title="Sembole git" placeholder="Bileşen, işlev, değişken…" items={() => symbolItems() ?? []} empty="Bu dosyada adı olan bir şey yok." onPick={(r: { from: number; to: number }) => { const f = active(); if (f) { goTo.set({ ...goTo.peek(), [f]: r }); dock?.open(panelId(f)) } }} /> })() : null)}
+    {() => (!!symbolItems() ? lateView((m) => { const QuickPick = m.QuickPick; return <QuickPick open={() => !!symbolItems()} onClose={() => symbolItems.set(null)} title="Sembole git" placeholder="Bileşen, işlev, değişken…" items={() => symbolItems() ?? []} empty={t`Bu dosyada adı olan bir şey yok.`} onPick={(r: { from: number; to: number }) => { const f = active(); if (f) { goTo.set({ ...goTo.peek(), [f]: r }); dock?.open(panelId(f)) } }} /> })() : null)}
     {() => (opening() ? <div class="sc-ide-loading" role="status"><Spinner decorative /><span>{t`${opening()} açılıyor…`}</span></div> : null)}
     {() => (openError() ? <div class="sc-march-ide-msg"><Alert tone="danger" title="Proje açılamadı">{openError()}</Alert></div> : null)}
-    <AppUI title={() => `MarchIDE · ${project()?.title() ?? "Proje"}`} description={() => project()?.manifest()?.description || props.ide().description || ""}
+    <AppUI title={() => `MarchIDE · ${project()?.title() ?? t`Proje`}`} description={() => project()?.manifest()?.description || props.ide().description || ""}
       tools={<>
         <span class="pj-project-menu"><Menu label="Proje" icon={packageBox} size="sm" items={projectMenu} /></span>
         <IconButton icon={save} size="sm" variant={() => (anyDirty() ? "primary" : "ghost")} disabled={() => !anyDirty()} label="Hepsini kaydet (Ctrl+Shift+S)" onClick={() => void saveAll()} />
         <IconButton icon={play} size="sm" variant="ghost" label="Derle ve çalıştır (Ctrl+Enter)" onClick={() => void buildNow(true)} />
-        <IconButton icon={layoutIcon} size="sm" variant={() => (design.active() ? "secondary" : "ghost")} pressed={() => design.active()} label={() => (design.active() ? "Tasarımdan çık: kod ve önizleme (Ctrl+Shift+D)" : "Tasarım modu: sayfayı sürükle bırak tasarla (Ctrl+Shift+D)")} onClick={() => design.toggle()} />
+        <IconButton icon={layoutIcon} size="sm" variant={() => (design.active() ? "secondary" : "ghost")} pressed={() => design.active()} label={() => (design.active() ? t`Tasarımdan çık: kod ve önizleme (Ctrl+Shift+D)` : t`Tasarım modu: sayfayı sürükle bırak tasarla (Ctrl+Shift+D)`)} onClick={() => design.toggle()} />
         <IconButton icon={refresh} size="sm" variant="ghost" label="Önizlemeyi yeniden yükle" onClick={() => host.reload()} />
       </>}
       side={<ActivityBar items={activityItems} value={activityShown} label="Etkinlikler" tooltips onChange={toggleActivity} />}

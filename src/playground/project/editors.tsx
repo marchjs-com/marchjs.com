@@ -5,7 +5,7 @@
 // Ctrl+S, conflicts and Source Control stay the IDE's); `</>` in an editor's bar switches to the code editor.
 // "New file" knows the types: a name the types recognise starts with that type's starter text, and the explorer's
 // "Türden yeni dosya" lists every starter.
-import { signal, effect, untrack } from "march"
+import { signal, effect, untrack, t } from "march"
 import { editorsPlugin, matcher, type FileTypeSpec } from "march/editors"
 import { projectEditorTypes } from "march/editors/form"
 import { builtinTypes, usedNames, type CssPreviewService } from "march/editors/types"
@@ -80,7 +80,7 @@ export function projectEditors(o: { project: () => Project | null; version?: () 
     /** The "css-preview" service for the .css editor. */
     preview: definePlugin({ id: "project.css-preview", title: "CSS önizleme", activate(ctx) { ctx.provide("css-preview", css); ctx.onDispose(clearMarks) } }),
     /** Every starter, grouped as the types say. */
-    newFiles: (): NewFileItem[] => all().flatMap((t) => (t.newFile ?? []).map((n) => ({ title: n.title, name: n.name, group: n.group ?? "Diğer", type: t.id, ...(n.description ?? t.description ? { description: n.description ?? t.description } : {}) }))),
+    newFiles: (): NewFileItem[] => all().flatMap((ft) => (ft.newFile ?? []).map((n) => ({ title: n.title, name: n.name, group: n.group ?? t`Diğer`, type: ft.id, ...(n.description ?? ft.description ? { description: n.description ?? ft.description } : {}) }))),
     /** The starter text of a new file's name: the best type that opens it, its entry with the same ending. */
     starter: (path: string): string | undefined => {
       const name = path.slice(path.lastIndexOf("/") + 1).toLowerCase()
