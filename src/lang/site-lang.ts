@@ -103,7 +103,7 @@ export function tx<T extends object>(items: readonly T[], extra: readonly string
  * component keeps by identity and reads with `val()` (MarchIDE's panels: a new object would draw the panel again).
  * Functions, not getters: a component that copies an item (`{ ...panel }`) keeps a function, while a getter would be
  * read once and its first language kept (the dock's tab titles stayed in it). */
-export function live<T extends object>(items: T[]): T[] {
+export function liveTexts<T extends object>(items: T[]): T[] {
   for (const it of items) {
     for (const f of FIELDS) {
       const src = (it as Record<string, unknown>)[f];
