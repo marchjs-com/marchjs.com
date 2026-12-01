@@ -2,7 +2,7 @@
 // Layout and rules: tools/api-examples.js. Each `run` is a small live demo of its `code`.
 // The page has one router (the showcase's own, hash mode): these examples never change its route. They read its live
 // state, change only the query string of this page (?color=…, ?~aside=…) or show what a call returns without making it.
-import { signal, effect, untrack, onCleanup, createRoot, h } from "march";
+import { signal, effect, untrack, onCleanup, createRoot, h, locale } from "march";
 import {
   _router, back, beforeLeave, closeModal, compilePath, fillPath, Link, matchRoute, navigate, navigating,
   navigationSignal, onRouteChange, openOutlet, Outlet, outletRoute, params, path, prefetch, prefetchLinks, preload, query,
@@ -40,6 +40,19 @@ const TABLE: CompiledRoute[] = ["/", "/orders", "/orders/:id", "/orders/:id/edit
 const PEOPLE = ["1", "2", "3"]
 
 export default examples({
+  "march/router/lang": {
+    langBase: {
+      code: `import { langBase } from "march/router/lang"
+// before createRouter, once the visit's language is known (startLocale({ requested }))
+createRouter({ routes, base: langBase({ codes: ["tr", "en", "ar"], get: locale, set: (c) => void setLocale(c) }) })
+// /navigation/router → /tr/navigation/router (in place); path() stays "/navigation/router"`,
+      // this site runs on it: its address carries the language, its routes do not see it
+      run: () => <div class="sc-ex-app-stack">
+        <Row><Out label="adres" value={() => { path(); return globalThis.location?.pathname ?? "" }} /><Out label="path()" value={path} /></Row>
+        <Row><Out label="dil" value={locale} /></Row>
+      </div>,
+    },
+  },
   "march/router": {
     _resetRouter: {
       code: `afterEach(() => _resetRouter())   // tests: drop the router, its guards and its page cache`,
