@@ -2,7 +2,7 @@
 // pointer (hoverParallax with `hold`: leaving the bench changes nothing, the cards keep the pose they were left in);
 // each card holds real March components. The theme card restyles the whole showcase: color theme, accent, dark mode
 // and the corner radius (the theme wave spreads from the pressed control). On a phone the cards stack and stay put.
-import { effect, onCleanup, For } from "march";
+import { effect, onCleanup, For, locale, t } from "march";
 import { lazy } from "march/lazy";
 import { reveal, animate, animateValue, inView, hoverParallax, reducedMotion } from "march/motion";
 import { draggable } from "march/behaviors/drag";
@@ -82,7 +82,7 @@ function ThemeTile() {
         onClick={() => setColorTheme(th.id)}><ThemeSwatch id={th.id} /></Swatch>)}
     </div>
     <div class="sc-btile-row" role="group" aria-label="Vurgu rengi">
-      {BRAND_COLORS.map((c: ColorToken) => <Swatch color={c} size="md" shape="circle" checker={false} label={ACCENT_NAMES[c] ?? c} selected={() => accent() === c}
+      {BRAND_COLORS.map((c: ColorToken) => <Swatch color={c} size="md" shape="circle" checker={false} label={t(ACCENT_NAMES[c] ?? c)} selected={() => accent() === c}
         onClick={() => setAccent(accent() === c ? "primary" : c)} />)}
     </div>
     <Toggle class="sc-btile-toggle" value={resolvedTheme() === "dark"} onChange={(on: boolean) => setTheme(on ? "dark" : "light")}>Koyu kip</Toggle>
@@ -103,16 +103,17 @@ const PEOPLE: readonly Person[] = [
   { name: "Ben", color: "primary", tone: 0, mine: true },
 ]
 const person = (name: string): Person => PEOPLE.find((p) => p.name === name) ?? PEOPLE[0]!
-const TALK: readonly { who: string; text: string }[] = [
-  { who: "Öykü", text: "MarchJS'i duydunuz mu? 🧡" },
-  { who: "Bulut", text: "Sinyallerle çalışan çatı mı?" },
-  { who: "Tolgahan", text: "Evet! Bileşen bir kez çalışıyor, yalnız değişen yer güncelleniyor" },
-  { who: "Rüzgar", text: "Sanal DOM yok mu yani?" },
-  { who: "Tolgahan", text: "Yok, bağımlılık da yok 😎" },
-  { who: "Öykü", text: "Tarayıcıda yazıp tek tıkla dışa aktarıyorum, kurulum bile yok" },
-  { who: "Bulut", text: "Temaları da çok güzel, koyu kipte bile" },
-  { who: "Rüzgar", text: "Tamam, bu akşam deniyorum 🚀" },
-  { who: "Ben", text: "Çok iyiymiş cidden! Ben de hemen deniyorum!" },
+// each text a function: read in the active language (t``, collected by tools/lang.mjs)
+const TALK: readonly { who: string; text: () => string }[] = [
+  { who: "Öykü", text: () => t`MarchJS'i duydunuz mu? 🧡` },
+  { who: "Bulut", text: () => t`Sinyallerle çalışan çatı mı?` },
+  { who: "Tolgahan", text: () => t`Evet! Bileşen bir kez çalışıyor, yalnız değişen yer güncelleniyor` },
+  { who: "Rüzgar", text: () => t`Sanal DOM yok mu yani?` },
+  { who: "Tolgahan", text: () => t`Yok, bağımlılık da yok 😎` },
+  { who: "Öykü", text: () => t`Tarayıcıda yazıp tek tıkla dışa aktarıyorum, kurulum bile yok` },
+  { who: "Bulut", text: () => t`Temaları da çok güzel, koyu kipte bile` },
+  { who: "Rüzgar", text: () => t`Tamam, bu akşam deniyorum 🚀` },
+  { who: "Ben", text: () => t`Çok iyiymiş cidden! Ben de hemen deniyorum!` },
 ]
 /** Typing time grows with the message (ms); the pause after a message; when the card's own entrance is over. */
 const typingMs = (text: string): number => Math.min(2200, 700 + text.length * 25)
@@ -130,7 +131,7 @@ function ChatTile() {
     let at = CHAT_ENTERED
     TALK.forEach((m, i) => {
       timers.push(setTimeout(() => { $typing = m.who }, at))
-      at += typingMs(m.text)
+      at += typingMs(m.text())
       timers.push(setTimeout(() => { $typing = null; $count = i + 1 }, at))
       at += CHAT_GAP
     })
@@ -142,19 +143,20 @@ function ChatTile() {
         <div class={`sc-chat-msg${person(m().who).mine ? " is-mine" : ""}`}>
           <Avatar name={m().who} color={person(m().who).color} size="xs" decorative />
           <ChatBubble mine={person(m().who).mine} m:color={person(m().who).mine ? "primary" : undefined} sender={m().who} senderColor={person(m().who).tone}
-            text={m().text} swipe={false} tools={false} />
+            text={m().text()} swipe={false} tools={false} />
         </div>}</For>
       {() => ($typing ? <div class={`sc-chat-msg${person($typing).mine ? " is-mine" : ""}`}><Avatar name={$typing} color={person($typing).color} size="xs" decorative />
-        <TypingIndicator names={[$typing]} text label={(n: readonly string[]) => (person(n[0]!).mine ? "Yazıyorsun…" : `${n[0]} yazıyor…`)} /></div> : null)}
+        <TypingIndicator names={[$typing]} text label={(n: readonly string[]) => (person(n[0]!).mine ? t`Yazıyorsun…` : t`${n[0]} yazıyor…`)} /></div> : null)}
     </div>
   </Tile>
 }
 
-const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+/** The days' short names in the active language (Intl: Monday first; 1 Jan 2024 was a Monday). */
+const days = (): string[] => { const f = new Intl.DateTimeFormat(locale(), { weekday: "short" }); return Array.from({ length: 7 }, (_, i) => f.format(new Date(2024, 0, 1 + i))) };
 const WEEK = [38, 62, 48, 80, 66, 92, 74];
 /** One series per HADİ color: each day's bar takes the next color (the other series are empty for that day). */
 const SERIES = BRAND_COLORS.map((c) => c.replace("brand-", ""));
-const weekRows = (values: readonly number[]) => values.map((v, i) => ({ day: DAYS[i]!, ...Object.fromEntries(SERIES.map((s, k) => [s, k === i % SERIES.length ? v : 0])) }));
+const weekRows = (values: readonly number[]) => { const d = days(); return values.map((v, i) => ({ day: d[i]!, ...Object.fromEntries(SERIES.map((s, k) => [s, k === i % SERIES.length ? v : 0])) })) };
 
 function ChartTile(props: { values: () => readonly number[] }) {
   return <Tile class="sc-btile-chart" depth={0.45} order={2} title="Haftalık katılım">

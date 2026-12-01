@@ -1,6 +1,7 @@
 // Home page sections (a lazy part): working with data and flows. A product table that sorts, filters and searches as
 // you type; a board whose cards move between columns; a stay picked on a calendar; a file tree that searches and
 // reorders; a welcome flow of steps, tabs and sections. Real components throughout, nothing faked.
+import { t } from "march";
 import "./data.css";
 import "march/css/table.css";
 import { Link } from "march/router";
@@ -80,7 +81,7 @@ function Board() {
     if (to === "done") toast(`“${task.title}” bitti`, { kind: "success" })
   }
   return <section class="sc-sec" aria-labelledby="sc-dt-board-h">
-    <Head id="sc-dt-board-h" kicker="Pano" color="brand-orange" title="Sürükle bırak pano" example="Kartı tut, sütuna bırak"
+    <Head id="sc-dt-board-h" kicker="Pano" color="brand-orange" title="Sürükle bırak pano" example={t`Kartı tut, sütuna bırak`}
       lead="Sürükle bırak fareyle, kalemle, dokunarak; klavyede Alt ve ok tuşlarıyla. Kart taşınırken iz bırakır, bırakıldığı yere yumuşakça oturur." />
     <Reveal class="sc-dt-board sc-card" effect="up">
       <Kanban columns={$board} itemKey={(t: Task) => t.id} onMove={move}
@@ -115,7 +116,7 @@ function Dates() {
     return `${longDate(r.from)} – ${longDate(r.to)} · ${n} gece`
   }
   return <section class="sc-sec" aria-labelledby="sc-dt-date-h">
-    <Head id="sc-dt-date-h" kicker="Takvim" color="brand-green" title="Tarih ve aralık seçen takvim" example="Bir aralık seç ya da hazır aralıklardan birine dokun"
+    <Head id="sc-dt-date-h" kicker="Takvim" color="brand-green" title="Tarih ve aralık seçen takvim" example={t`Bir aralık seç ya da hazır aralıklardan birine dokun`}
       lead="Ay ızgarası, aralık seçimi, hazır aralıklar, yerel gün ve ay adları; yaz saati değişse de gün kaymaz. Klavyeyle de tam kullanılır." />
     <Reveal class="sc-dt-dates" effect="up" stagger={110}>
       <div class="sc-dt-cal sc-card">
@@ -204,7 +205,7 @@ function Welcome() {
     </div>,
   ]
   return <section class="sc-sec" aria-labelledby="sc-dt-flow-h">
-    <Head id="sc-dt-flow-h" kicker="Akış" color="brand-blue" title="Adım, sekme ve açılır bölümlerle akışlar" example="Karşılama akışı, üç adımda"
+    <Head id="sc-dt-flow-h" kicker="Akış" color="brand-blue" title="Adım, sekme ve açılır bölümlerle akışlar" example={t`Karşılama akışı, üç adımda`}
       lead="Adımlar, sekmeler ve açılır bölümler birlikte: geçişte vurgu bir adımdan ötekine akar, panel geçmişe kayarken yenisi gelecekten gelir." />
     <Reveal class="sc-dt-flow sc-card" effect="up">
       <Stepper steps={[{ title: "Sen", description: "Rolünü seç" }, { title: "Tercihler", description: "Tema, dil, bildirim" }, { title: "Hazır", description: "Başla" }]}
