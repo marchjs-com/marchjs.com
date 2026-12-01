@@ -1421,8 +1421,18 @@ const langPanel = (): unknown => languages.Panel()
 // document and its own March, from the CDN as the page's), so what the code does to March (its language, its router,
 // its extensions, its layers) stays in the frame. previewEl is the frame's root, where the runtime draws.
 let previewEl: HTMLElement | null = null
-/** The values Properties gives single instances (by key): the runtime draws those instances with them. */
-const instanceProps = (): Record<string, Record<string, unknown>> => Object.fromEntries(Object.entries(valuesByInst()).map(([k, v]) => [k, propsOf(optsOf(nameOfKey(k)), v, true, touchedBy()[k])]).filter(([, p]) => Object.keys(p as object).length))
+/** The values Properties gives single instances (by key): the runtime draws those instances with them. A value the
+ * instance's code already writes is left out: Properties starts from those values (fromWritten), and sending them back
+ * changes nothing on screen, so the runtime, seeing no change, would draw the whole cell again (an open menu closed,
+ * the focus lost) just because the instance was chosen (a click or a focus in the preview). */
+const instanceProps = (): Record<string, Record<string, unknown>> => {
+  const tree = liveTree()
+  return Object.fromEntries(Object.entries(valuesByInst()).map(([k, v]) => {
+    const p = propsOf(optsOf(nameOfKey(k)), v, true, touchedBy()[k]), w = tree.find((x) => x.key === k)?.written ?? {}
+    for (const x of Object.keys(p)) if (x in w && JSON.stringify(w[x]) === JSON.stringify(p[x])) delete p[x]
+    return [k, p]
+  }).filter(([, p]) => Object.keys(p as object).length))
+}
 /** The frame's root as a signal (what listens on the preview follows a new frame). */
 const pvRoot = signal<HTMLElement | null>(null)
 type Parts = Record<string, Record<string, unknown>>
