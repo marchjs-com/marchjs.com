@@ -16,21 +16,23 @@ import { Badge, Button, Kbd, Segmented, Slider, Toggle } from "march/ui";
 import { Icon, check as checkIcon, eye, play as playIcon, redo, sparkles, trash, undo } from "march/icons";
 import { Icon as NamedIcon } from "march/icons/packs";
 import { Reveal } from "march/components/landing/reveal";
-import { Head } from "../head.tsx";
+import { Head } from "../head.tsx"
+import { tx } from "../../lang/site-lang.ts";
 import { every } from "../clock.ts";
 
 // ── flow editor ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+// labels as functions: the canvas and the palette read them with val(), so they follow the active language
 const FLOW_TYPES: readonly FlowNodeType[] = [
-  { type: "form", label: "Anket gönderildi", category: "Tetikleyici", color: "brand-orange", outputs: [{ id: "out" }],
-    fields: [{ key: "score", label: "Puan", kind: "number", default: 8, min: 0, max: 10 }], run: ({ data }) => Number(data["score"] ?? 8) },
-  { type: "check", label: "Puan yüksek mi?", category: "Mantık", color: "brand-blue", inputs: [{ id: "in" }],
-    outputs: [{ id: "yes", label: "evet" }, { id: "no", label: "hayır" }],
+  { type: "form", label: () => t`Anket gönderildi`, category: () => t`Tetikleyici`, color: "brand-orange", outputs: [{ id: "out" }],
+    fields: [{ key: "score", label: () => t`Puan`, kind: "number", default: 8, min: 0, max: 10 }], run: ({ data }) => Number(data["score"] ?? 8) },
+  { type: "check", label: () => t`Puan yüksek mi?`, category: () => t`Mantık`, color: "brand-blue", inputs: [{ id: "in" }],
+    outputs: [{ id: "yes", label: () => t`evet` }, { id: "no", label: () => t`hayır` }],
     run: ({ input }) => emit(Number(input) >= 7 ? { yes: input } : { no: input }) },
-  { type: "thanks", label: "Teşekkür kartı", category: "Eylem", color: "brand-green", inputs: [{ id: "in" }],
-    run: ({ input }) => `Teşekkür kartı gönderildi (puan ${String(input)})` },
-  { type: "ticket", label: "Destek kaydı", category: "Eylem", color: "brand-purple", inputs: [{ id: "in" }],
-    run: ({ input }) => `Destek kaydı açıldı (puan ${String(input)})` },
+  { type: "thanks", label: () => t`Teşekkür kartı`, category: () => t`Eylem`, color: "brand-green", inputs: [{ id: "in" }],
+    run: ({ input }) => t`Teşekkür kartı gönderildi (puan ${String(input)})` },
+  { type: "ticket", label: () => t`Destek kaydı`, category: () => t`Eylem`, color: "brand-purple", inputs: [{ id: "in" }],
+    run: ({ input }) => t`Destek kaydı açıldı (puan ${String(input)})` },
 ]
 
 const flowDoc = (): FlowDoc => ({
@@ -69,7 +71,7 @@ function FlowSection() {
         </div>
         <p class="sc-tl-hint">{() => (missing()
           ? "İpucu: “hayır” çıkışını Destek kaydına bağla, sonra puanı düşür ve yeniden çalıştır."
-          : `Bağlantılar tamam: ${flow.nodes().length} düğüm, ${flow.edges().length} kenar. Puanı düşür, öbür yoldan gitsin.`)}</p>
+          : t`Bağlantılar tamam: ${flow.nodes().length} düğüm, ${flow.edges().length} kenar. Puanı düşür, öbür yoldan gitsin.`)}</p>
       </aside>
     </Reveal>
   </section>
@@ -135,8 +137,9 @@ function EasingSection() {
 
 const COLS = 12
 const ROWS = 8
-const INKS: readonly { id: number; name: string }[] = [
-  { id: 1, name: "Mavi" }, { id: 2, name: "Pembe" }, { id: 3, name: "Sarı" }, { id: 4, name: "Yeşil" }, { id: 0, name: "Silgi" },
+// labels are keys: shown in the active language
+const INKS: readonly { id: number; label: string }[] = [
+  { id: 1, label: "Mavi" }, { id: 2, label: "Pembe" }, { id: 3, label: "Sarı" }, { id: 4, label: "Yeşil" }, { id: 0, label: "Silgi" },
 ]
 /** The starting picture, a heart: one letter per cell (p pink, b blue, . empty). */
 const HEART: readonly string[] = [
@@ -161,7 +164,7 @@ function UndoSection() {
   let grid: HTMLElement | undefined
   let before: readonly number[] | null = null
   let painted = 0
-  const inkName = (id: number): string => INKS.find((k) => k.id === id)?.name ?? ""
+  const inkName = (id: number): string => t(INKS.find((k) => k.id === id)?.label ?? "")
   const cellAt = (e: PointerEvent): number => {
     if (!grid) return -1
     const r = grid.getBoundingClientRect()
@@ -179,7 +182,7 @@ function UndoSection() {
     if (!before) return
     const a = before, b = $cells
     before = null
-    if (painted) hist.push({ label: `${inkName($ink)} · ${painted} kare`, undo: () => { $cells = a }, redo: () => { $cells = b } })
+    if (painted) hist.push({ label: t`${inkName($ink)} · ${painted} kare`, undo: () => { $cells = a }, redo: () => { $cells = b } })
   }
   const clear = (): void => {
     const a = $cells
@@ -200,9 +203,9 @@ function UndoSection() {
       <div class="sc-tl-undo-board sc-card" on:keydown={keys}>
         <div class="sc-tl-inks" role="radiogroup" aria-label="Fırça">
           {INKS.map((k) => <button type="button" role="radio" class={`sc-tl-ink sc-tl-c${k.id}`} aria-checked={() => String($ink === k.id)}
-            on:click={() => { $ink = k.id }}><span class="sc-tl-ink-dot" aria-hidden="true" />{k.name}</button>)}
+            on:click={() => { $ink = k.id }}><span class="sc-tl-ink-dot" aria-hidden="true" />{k.label}</button>)}
         </div>
-        <div class="sc-tl-grid" tabindex="0" role="img" aria-label={() => `Çizim alanı, ${$cells.filter((v) => v).length} boyalı kare`}
+        <div class="sc-tl-grid" tabindex="0" role="img" aria-label={() => t`Çizim alanı, ${$cells.filter((v) => v).length} boyalı kare`}
           ref={(el: HTMLElement) => { grid = el }} on:pointerdown={down} on:pointermove={(e: PointerEvent) => { if (before) paint(e) }}
           on:pointerup={end} on:pointercancel={end}>
           {CELLS.map((i) => <span class={() => `sc-tl-px sc-tl-c${$cells[i] ?? 0}`} />)}
@@ -221,7 +224,7 @@ function UndoSection() {
         </div>
         <ol class="sc-tl-steps">
           {() => hist.future().slice().reverse().map((l) => <li class="sc-tl-step is-future">{l}</li>)}
-          <li class="sc-tl-step is-now">{() => `Şu an · ${hist.past().length} adım geride, ${hist.future().length} adım ileride`}</li>
+          <li class="sc-tl-step is-now">{() => t`Şu an · ${hist.past().length} adım geride, ${hist.future().length} adım ileride`}</li>
           {() => hist.past().map((l) => <li class="sc-tl-step">{l}</li>)}
         </ol>
         <Button variant="ghost" onClick={() => hist.markSaved()}><Icon of={checkIcon} size="md" />Burayı kaydet</Button>
@@ -254,7 +257,7 @@ function PickersSection() {
       </div>
       <div class="sc-tl-preview sc-card" style={() => ({ "--sc-tl-pick": $color, "font-family": $stack || null })}>
         <span class="sc-tl-preview-icon"><NamedIcon name={$icon} size="em" /></span>
-        <b class="sc-tl-preview-title">{() => ($font ? `${$font} ile yeni başlık` : "Yeni başlığın burada")}</b>
+        <b class="sc-tl-preview-title">{() => ($font ? t`${$font} ile yeni başlık` : "Yeni başlığın burada")}</b>
         <p>Rengin, ikonun ve yazı tipin bu kartta bir araya gelir; aynı değerler temaya da yazılabilir.</p>
         <div class="sc-tl-preview-foot">
           <span class="sc-tl-chip">{() => $color}</span>
@@ -269,14 +272,14 @@ function PickersSection() {
 // ── accessibility ───────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Audit rule ids (managers/accessibility audit) in Turkish; an unknown rule shows its English message. */
-const RULE_TR: Readonly<Record<string, string>> = {
-  "img-alt": "Görselin alternatif metni yok",
-  name: "Düğmenin erişilebilir adı yok",
-  label: "Form alanının etiketi yok",
-  "duplicate-id": "Aynı kimlik iki kez kullanılmış",
-  tabindex: "Pozitif tabindex odak sırasını bozuyor",
-  "heading-order": "Başlık düzeyi atlanmış",
-  "hidden-focus": "Gizli alanın içinde odaklanabilir öğe var",
+const RULE_TR: Readonly<Record<string, () => string>> = {
+  "img-alt": () => t`Görselin alternatif metni yok`,
+  name: () => t`Düğmenin erişilebilir adı yok`,
+  label: () => t`Form alanının etiketi yok`,
+  "duplicate-id": () => t`Aynı kimlik iki kez kullanılmış`,
+  tabindex: () => t`Pozitif tabindex odak sırasını bozuyor`,
+  "heading-order": () => t`Başlık düzeyi atlanmış`,
+  "hidden-focus": () => t`Gizli alanın içinde odaklanabilir öğe var`,
 }
 
 function A11ySection() {
@@ -291,7 +294,7 @@ function A11ySection() {
   let sample: HTMLElement | undefined
   const prefs = () => ({ motion: $motion, fontScale: $scale / 100, contrast: $contrast, underlineLinks: $links, textSpacing: $spacing, strongFocus: $focus })
   const check = (): void => {
-    $issues = a11y.audit(sample).map((i) => RULE_TR[i.rule] ?? i.message)
+    $issues = a11y.audit(sample).map((i) => RULE_TR[i.rule]?.() ?? i.message)
   }
   const on = (v: boolean): string | null => (v ? "" : null)
   return <section class="sc-sec" aria-labelledby="sc-tl-a11y-h">
@@ -300,7 +303,7 @@ function A11ySection() {
     <Reveal class="sc-tl-a11y" effect="up" stagger={110}>
       <div class="sc-tl-a11y-panel sc-card">
         <span class="sc-tl-label">Hareket</span>
-        <Segmented bind:value={$motion} options={[{ value: "system", label: "Sistem" }, { value: "reduce", label: "Azalt" }, { value: "full", label: "Tam" }]} />
+        <Segmented bind:value={$motion} options={tx([{ value: "system", label: "Sistem" }, { value: "reduce", label: "Azalt" }, { value: "full", label: "Tam" }])} />
         <Slider bind:value={$scale} min={85} max={200} step={5} format={(v: number) => `${v}%`} label="Yazı boyutu" />
         <Toggle bind:value={$contrast}>Yüksek karşıtlık</Toggle>
         <Toggle bind:value={$links}>Bağlantıların altını çiz</Toggle>

@@ -6,7 +6,8 @@ import { PostCard, type Post } from "march/components/composite/post-card";
 import { HonestCompare } from "march/components/landing/honest-compare";
 import { Reveal } from "march/components/landing/reveal";
 import { HOME_STATS as S } from "../../home-stats.gen.ts";
-import { Head } from "../head.tsx";
+import { Head } from "../head.tsx"
+import { tx } from "../../lang/site-lang.ts";
 
 // ── social ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -27,23 +28,24 @@ function Social() {
       lead="Gönderi kartı, beğeni patlaması, sohbet balonları, hikâye halkası, takip düğmesi: hepsi bir uygulamada nasılsa öyle, dokunmatikte de." />
     <Reveal class="sc-social" effect="up" stagger={120}>
       {/* the cards are made once (from the fixed list); only their post changes, so the like burst plays on the card you see */}
-      {POSTS.map((p) => <PostCard post={() => $posts.find((x) => x.id === p.id) ?? p} onLike={like} />)}
+      {POSTS.map((p) => <PostCard post={() => tx([$posts.find((x) => x.id === p.id) ?? p], ["text", "place"])[0]!} onLike={like} />)}
     </Reveal>
   </section>
 }
 
 // ── an honest comparison ────────────────────────────────────────────────────────────────────────────────────────
 
-const COLUMNS = [{ id: "us", name: "MarchJS" }, { id: "vdom", name: "Sanal DOM'lu çatılar" }, { id: "kits", name: "Bileşen paketleri" }]
+// the table draws each text as a child: a function stays in the active language
+const COLUMNS = [{ id: "us", name: "MarchJS" }, { id: "vdom", name: () => t`Sanal DOM'lu çatılar` }, { id: "kits", name: () => t`Bileşen paketleri` }]
 const ROWS = [
-  { label: "Yalnız değişen düğüm güncellenir", values: { us: true, vdom: false, kits: "partial" } },
-  { label: "Çalışma zamanında bağımlılık yok", values: { us: true, vdom: false, kits: false } },
-  { label: `${S.components} bileşen tek pakette`, values: { us: true, vdom: false, kits: "partial" } },
-  { label: "Tarayıcıda IDE ve dışa aktarma", values: { us: true, vdom: false, kits: false } },
-  { label: "Katı CSP, Trusted Types", values: { us: true, vdom: "partial", kits: "partial" } },
-  { label: "Sağdan sola diller, çeviri", values: { us: true, vdom: "partial", kits: "partial" } },
+  { label: () => t`Yalnız değişen düğüm güncellenir`, values: { us: true, vdom: false, kits: "partial" } },
+  { label: () => t`Çalışma zamanında bağımlılık yok`, values: { us: true, vdom: false, kits: false } },
+  { label: () => t`${S.components} bileşen tek pakette`, values: { us: true, vdom: false, kits: "partial" } },
+  { label: () => t`Tarayıcıda IDE ve dışa aktarma`, values: { us: true, vdom: false, kits: false } },
+  { label: () => t`Katı CSP, Trusted Types`, values: { us: true, vdom: "partial", kits: "partial" } },
+  { label: () => t`Sağdan sola diller, çeviri`, values: { us: true, vdom: "partial", kits: "partial" } },
   // counted honestly: where MarchJS is behind is a "no" for it (the summary says so too)
-  { label: "Geniş topluluk ve hazır eklentiler", values: { us: false, vdom: true, kits: true }, note: "Burada gerideyiz: MarchJS yeni, topluluğu büyüyor." },
+  { label: () => t`Geniş topluluk ve hazır eklentiler`, values: { us: false, vdom: true, kits: true }, note: () => t`Burada gerideyiz: MarchJS yeni, topluluğu büyüyor.` },
 ]
 
 function Compare() {

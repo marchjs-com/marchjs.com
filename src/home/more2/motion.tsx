@@ -4,7 +4,7 @@
 // motion engine calls throughout; with reduced motion everything is simply in place.
 import "./motion.css";
 import "march/motion/motion.css";
-import { onCleanup, For, t } from "march";
+import { effect, onCleanup, For, t, untrack } from "march";
 import { animate, animateList, reducedMotion, flipPage, wipe, stack, cube, zoomThrough, curtain, blinds, type PageVariant } from "march/motion";
 import { wave, rainbow, neon, shimmer, glow, float, type TextAnimation } from "march/motion/text";
 import { draggable } from "march/behaviors/drag";
@@ -117,7 +117,8 @@ const LOOPS: readonly { name: string; play: Loop }[] = [
   { name: "glow", play: (el) => glow(el, {}) },
   { name: "float", play: (el) => float(el, {}) },
 ]
-const LOOP_TEXT = "Hiç durmayan kelimeler"
+/** The looping words, in the active language (read when an effect starts: the animation splits them). */
+const loopText = (): string => t`Hiç durmayan kelimeler`
 
 function Loops() {
   let $at = 0
@@ -127,19 +128,20 @@ function Loops() {
     $at = i
     if (!word) return
     run?.stop()
-    word.textContent = LOOP_TEXT
+    word.textContent = untrack(loopText)
     run = LOOPS[i]!.play(word)
   }
   const start = (el: HTMLElement) => {
     word = el
-    queueMicrotask(() => play($at))
+    // first draw, and again after a language switch
+    effect(() => { loopText(); queueMicrotask(() => untrack(() => play($at))) })
     onCleanup(() => run?.stop())
   }
   return <section class="sc-sec" aria-labelledby="sc-mx-loop-h">
     <Head id="sc-mx-loop-h" kicker="Döngü efektleri" color="brand-purple" title="Sonsuz döngüde metin efektleri" example={t`Bazı kelimeler hiç durmaz`}
       lead="Dalga, gökkuşağı, neon, parıltı, ışıma: harf harf ya da kelime kelime, sonsuz döngüde. Ekrandan çıkınca durur, geri gelince devam eder." />
     <Reveal class="sc-mx-loop" effect="scale">
-      <div class="sc-mx-loop-stage sc-card"><span class="sc-mx-loop-word" ref={start}>{LOOP_TEXT}</span></div>
+      <div class="sc-mx-loop-stage sc-card"><span class="sc-mx-loop-word" ref={start} /></div>
       <div class="sc-mx-chips" role="group" aria-label="Döngü efekti">
         {LOOPS.map((l, i) => <Chip size="sm" selected={() => $at === i} onClick={() => play(i)}>{l.name}</Chip>)}
       </div>

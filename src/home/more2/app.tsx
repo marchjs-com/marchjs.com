@@ -2,6 +2,7 @@
 // survives a reload (store + persist, the storage manager); the device as signals (presence, viewport, device,
 // clipboard, idle); every language's plurals, numbers and dates; and the offline app with its updates (service
 // worker). Real March APIs throughout; the numbers come from home-stats.gen.ts.
+import { codeIn } from "../code-lang.ts";
 import "./app.css";
 import { onCleanup, t } from "march";
 import { inView, reducedMotion } from "march/motion";
@@ -26,12 +27,12 @@ const kb = (bytes: number): string => `${Math.round(bytes / 1024)} KB`
 // ── router: lazy pages, one chunk each ──────────────────────────────────────────────────────────────────────────
 
 /** The pages of a small app; each one's bar is how much of the page budget its chunk takes (a picture, not a measure). */
-const ROUTES: readonly { path: string; name: string; fill: number }[] = [
-  { path: "/", name: "Ana sayfa", fill: 0.42 },
-  { path: "/products", name: "Ürünler", fill: 0.68 },
-  { path: "/cart", name: "Sepet", fill: 0.35 },
-  { path: "/account", name: "Hesap", fill: 0.52 },
-  { path: "/panel", name: "Panel", fill: 0.86 },
+const ROUTES: readonly { path: string; label: string; fill: number }[] = [
+  { path: "/", label: "Ana sayfa", fill: 0.42 },
+  { path: "/products", label: "Ürünler", fill: 0.68 },
+  { path: "/cart", label: "Sepet", fill: 0.35 },
+  { path: "/account", label: "Hesap", fill: 0.52 },
+  { path: "/panel", label: "Panel", fill: 0.86 },
 ]
 const LOAD_MS = 900
 
@@ -59,7 +60,7 @@ function Router() {
           {ROUTES.map((r, i) => <li>
             <button type="button" class={() => `sc-ap-routebtn${$loaded[i] ? " is-loaded" : ""}${$at === i ? " is-current" : ""}`} aria-pressed={() => String($at === i)}
               on:click={() => { $loaded = $loaded.map((x, k) => (k === i ? false : x)); queueMicrotask(() => load(i)) }}>
-              <code>{r.path}</code><span class="sc-ap-routename">{r.name}</span>
+              <code>{r.path}</code><span class="sc-ap-routename">{r.label}</span>
               <span class="sc-ap-bar" aria-hidden="true"><i style={{ "--sc-ap-fill": String(r.fill) }} /></span>
               <span class="sc-ap-state">{() => ($loaded[i] ? "yüklendi" : "bekliyor")}</span>
             </button>
@@ -97,35 +98,35 @@ function Keep() {
         <TextInput value={state.note} onChange={(v: string) => { state.note = v }} placeholder="Bir not yaz, sonra sayfayı yenile" aria-label="Not" />
         <p class="sc-ap-keep-hint"><Icon of={check} size="sm" />{saved ? "Bu tarayıcıda kalıcı olarak saklanıyor" : "Bu tarayıcıda depolama kapalı: bellekte tutuluyor"}</p>
       </div>
-      <CodeView class="sc-ap-code" lang="ts" label="Kod" code={`const state = store({ count: 0, note: "" })
+      <CodeView class="sc-ap-code" lang="ts" label="Kod" code={() => codeIn(`const state = store({ count: 0, note: "" })
 persist(state, "${KEY}")
 
-state.count++          // ekran ve depo birlikte güncellenir`} />
+state.count++          // ekran ve depo birlikte güncellenir`, () => ({ "ekran ve depo birlikte güncellenir": t`ekran ve depo birlikte güncellenir` }))} />
     </Reveal>
   </section>
 }
 
 // ── the device, as signals ──────────────────────────────────────────────────────────────────────────────────────
 
-const PRESENCE: Record<string, string> = { active: "Etkin", idle: "Boşta", away: "Sekme arkada", offline: "Çevrimdışı" }
+const PRESENCE: Record<string, () => string> = { active: () => t`Etkin`, idle: () => t`Boşta`, away: () => t`Sekme arkada`, offline: () => t`Çevrimdışı` }
 
 function Device() {
   const v = viewport(), d = device(), c = clipboard(), p = presence(), i = idle()
   let $copyText = "MarchJS 🧡"
-  const ago = (): string => { const s = Math.max(0, Math.round((Date.now() - i.lastActive()) / 1000)); return s < 2 ? "şimdi" : `${s} sn önce` }
+  const ago = (): string => { const s = Math.max(0, Math.round((Date.now() - i.lastActive()) / 1000)); return s < 2 ? t`şimdi` : t`${s} sn önce` }
   return <section class="sc-sec" aria-labelledby="sc-ap-dev-h">
     <Head id="sc-ap-dev-h" kicker="Cihaz" color="brand-orange" title="Cihaz yöneticileri tarayıcıyı sinyale çevirir" example={t`Tarayıcının gücü, sinyal olarak`}
       lead={`Bağlantı, ekran, pano, boşta kalma, konum, bildirim, izinler: ${S.managers} yönetici her şeyi okunur bir sinyale çevirir. Değişince yalnız ona bakan yer güncellenir.`} />
     <Reveal class="sc-ap-dev" effect="scale" stagger={70}>
       <div class="sc-ap-tile sc-card"><span class="sc-ap-cap">Durum</span>
-        <b class={() => `sc-ap-presence is-${p.state()}`}>{() => PRESENCE[p.state()] ?? p.state()}</b>
+        <b class={() => `sc-ap-presence is-${p.state()}`}>{() => PRESENCE[p.state()]?.() ?? p.state()}</b>
         <span class="sc-ap-note">Bağlantıyı kes ya da sekmeyi değiştir</span></div>
       <div class="sc-ap-tile sc-card"><span class="sc-ap-cap">Ekran</span>
         <b>{() => `${v.width()} × ${v.height()}`}</b>
-        <span class="sc-ap-note">{() => `kırılım: ${v.breakpoint()} · ${v.touch() ? "dokunmatik" : "fare"}`}</span></div>
+        <span class="sc-ap-note">{() => t`kırılım: ${v.breakpoint()} · ${v.touch() ? t`dokunmatik` : t`fare`}`}</span></div>
       <div class="sc-ap-tile sc-card"><span class="sc-ap-cap">Cihaz</span>
-        <b>{() => `${d.cores() ?? "?"} çekirdek`}</b>
-        <span class="sc-ap-note">{() => `piksel oranı ${d.pixelRatio()} · ağ ${d.network().effectiveType}`}</span></div>
+        <b>{() => t`${d.cores() ?? "?"} çekirdek`}</b>
+        <span class="sc-ap-note">{() => t`piksel oranı ${d.pixelRatio()} · ağ ${d.network().effectiveType}`}</span></div>
       <div class="sc-ap-tile sc-card"><span class="sc-ap-cap">Son hareket</span>
         <b>{() => (i.idle() ? "boşta" : ago())}</b>
         <span class="sc-ap-note">Hiçbir şeye dokunma, bekle</span></div>
@@ -177,7 +178,8 @@ const STEPS: readonly { title: string; text: string }[] = [
   { title: "Yeni sürüm iner", text: "Arka planda yeni sürüm hazırlanır, eski önbellek silinmez." },
   { title: "Tek dokunuşla güncellenir", text: "Kullanıcıya sorulur; onaylayınca sayfa yeni sürüme geçer." },
 ]
-const SW_LABEL: Record<string, string> = { off: "kapalı (bu sayfada kayıtlı değil)", unsupported: "desteklenmiyor", installing: "kuruluyor", ready: "hazır", update: "yeni sürüm bekliyor", blocked: "engellendi", error: "hata" }
+const SW_LABEL: Record<string, () => string> = { off: () => t`kapalı (bu sayfada kayıtlı değil)`, unsupported: () => t`desteklenmiyor`, installing: () => t`kuruluyor`,
+  ready: () => t`hazır`, update: () => t`yeni sürüm bekliyor`, blocked: () => t`engellendi`, error: () => t`hata` }
 const STEP_MS = 1600
 
 function Offline() {
@@ -199,7 +201,7 @@ function Offline() {
           <b>{s.title}</b><span>{s.text}</span>
         </li>)}
       </ol>
-      <p class="sc-ap-sw-live"><span class="sc-ap-cap">Bu sayfada</span> <Badge tone="info">{() => SW_LABEL[swState()] ?? swState()}</Badge></p>
+      <p class="sc-ap-sw-live"><span class="sc-ap-cap">Bu sayfada</span> <Badge tone="info">{() => SW_LABEL[swState()]?.() ?? swState()}</Badge></p>
     </div>
   </section>
 }

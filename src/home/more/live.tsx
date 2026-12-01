@@ -1,7 +1,7 @@
 // Home page sections (a lazy part): a chart fed live while it is on screen, and the test run of the library printed
 // line by line into a read-only terminal.
 import "./more.css";
-import { onCleanup, t } from "march";
+import { onCleanup, locale, t } from "march";
 import { inView, onFrame, reducedMotion } from "march/motion";
 import { LineChart, BarChart } from "march/charts";
 import { Terminal, type TerminalApi } from "march/components/composite/terminal";
@@ -19,8 +19,9 @@ const start = (): { t: number; visits: number; sales: number }[] => {
   let v = 40, s = 25
   return Array.from({ length: POINTS }, (_, t) => ({ t, visits: (v = next(v)), sales: (s = next(s) * 0.7) }))
 }
-const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
-const week = () => DAYS.map((day) => ({ day, value: Math.round(20 + Math.random() * 75) }))
+/** The days' short names in the active language (Intl: Monday first; 1 Jan 2024 was a Monday). */
+const days = (): string[] => { const f = new Intl.DateTimeFormat(locale(), { weekday: "short" }); return Array.from({ length: 7 }, (_, i) => f.format(new Date(2024, 0, 1 + i))) }
+const week = () => Array.from({ length: 7 }, () => Math.round(20 + Math.random() * 75))
 
 type Point = { t: number; visits: number; sales: number }
 const lerp = (a: Point, b: Point, k: number): Point => ({ t: a.t + (b.t - a.t) * k, visits: a.visits + (b.visits - a.visits) * k, sales: a.sales + (b.sales - a.sales) * k })
@@ -60,11 +61,11 @@ function Charts() {
     <Reveal class="sc-charts" effect="up" stagger={110}>
       <div class="sc-chart-card sc-card" ref={feed}>
         <span class="sc-chart-cap">Canlı ziyaret ve satış</span>
-        <LineChart data={$points} x="t" y={["visits", "sales"]} series={["Ziyaret", "Satış"]} height={220} yMin={0} yMax={100} title="Canlı ziyaret ve satış" />
+        <LineChart data={$points} x="t" y={["visits", "sales"]} series={[t`Ziyaret`, t`Satış`]} height={220} yMin={0} yMax={100} title="Canlı ziyaret ve satış" />
       </div>
       <div class="sc-chart-card sc-card">
         <span class="sc-chart-cap">Haftalık katılım</span>
-        <BarChart data={$week} x="day" y="value" height={220} yMin={0} yMax={100} animate="spring" title="Haftalık katılım" legend={false} />
+        <BarChart data={() => { const d = days(); return $week.map((value, i) => ({ day: d[i]!, value })) }} x="day" y="value" height={220} yMin={0} yMax={100} animate="spring" title="Haftalık katılım" legend={false} />
       </div>
     </Reveal>
   </section>
