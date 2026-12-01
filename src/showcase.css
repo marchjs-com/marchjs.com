@@ -451,6 +451,9 @@ button.sc-part:hover, button.sc-part:focus-visible, a.sc-part:hover, a.sc-part:f
     -4rem -4rem / calc(100% + 8rem) calc(100% + 8rem) no-repeat border-box no-clip; }
   .sc-shell .m-shell-header { --sc-cx: calc(var(--sc-joint-x) - var(--sc-gap)); --sc-cy: calc(var(--sc-joint-y) - var(--sc-bar-top)); }
   .sc-rail { --sc-cx: calc(var(--sc-joint-x) - var(--sc-gap)); --sc-cy: calc(var(--sc-joint-y) - var(--sc-gap)); }
+  /* right to left the mark sits at the top-right corner: the hole is measured from the card's right edge (the mask
+     box reaches 4rem past both sides, so 100% less the same offset is its mirror) */
+  :root[dir="rtl"] .sc-shell .m-shell-header, :root[dir="rtl"] .sc-rail { mask-image: radial-gradient(circle at calc(100% - var(--sc-cx) - 4rem) calc(var(--sc-cy) + 4rem), transparent var(--sc-hole), black calc(var(--sc-hole) + .5px)); }
   /* the frame comes in to a narrow page's content (shell-menu.tsx fit): the bar narrows, the rail and the mark slide in */
   .sc-shell .m-shell-header { position: fixed; inset-block-start: var(--sc-bar-top); inset-inline: calc(var(--sc-gap) + var(--sc-shift-l, 0px)) calc(var(--sc-gap) + var(--sc-shift-r, 0px));
     transition: inset-inline-start var(--m-dur-slow) var(--m-ease-out), inset-inline-end var(--m-dur-slow) var(--m-ease-out); min-block-size: var(--sc-bar-h); block-size: var(--sc-bar-h);
