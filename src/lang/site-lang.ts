@@ -47,7 +47,10 @@ export function startLang(): Promise<string> {
       ? async () => { const [lib, own] = await Promise.all([import("march/i18n/tr"), first(code)]); return { ...lib.default, ...own }; }
       : () => first(code));
   }
-  return startLocale({ available: LANGS, default: DEFAULT_LANG });
+  // the build's prerender (march build, at http://prerender.invalid) writes every page in the default language: not in
+  // the build machine's language, and with no remembered choice
+  const prerender = globalThis.location?.hostname === "prerender.invalid";
+  return startLocale({ available: LANGS, default: DEFAULT_LANG, ...(prerender ? { detect: false, persist: false } : {}) });
 }
 
 /** A language's file of a section, downloaded once (also while another request for it is on the way). */
