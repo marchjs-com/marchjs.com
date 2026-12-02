@@ -10,6 +10,7 @@ import "./project.css"
 import { h, signal, computed, effect, untrack, batch, onCleanup, createRoot, t } from "march"
 import { appUrl } from "march/base"
 import { IconButton, Button, Menu, Spinner, Alert, Empty, CodeView, Terminal, toast, confirm, prompt, openDialog, colorThemes, type TerminalApi, type MenuItem } from "march/ui"
+import { focusedSelection } from "../editor-selection.ts";
 import { AppUI, AppPreview, definePlugin, vaultPlugin, aiPlugin, type AiService, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, movePanel, groupOf, row, col, tabs, type AppKit, type AppPanel, type AppFile, type DockApi, type Preset, type CodeProblem, type TypeScriptService, type MarchCatalog } from "march/app-ui"
 import { ActivityBar } from "march/components/navigation/activity-bar"
 import { StatusBar, type StatusItem } from "march/components/layout/status-bar"
@@ -545,8 +546,7 @@ let aiSys: (() => Promise<string>) | null = null
 const AI_SYSTEM = async (): Promise<string> => (aiSys ??= (await late()).aiSystem(AI_RULES))()
 const aiContext = () => {
   const file = untrack(active), b = file ? untrack(project)?.buffers.get(file) : undefined
-  const ta = document.activeElement
-  const selection = ta instanceof HTMLTextAreaElement && ta.classList.contains("m-ced-input") && ta.selectionEnd > ta.selectionStart ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : undefined
+  const selection = focusedSelection()
   const problems = untrack(allProblems).filter((p) => p.file === file).map((p) => `${relative("/", p.file)}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`)
   const e = runErrors.current()
   return { file: file ? relative("/", file) : undefined, code: b ? untrack(b.text) : undefined, selection, problems, error: e ? [e.title, ...e.frames.map((f) => `  at ${f.fn} (${f.file}:${f.line})`)].join("\n") : undefined }
@@ -753,7 +753,7 @@ export default function ProjectLayout(props: { ide: () => IdeJson; id: () => str
     typeScriptPlugin({ worker: appUrl("playground/ts-worker.js"), typescript: appUrl("playground/ts/typescript.js"), lib: appUrl("playground/ts/"),
       // the project's other files, so an import of ./data/x.ts is known (read once when the service starts)
       env: async () => { const p = untrack(project); const out: Record<string, string> = { "/march-project-assets.d.ts": ASSET_TYPES }; if (p) for (const [k, v] of Object.entries(await p.sources())) if (/\.[jt]sx?$/.test(k)) out["/" + k] = v; return out } }),
-    codeEditorPlugin({ match: CODE_TEXT, save: (f) => void saveFile(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }),
+    codeEditorPlugin({ editor: "source", match: CODE_TEXT, save: (f) => void saveFile(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }),
     marchLanguagePlugin({ catalog: (): Promise<MarchCatalog> => fetch(appUrl("api/index.tr.json")).then((r) => r.json() as Promise<MarchCatalog>) }),
     viewersPlugin({ read: (path) => untrack(project)!.fs.readFile(path), binary: (path) => isBinaryPath(path) || !!untrack(project)?.buffers.get(path)?.binary, edit: (f) => { const t = kit?.fileTypes().find((x) => x.id !== "markdown" && (typeof x.match === "function" ? x.match("x.ts") : x.match.test("x.ts"))); return t ? t.mount(f) : null } }),
     editors.plugin,

@@ -12,6 +12,7 @@ import { registry } from "../../catalog/registry.gen.ts";
 import type { PlaygroundOption } from "../../catalog/spec.ts";
 import { appUrl } from "march/base";
 import { PaletteButton, Spinner, Segmented, JsonView, Terminal, PropertyGrid, IconPicker, Chip, Combobox, Toggle, Select, Badge, Button, IconButton, Dropdown, toast, colorThemes, Tree, CodeView, Alert, type TerminalApi, type TerminalCommand, type TerminalIO, type PropertySpec } from "march/ui";
+import { focusedCaret, focusedSelection } from "../editor-selection.ts";
 import { AppUI, AppPreview, codeEditorPlugin, marchLanguagePlugin, typeScriptPlugin, debuggerPlugin, vaultPlugin, aiPlugin, groups, type AiService, type DebuggerService, type TypeScriptService, type AppKit, type DockApi, row, col, tabs, type AppPanel, type Preset, type MarchCatalog, type CodeProblem } from "march/app-ui";
 import { x as xIcon, sparkles, alertTriangle, packageBox, activity, checkCircle, image, video, save, history, plus, database, zap, monitor, sliders, layers, braces, users, code, terminal, fileText, globe, plug } from "march/icons";
 import { KeyValueEditor, TextInput, JsonEditor } from "march/forms"
@@ -1502,18 +1503,21 @@ const watchPreview = (el: HTMLElement): void => {
 // the other way: the caret's line in the file in front outlines what that line draws in the preview
 let litNow: Element[] = []
 const outlineCaretLine = (): void => {
-  const ta = document.activeElement
+  const caret = focusedCaret()
   const off = (): void => { for (const x of litNow) x.classList.remove("sc-src-lit"); litNow = [] }
-  if (!(ta instanceof HTMLTextAreaElement) || !ta.classList.contains("m-ced-input") || !previewEl || !runtimeNow) return off()
+  if (!caret || !previewEl || !runtimeNow) return off()
   const file = active(), text = files.get(file)?.peek()
-  if (text === undefined || ta.value !== text) return off()
-  const line = ta.value.slice(0, ta.selectionStart ?? 0).split("\n").length
+  if (text === undefined || caret.text !== text) return off()
+  const line = caret.line
   const next = runtimeNow.elementsAt(previewEl, file, line)
   if (next.length === litNow.length && next.every((x, i) => x === litNow[i])) return
   off(); litNow = next
   for (const x of next) x.classList.add("sc-src-lit")
 }
+// the editor moves its caret with keys and the pointer (its text input's own selection is not the caret)
 document.addEventListener("selectionchange", outlineCaretLine)
+document.addEventListener("keyup", outlineCaretLine)
+document.addEventListener("pointerup", outlineCaretLine)
 // an error the preview's code throws (as it runs, or later: an event handler, a promise): a box over the preview with
 // the message and the code's places it came through (the bundle's stack mapped back by the build's source map); a place
 // opens its file at that line. The next good run takes the box away.
@@ -1771,8 +1775,7 @@ const saveAndBuild = (path?: string): void => {
 const AI_SYSTEM = aiSystem("The files of the workspace are .tsx; the preview runs them with March. Tests use march/testing (test, expect, renderTest).\nWhen you change a file, reply with the WHOLE file in one fenced code block (```tsx), then a short list of what changed. Keep answers short and concrete.")
 const aiContext = () => {
   const file = active(), code = files.get(file)?.peek()
-  const ta = document.activeElement
-  const selection = ta instanceof HTMLTextAreaElement && ta.classList.contains("m-ced-input") && ta.selectionEnd > ta.selectionStart ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : undefined
+  const selection = focusedSelection()
   const problems = allProblems().filter((p) => p.file === file).map((p) => `${p.file}:${p.line}:${p.col} ${p.error ? "error" : "warning"} ${p.message}`)
   const e = runErrors.current()
   return { file, code, selection, problems, error: e ? [e.title, ...e.frames.map((f) => `  at ${f.fn} (${f.file}:${f.line})`)].join("\n") : undefined }
@@ -1793,7 +1796,7 @@ const aiApply = (file: string, code: string): void => {
   print(`[${stamp()}] ` + t`✨ AI önerisi ${target} dosyasına yazıldı (kaydedince derlenir; Ctrl+Z geri alır)`, "success")
 }
 const ai = aiPlugin({ context: aiContext, apply: aiApply, open: (id) => dock?.open(id), system: AI_SYSTEM, reference: aiReference, panel: { place: { near: "console" } } })
-const PLUGINS = [typescript, debug, vaultPlugin({ panel: { place: { near: "console" } } }), ai, codeEditorPlugin({ save: (f) => saveAndBuild(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }), withExtensionSuggestions(marchLanguagePlugin({ catalog }), extInfo, editorProps, editorComponent, { icons: marchIcons, packs: iconPacks, iconNames, components: marchComponents, sx: SX_SPEC })]
+const PLUGINS = [typescript, debug, vaultPlugin({ panel: { place: { near: "console" } } }), ai, codeEditorPlugin({ editor: "source", save: (f) => saveAndBuild(f.path), formatOnSave: true, problems: setProblems, openProblems: () => dock?.open("problems"), goTo: (path) => goTo()[path] }), withExtensionSuggestions(marchLanguagePlugin({ catalog }), extInfo, editorProps, editorComponent, { icons: marchIcons, packs: iconPacks, iconNames, components: marchComponents, sx: SX_SPEC })]
 
 // the next build (one at a time: a newer request replaces a waiting one)
 let timer: ReturnType<typeof setTimeout> | undefined

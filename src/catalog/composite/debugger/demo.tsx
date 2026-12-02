@@ -1,13 +1,13 @@
-// Showcase stage for Debugger: a small program in a CodeEditor with line numbers (click a number: a breakpoint) and
+// Showcase stage for Debugger: a small program in a SourceEditor with line numbers (click a number: a breakpoint) and
 // the Debugger beside it. The program below is written with the calls the instrumenter (march-app-ui, instrument.js)
 // writes in, so the stage needs no compiler: Start runs it, the breakpoint on line 4 stops in the loop, Continue goes
 // to the next round, the watch `sum * 2` follows.
 import { Debugger, createDebugSession, type DebugMeta, type DebuggerSection } from "march/components/composite/debugger";
-import { CodeEditor } from "march/components/composite/code-editor";
+import { SourceEditor } from "march/components/composite/source-editor";
 import { star, sparkles } from "march/icons";
 
 export const code = `const session = createDebugSession({ persist: "my-debugger" })
-<CodeEditor lineNumbers value={source} lineMarks={() => session.breakpoints().map((b) => ({ line: b.line, kind: b.condition ? "conditional" : "breakpoint" }))}
+<SourceEditor value={source} language="js" lineMarks={() => session.breakpoints().map((b) => ({ line: b.line, kind: b.condition ? "conditional" : "breakpoint" }))}
   activeLine={() => session.litLine("cart.js")} onGutter={(line) => session.toggleBreakpoint("cart.js", line)} />
 <Debugger session={session} onStart={() => { session.begin(metas); run() }} />`
 
@@ -54,7 +54,7 @@ export default function DebuggerDemo(props: { values: { watch: boolean; scope: b
   const v = props.values
   const sections = (): DebuggerSection[] => [v.watch && "watch", v.scope && "scope", v.stack && "stack", v.breakpoints && "breakpoints", v.output && "output"].filter((k): k is DebuggerSection => !!k)
   return <div class="sc-dbg-demo">
-    <CodeEditor class="sc-dbg-code" lineNumbers value={SOURCE} readonly copy={false} message={false} label="cart.js"
+    <SourceEditor class="sc-dbg-code" value={SOURCE} language="js" readonly label="cart.js" height="22rem" options={{ minimap: false }}
       lineMarks={() => session.breakpoints().map((b) => ({ line: b.line, kind: !b.enabled ? "off" : b.log ? "log" : b.condition ? "conditional" : "breakpoint" }))}
       activeLine={() => session.litLine(FILE)} onGutter={(line: number) => session.toggleBreakpoint(FILE, line)} />
     {() => {

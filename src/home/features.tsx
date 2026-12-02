@@ -11,7 +11,6 @@ import { Link } from "march/router";
 import { Avatar, AvatarGroup, Badge, Button, Chip, CodeView, LikeButton, Progress, Rating, Slider, Toggle } from "march/ui";
 import { bounceIn, elastic, glitch, inkBleed, jelly, pixelate, splitFlap, swing } from "march/motion/text";
 import { Reveal } from "march/components/landing/reveal";
-import { CodeEditor } from "march/components/composite/code-editor";
 import { Icon, arrowRight, check, eye, globe, lock, shieldCheck, sparkles } from "march/icons";
 import { HOME_STATS as S } from "../home-stats.gen.ts";
 import { Head } from "./head.tsx";
@@ -119,7 +118,7 @@ function Signals() {
  *  names, not words: given as text nodes, which the page language leaves as they are. */
 const ROWS: readonly (readonly string[])[] = [
   ["Button", "DatePicker", "DataTable", "Dialog", "CommandPalette", "Tabs", "ColorPicker", "Kanban", "Calendar", "Toast", "Tooltip", "Carousel"],
-  ["FlowEditor", "CodeEditor", "Terminal", "DockLayout", "PropertyGrid", "Debugger", "TreeView", "JsonEditor", "BarChart", "Heatmap", "Stepper", "Wizard"],
+  ["FlowEditor", "SourceEditor", "Terminal", "DockLayout", "PropertyGrid", "Debugger", "TreeView", "JsonEditor", "BarChart", "Heatmap", "Stepper", "Wizard"],
   ["ChatBubble", "LikeButton", "PostCard", "Avatar", "Rating", "Slider", "Toggle", "Combobox", "IconPicker", "FontPicker", "Pricing", "Reveal"],
 ]
 const PEOPLE = ["Tolga", "Öykü", "Bulut", "Rüzgar", "Deniz", "Ada"]
@@ -203,8 +202,8 @@ function Ide() {
     <Reveal class="sc-try" effect="up" stagger={120}>
       <div class="sc-try-win sc-card" ref={run}>
         <div class="sc-try-bar" aria-hidden="true"><i /><i /><i /><span>Button.tsx</span></div>
-        {/* a read-only code editor: the code is typed into it */}
-        <CodeEditor value={snippet().code.slice(0, $typed)} lang="tsx" readonly shortcuts={false} label="Yazılan kod" class="sc-try-editor" />
+        {/* read-only code, coloured: the code is typed into it (CodeView: no editor engine on the home page) */}
+        <CodeView code={() => snippet().code.slice(0, $typed)} lang="tsx" toolbar={false} label="Yazılan kod" class="sc-try-editor" />
       </div>
       <div class="sc-try-out sc-card" aria-live="off">
         <span class="sc-try-tag">Önizleme</span>
