@@ -14,7 +14,6 @@
  "composite/bottom-nav": {"page":"/navigation"},
  "composite/chat-composer": {"page":"/social"},
  "composite/chat-thread": {"page":"/social"},
- "composite/code-editor": {"page":"/editors"},
  "composite/source-editor": {"page":"/editors"},
  "composite/color-picker": {"page":"/editors"},
  "composite/command-palette": {"page":"/overlays"},

@@ -6,8 +6,7 @@
 import { TOPIC_ROWS } from "../topic-titles.gen.ts";
 import { IDE_COMPONENTS } from "./ide-list.gen.ts";
 
-// A slug that two sections share (/editors/code is CodeEditor, /forms/code is CodeInput) has its folder named after
-// the section too: components/editors-code/ide.json. A unique slug may use either name.
+// A slug that two sections share has its folder named after the section too (components/<section>-<slug>/ide.json). A unique slug may use either name.
 const wanted = new Set(IDE_COMPONENTS);
 const uses = new Map<string, number>();
 // (the topic pages from start-up's titles table: this module is part of start-up, topics.ts is not)

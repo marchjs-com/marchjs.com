@@ -29,7 +29,6 @@
  "actions/chip": "/buttons/chip",
  "forms/choice-picker": "/forms/choice-picker",
  "typography/clamp-text": "/text/clamp-text",
- "composite/code-editor": "/editors/code",
  "forms/code-input": "/forms/code",
  "typography/code-view": "/data/code-view",
  "forms/color-input": "/forms/color-input",
