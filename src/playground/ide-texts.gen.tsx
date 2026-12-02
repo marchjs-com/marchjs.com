@@ -143,8 +143,6 @@ export const IDE_TEXTS = (): string[] => [
   t`cubic-bezier tutamakları, hazır eğriler, canlı önizleme.`,
   // components/editor-frame/ide.json
   t`Kenar ve odak halkası, üst çubuk, yazma alanı, alt çubuk: kendi editörünüz için aynı görünüm.`,
-  // components/editors-code/ide.json
-  t`Yazdıkça renklenen kod, imleçte öneri listesi, parlayan ve altı çizilen aralıklar, durum satırı.`,
   // components/editors-source/ide.json
   t`Tam kod editörü: sözdizimi ağacı, katlama, tamamlama, değer editörleri, mini harita, Vim/Emacs; March temasıyla, görünür olunca yüklenir.`,
   // components/editors-tree/ide.json
