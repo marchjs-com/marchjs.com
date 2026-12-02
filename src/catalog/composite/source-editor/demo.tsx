@@ -2,7 +2,7 @@
 // the panel goes to the running editor at once (the engine options through `options`, the rest as props).
 import { untrack } from "march";
 import { SourceEditor } from "march/components/composite/source-editor";
-import { engineOptions, THEMES, type Values } from "./playground.ts";
+import { THEMES, type Values } from "./playground.ts";
 
 // one sample per language: nested blocks (guides, folding, bracket colours), a long line (wrap, ruler), a TODO, tabs,
 // colours (swatches in CSS)
@@ -75,8 +75,22 @@ export default function SourceEditorDemo(props: { values: Values }) {
     if (props.values.sample !== sample) { sample = props.values.sample; untrack(() => { $code = SAMPLES[sample] ?? "" }) }
     return sample
   }
+  // every engine option of the panel, as the engine names it (the engine sends on only what changed)
+  const options = () => {
+    const v = props.values
+    return {
+      wrap: v.wrap, lineNumbers: v.lineNumbers as "on" | "relative" | "off", fontSize: v.fontSize, lineHeight: v.lineHeight, tabSize: v.tabSize,
+      renderWhitespace: v.renderWhitespace as "none" | "tabs" | "all", minimap: v.minimap, overviewRuler: v.overviewRuler, statusBar: v.statusBar,
+      folding: v.folding, indentGuides: v.indentGuides, activeIndentGuide: v.activeIndentGuide, bracketColors: v.bracketColors,
+      highlightActiveLine: v.highlightActiveLine, dimComments: v.dimComments, todoHighlights: v.todoHighlights, colorSwatches: v.colorSwatches,
+      rulers: v.rulers ? [80] : [], focusMode: v.focusMode, caretStyle: v.caretStyle as "line" | "block" | "underline",
+      caretBlink: v.caretBlink as "blink" | "smooth" | "phase" | "expand" | "solid", keymapMode: v.keymapMode as "default" | "vim" | "emacs",
+      renderer: v.renderer as "dom" | "canvas" | "webgl", direction: v.direction as "ltr" | "rtl", fontLigatures: v.fontLigatures,
+      screenReaderMode: v.screenReaderMode,
+    }
+  }
   return <SourceEditor bind:value={$code} language={language()} height={props.values.height}
-    options={engineOptions(props.values)} theme={THEMES[props.values.theme] ?? null}
+    options={options()} theme={THEMES[props.values.theme] ?? null}
     motion={props.values.motion as "full" | "subtle" | "none"} readonly={props.values.readonly} disabled={props.values.disabled}
     m:color={props.values.color || undefined} />
 }
