@@ -3,6 +3,7 @@
 // use of the layout comes in as arguments (no import of its modules: see late-lib.ts).
 import { untrack, t } from "march"
 import { Button, Badge, toast, confirm } from "march/ui"
+import { selectionIn } from "../editor-selection.ts"
 import { Icon } from "march/icons"
 import { basename, pickFolder, canPickFolder } from "march/fs"
 import type { Project, Buffer, ProjectOrigin } from "./model.ts"
@@ -158,8 +159,7 @@ export function checkHooks(c: CheckContext) {
     /** The text selected in the editor of the file in front. */
     selection: () => {
       const b = untrack(c.project)?.buffers.get(untrack(c.active) ?? "")
-      const ta = [...document.querySelectorAll<HTMLTextAreaElement>("textarea.m-ced-input")].find((t) => b && t.value === untrack(b.text))
-      return ta ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : null
+      return b ? selectionIn(untrack(b.text)) : null
     },
     /** The project's packages (name → version); adding one as the panel's Ekle does (returns its error, "" when added); removing one. */
     packages: () => ({ ...untrack(c.deps) }),

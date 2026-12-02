@@ -1,11 +1,11 @@
-// The code under a workbench stage. A folder whose playground.ts has `code` gets a CodeEditor: the code is written
+// The code under a workbench stage. A folder whose playground.ts has `code` gets a SourceEditor: the code is written
 // from the options, an edit is read back into them (gen-code.ts), a changed prop flashes, the foot line says in
 // Turkish what could not be read. Other folders show the first code block of docs.md, read-only (the code widget).
 import { signal, effect, untrack, batch, onCleanup } from "march";
 import { scopedMode } from "./stage-mode.ts";
 import { Widget, codeView, Kbd } from "march/ui";
 import type { PlaygroundOption, PlaygroundSpec, PlaygroundCode } from "./catalog/spec.ts";
-import { CodeEditor, jsxCompleter, type CodeMark, type JsxProp } from "march/components/composite/code-editor";
+import { SourceEditor, jsxCompleter, type CodeMark, type JsxProp } from "march/components/composite/source-editor";
 import { mProps } from "march/props";
 import { genCode, parseCode, lexCode, optionAttrs, choices, COMMON_ATTRS, type ExtraAttr } from "./gen-code.ts";
 
@@ -166,10 +166,13 @@ export function CodeBox(p: CodeBoxProps) {
   const dark = scopedMode(() => "dark")
 
   return <div class="sc-wb-code sc-wb-edit" style={dark}>
-    <CodeEditor value={text()} onChange={onChange} onBlur={onBlur} lang="tsx" marks={marks()} complete={jsxCompleter({ tag, props: suggest })}
-      label="Kod: değiştir, sahne ve Seçenekler birlikte güncellenir" suggestionsLabel="Öneriler" copyLabel="Kopyala"
+    {/* the full code editor, loaded when the code comes into view; as tall as the code (a few lines), no panels */}
+    <SourceEditor value={text()} onChange={onChange} onBlur={onBlur} language="tsx" marks={marks()} complete={jsxCompleter({ tag, props: suggest })}
+      height={`calc(${Math.min(18, text().split("\n").length + 1)} * 20px + 12px)`}
+      options={{ minimap: false, statusBar: false, overviewRuler: false, stickyScroll: false, folding: false, lineNumbers: "off", rulers: [], breadcrumbs: false }}
+      label="Kod: değiştir, sahne ve Seçenekler birlikte güncellenir" copyLabel="Kopyala"
       status={errors().length ? "error" : "ok"}
       message={errors()[0] ?? (edited() ? "Kod, sahne ve Seçenekler eşit." : "Kodu değiştir: sahne ve Seçenekler anında uyar.")}
-      hint={<span class="m-ced-hint"><Kbd>Ctrl</Kbd><Kbd>Boşluk</Kbd>öneriler</span>} />
+      hint={<span class="sc-wb-hint"><Kbd>Ctrl</Kbd><Kbd>Boşluk</Kbd>öneriler</span>} />
   </div>
 }

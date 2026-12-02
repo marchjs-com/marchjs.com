@@ -92,7 +92,7 @@ async function paletteIssues() {
   const open = () => b.ev(`!!document.querySelector(".m-palette")`);
   const shut = async () => { await b.ev(`document.querySelector(".m-pal-input")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`); await sleep(400); };
   const press = (target) => `(() => { const el = ${target}; if (!el) return false; el.focus?.(); el.dispatchEvent(new (el.ownerDocument.defaultView.KeyboardEvent)("keydown", { key: "k", code: "KeyK", ctrlKey: true, bubbles: true, cancelable: true })); return true })()`;
-  for (const [where, target] of [["the code editor", `[...document.querySelectorAll("textarea.m-ced-input")].find((t) => t.offsetParent)`], ["the preview", `document.querySelector(".pj-pv-host iframe")?.contentDocument?.body`]]) {
+  for (const [where, target] of [["the code editor", `[...document.querySelectorAll(".m-source-editor .ce-input")].find((t) => t.offsetParent)`], ["the preview", `document.querySelector(".pj-pv-host iframe")?.contentDocument?.body`]]) {
     if (!(await b.ev(press(target)))) { out.push(`Ctrl+K: no ${where} to press it in`); continue; }
     await sleep(500);
     if (!(await open())) out.push(`Ctrl+K in ${where} did not open the command palette`);

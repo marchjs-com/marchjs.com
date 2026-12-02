@@ -174,7 +174,7 @@ export async function openBuildOutput(o: OutputSource): Promise<void> {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const when = new Date(o.build.at).toLocaleTimeString("tr-TR", { hour12: false });
-  await openDialog(() => <AppUI class="sc-out" panels={panels} presets={presets} plugins={[codeEditorPlugin()]} label="Son derleme" layoutMenu={false}
+  await openDialog(() => <AppUI class="sc-out" panels={panels} presets={presets} plugins={[codeEditorPlugin({ editor: "source", formatOnSave: false })]} label="Son derleme" layoutMenu={false}
     description={`${when} · ${paths.length} dosya · ${kb(size)}`}
     tools={<Button size="sm" variant="secondary" icon={download} onClick={save}>İndir (.zip)</Button>}
     onClose={(id: string) => { open.set(untrack(open).filter((x) => tabId(x.path) !== id)) }}

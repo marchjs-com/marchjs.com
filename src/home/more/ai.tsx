@@ -6,8 +6,7 @@
 import "./more.css";
 import { onCleanup, t } from "march";
 import { inView, reducedMotion } from "march/motion";
-import { Badge, Button, Checkbox, Progress, Select, Spinner } from "march/ui";
-import { CodeEditor } from "march/components/composite/code-editor";
+import { Badge, Button, Checkbox, CodeView, Progress, Select, Spinner } from "march/ui";
 import { Reveal } from "march/components/landing/reveal";
 import { Icon, arrowLeft, arrowRight, check, sparkles } from "march/icons";
 import { REPO } from "../../repo.ts";
@@ -209,7 +208,7 @@ export default function Ai() {
           <span class="sc-ai-who"><Icon of={sparkles} size="sm" /> Ajan</span>
           <span class="sc-ai-state">{() => ($phase === "idle" || $phase === "ask" ? "dinliyor" : $phase === "think" ? "düşünüyor…" : $phase === "code" ? "MarchJS yazıyor…" : "bitti")}</span>
         </div>
-        <CodeEditor value={ex().code.split("\n").slice(0, $lines).join("\n")} lang="tsx" readonly shortcuts={false} label="Ajanın yazdığı kod" class="sc-ai-code" />
+        <CodeView code={() => ex().code.split("\n").slice(0, $lines).join("\n")} lang="tsx" toolbar={false} label="Ajanın yazdığı kod" class="sc-ai-code" />
       </div>
       <div class="sc-ai-side">
         <div class="sc-ai-frame sc-card">

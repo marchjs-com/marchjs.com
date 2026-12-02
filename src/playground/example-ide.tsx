@@ -98,7 +98,7 @@ export function ExampleIde(props: { files: readonly ExampleFile[]; entry?: strin
     </AppPreview> },
   ]
   const presets: Record<string, Preset> = { main: { title: props.label, tree: () => row([0.45, tabs([pv])], [0.55, tabs(ids)]) } }
-  const plugins = [codeEditorPlugin({ save: () => void draw() }), marchLanguagePlugin({ catalog })]
+  const plugins = [codeEditorPlugin({ editor: "source", save: () => void draw() }), marchLanguagePlugin({ catalog })]
   // until the example nears the screen it is a light stand-in of the same size (the preview area, the files' names and the
   // first file's text): a page with several examples opens without drawing their workspaces at once
   const live = signal(false)
