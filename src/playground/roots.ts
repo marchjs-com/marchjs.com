@@ -1,8 +1,8 @@
 // The elements a playground file writes at its top level, assigned to nothing (a quick try):
-//   <CodeEditor lineNumbers bind:value={$code} />
+//   <SourceEditor bind:value={$code} />
 //   <Debugger session={session} />
 // Each is a component of its own for the preview (a cell, its Properties, its place in the Dependencies tree): the build
-// writes it as `export const CodeEditor_1 = (p) => <CodeEditor … {...p} />`, so its props are the ones written in the code
+// writes it as `export const SourceEditor_1 = (p) => <SourceEditor … {...p} />`, so its props are the ones written in the code
 // and what is changed in Properties goes over them.
 
 /** A top-level element: its export name, its tag, where it stands and where its opening tag ends (the spread goes there). */

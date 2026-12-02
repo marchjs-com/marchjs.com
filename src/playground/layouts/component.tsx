@@ -92,10 +92,10 @@ const followTabs = (api: DockApi) => {
 const settledText = (): string => saved.get(active())?.() ?? ""
 // the components the file in front exports (names with a capital letter): each has a cell of the preview and a root
 // in the Dependencies tree
-// the elements the file writes at its top level, assigned to nothing (<CodeEditor … />): components of their own,
-// named by their tag (CodeEditor_1); their props are the written ones, Properties go over them
+// the elements the file writes at its top level, assigned to nothing (<SourceEditor … />): components of their own,
+// named by their tag (SourceEditor_1); their props are the written ones, Properties go over them
 const jsxRoots = computed((): JsxRoot[] => findRoots(settledText()), { equals: (a, b) => !!a && !!b && a.map((r) => r.name + r.tag).join() === b.map((r) => r.name + r.tag).join() })
-/** The tag a top-level element's name stands for (CodeEditor_1 → CodeEditor); undefined for a name the file exports. */
+/** The tag a top-level element's name stands for (SourceEditor_1 → SourceEditor); undefined for a name the file exports. */
 const rootTag = (name: string): string | undefined => jsxRoots().find((r) => r.name === name)?.tag
 /** The code built: the top-level elements written as exports. */
 const forBuild = (src: string): string => exportRoots(src)
