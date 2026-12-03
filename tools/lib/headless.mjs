@@ -83,7 +83,12 @@ export async function openHeadless({ base = null, serve = "static", prefix = "",
   const profile = mkdtempSync(join(tmpdir(), "march-audit-"));
   const browser = spawn(exe, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions", "--hide-scrollbars", ...(process.env.CI ? ["--no-sandbox"] : []), ...(files ? ["--allow-file-access-from-files"] : []), ...args, "about:blank"], { stdio: "ignore" });
   let target;
-  for (let i = 0; i < 80 && !target; i++) { try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { await sleep(200); } }
+  // the browser answers before its first page exists on a busy machine (CI): wait after every miss, not only when the
+  // port is still closed; then ask it for a page itself
+  const list = async () => { try { return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { return undefined; } };
+  for (let i = 0; i < 100 && !target; i++) { target = await list(); if (!target) await sleep(200); }
+  if (!target) { try { target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json(); } catch { /* reported below */ } }
+  if (!target?.webSocketDebuggerUrl) { browser.kill(); server?.close(); throw new Error(`headless: ${exe} opened no page on port ${port} within 20 s`); }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0; const wait = new Map(); const errs = [];
