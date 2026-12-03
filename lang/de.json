@@ -9702,5 +9702,7 @@
  "thumbOf(r, 96)": "thumbOf(r, 96)",
  "üçler": "Drittel",
  "İlk adım": "Erster Schritt",
- "Şehri kırp": "Die Stadt zuschneiden"
+ "Şehri kırp": "Die Stadt zuschneiden",
+ "Kırp, bir görünüm seç, ışığı ayarla ve {0}'ye bas: kaydedilen dosya burada, boyutuyla görünür. Fotoğrafa basılı tutunca aslı, Ctrl+Z ile geri al.": "Zuschneiden, einen Look wählen, das Licht anpassen und {0} drücken: Die gespeicherte Datei erscheint hier mit ihrer Größe. Foto gedrückt halten zeigt das Original, Strg+Z macht rückgängig.",
+ "{0} işlem": "{0} Vorgänge"
 }

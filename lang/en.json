@@ -9702,5 +9702,7 @@
  "thumbOf(r, 96)": "thumbOf(r, 96)",
  "üçler": "thirds",
  "İlk adım": "First step",
- "Şehri kırp": "Crop the city"
+ "Şehri kırp": "Crop the city",
+ "Kırp, bir görünüm seç, ışığı ayarla ve {0}'ye bas: kaydedilen dosya burada, boyutuyla görünür. Fotoğrafa basılı tutunca aslı, Ctrl+Z ile geri al.": "Crop, pick a look, adjust the light and press {0}: the saved file appears here with its size. Hold the photo to see the original, Ctrl+Z to undo.",
+ "{0} işlem": "{0} operations"
 }

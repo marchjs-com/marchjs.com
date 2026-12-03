@@ -9702,5 +9702,7 @@
  "thumbOf(r, 96)": "thumbOf(r, 96)",
  "üçler": "三等分",
  "İlk adım": "第一步",
- "Şehri kırp": "裁剪城市"
+ "Şehri kırp": "裁剪城市",
+ "Kırp, bir görünüm seç, ışığı ayarla ve {0}'ye bas: kaydedilen dosya burada, boyutuyla görünür. Fotoğrafa basılı tutunca aslı, Ctrl+Z ile geri al.": "裁剪、选择风格、调整光线，然后按 {0}：保存的文件会连同大小显示在这里。按住照片查看原图，Ctrl+Z 撤销。",
+ "{0} işlem": "{0} 项操作"
 }

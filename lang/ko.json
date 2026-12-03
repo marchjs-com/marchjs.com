@@ -9702,5 +9702,7 @@
  "thumbOf(r, 96)": "thumbOf(r, 96)",
  "üçler": "삼등분",
  "İlk adım": "첫 단계",
- "Şehri kırp": "도시 자르기"
+ "Şehri kırp": "도시 자르기",
+ "Kırp, bir görünüm seç, ışığı ayarla ve {0}'ye bas: kaydedilen dosya burada, boyutuyla görünür. Fotoğrafa basılı tutunca aslı, Ctrl+Z ile geri al.": "자르고, 룩을 고르고, 빛을 조정한 뒤 {0}을(를) 누르세요. 저장된 파일이 크기와 함께 여기에 표시됩니다. 사진을 길게 누르면 원본, Ctrl+Z로 실행 취소.",
+ "{0} işlem": "{0}개 작업"
 }

@@ -9702,5 +9702,7 @@
  "thumbOf(r, 96)": "thumbOf(r, 96)",
  "üçler": "三分割",
  "İlk adım": "最初のステップ",
- "Şehri kırp": "街をトリミング"
+ "Şehri kırp": "街をトリミング",
+ "Kırp, bir görünüm seç, ışığı ayarla ve {0}'ye bas: kaydedilen dosya burada, boyutuyla görünür. Fotoğrafa basılı tutunca aslı, Ctrl+Z ile geri al.": "切り抜き、ルックを選び、光を調整して {0} を押すと、保存したファイルがサイズ付きでここに表示されます。写真を長押しで元画像、Ctrl+Z で元に戻す。",
+ "{0} işlem": "{0} 件の処理"
 }

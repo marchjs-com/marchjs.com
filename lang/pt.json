@@ -9702,5 +9702,7 @@
  "thumbOf(r, 96)": "thumbOf(r, 96)",
  "üçler": "terços",
  "İlk adım": "Primeiro passo",
- "Şehri kırp": "Cortar a cidade"
+ "Şehri kırp": "Cortar a cidade",
+ "Kırp, bir görünüm seç, ışığı ayarla ve {0}'ye bas: kaydedilen dosya burada, boyutuyla görünür. Fotoğrafa basılı tutunca aslı, Ctrl+Z ile geri al.": "Recorte, escolha um visual, ajuste a luz e pressione {0}: o arquivo salvo aparece aqui com o tamanho. Segure a foto para ver o original; Ctrl+Z desfaz.",
+ "{0} işlem": "{0} operações"
 }
