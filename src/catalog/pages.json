@@ -266,6 +266,7 @@
  "player/audio-player": "/player/audio-player",
  "player/video-player": "/player/video-player",
  "player/playlist": "/player/playlist",
+ "player/podcast-app": "/player/podcast-app",
  "media/equalizer": "/player/equalizer",
  "player/lyrics-view": "/player/lyrics-view",
  "player/caption-overlay": "/player/caption-overlay",

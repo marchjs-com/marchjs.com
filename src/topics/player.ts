@@ -16,6 +16,7 @@ const PLANNED: readonly Topic[] = [
   { slug: "audio-player", title: "Ses oynatıcı", name: "AudioPlayer", desc: "Tam, küçük, yapışkan mini, sesli mesaj, plak, kaset; renkler kapaktan gelir.", group: "Oynatıcılar" },
   { slug: "video-player", title: "Video oynatıcı", name: "VideoPlayer", desc: "Aynı denetimler, altyazı, tam ekran, resim içinde resim; çift dokunuşla ±10 sn.", group: "Oynatıcılar" },
   { slug: "playlist", title: "Çalma listesi", name: "Playlist", desc: "Sürükleyerek sırala, karıştır, tekrarla, A-B döngüsü; sıradaki parça.", group: "Oynatıcılar" },
+  { slug: "podcast-app", title: "Podcast uygulaması", name: "PodcastApp", desc: "Kütüphane, program, bölüm sayfası, döküm, bölüm başlıkları, sıradakiler ve mini oynatıcı; hepsi hazır.", group: "Oynatıcılar" },
   { slug: "equalizer", title: "Ekolayzır", name: "Equalizer", desc: "3, 5 ya da 10 bant, hazır ayarlar; eğri spektrumun üstünde çizilir.", group: "Oynatıcılar" },
   { slug: "lyrics-view", title: "Şarkı sözleri", name: "LyricsView", desc: "Şarkıyla kayan sözler, kelime kelime vurgu, düet, çeviri ve enstrümantal aralar.", group: "Altyazı ve sözler" },
   { slug: "caption-overlay", title: "Altyazı katmanı", name: "CaptionOverlay", desc: "Kullanıcının kaydedilen altyazı biçimi, iki dilde altyazı, akıllı konum.", group: "Altyazı ve sözler" },
@@ -33,7 +34,7 @@ const PLANNED: readonly Topic[] = [
 
 /** The slugs whose card and page exist (March released with the component): only these are listed. */
 const READY: ReadonlySet<string> = new Set<string>([
-  "caption-settings", "follow-chip", "karaoke-score", "speaker-label", "play-button", "time-display", "seekbar", "volume-control", "speed-control", "knob", "jog-wheel", "audio-player", "video-player", "playlist", "lyrics-view", "caption-overlay", "transcript-view", "caption-editor", "moment-share", "lyric-card", "listen-together", "timed-comments",
+  "caption-settings", "follow-chip", "karaoke-score", "speaker-label", "play-button", "time-display", "seekbar", "volume-control", "speed-control", "knob", "jog-wheel", "audio-player", "video-player", "playlist", "podcast-app", "lyrics-view", "caption-overlay", "transcript-view", "caption-editor", "moment-share", "lyric-card", "listen-together", "timed-comments",
 ]);
 
 export const TOPICS: readonly Topic[] = PLANNED.filter((t) => READY.has(t.slug));

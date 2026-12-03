@@ -188,6 +188,7 @@
  "media/picture": {"page":"/overlay"},
  "player/play-button": {"page":"/player"},
  "player/playlist": {"page":"/player"},
+ "player/podcast-app": {"page":"/player"},
  "player/seekbar": {"page":"/player"},
  "player/caption-settings": {"page":"/player"},
  "player/follow-chip": {"page":"/player"},
