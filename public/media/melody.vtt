@@ -1,0 +1,45 @@
+WEBVTT
+Kind: captions
+Language: tr
+
+NOTE Birlikte söyle: our own lyrics, music synthesized by tools/gen-media.mjs.
+
+line-1
+00:00:02.000 --> 00:00:03.875
+<v Deniz>Sabah <00:00:02.500>ışığı <00:00:03.000>pencerede
+
+line-2
+00:00:04.000 --> 00:00:05.625
+<v Deniz>kahvem <00:00:04.500>soğudu, <00:00:05.000>sen <00:00:05.250>yoksun
+
+line-3
+00:00:06.000 --> 00:00:07.625
+<v Ece>Buradayım, <00:00:06.750>kapıyı <00:00:07.250>aç
+
+line-4
+00:00:08.000 --> 00:00:09.875
+<v Ece>rüzgâr <00:00:08.500>getirdi <00:00:09.000>adımı
+
+line-5
+00:00:12.000 --> 00:00:13.875
+<v Deniz ve Ece>Birlikte <00:00:12.750>söyle, <00:00:13.250>birlikte
+
+line-6
+00:00:14.000 --> 00:00:15.875
+<v Deniz ve Ece>şehir <00:00:14.500>uyansın <00:00:15.000>sesimizle
+
+bg-7
+00:00:15.000 --> 00:00:15.875 line:10%
+<v Koro>uyansın, <00:00:15.375>uyansın
+
+line-8
+00:00:16.000 --> 00:00:17.875
+<v Deniz ve Ece>Martılar <00:00:16.750>konar <00:00:17.250>dizeye
+
+line-9
+00:00:18.000 --> 00:00:19.875
+<v Deniz ve Ece>gün <00:00:18.250>doğsun <00:00:18.750>içimizde
+
+bg-10
+00:00:19.250 --> 00:00:20.000 line:10%
+<v Koro>içimizde

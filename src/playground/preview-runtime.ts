@@ -354,6 +354,33 @@ const IMAGE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/image/ops/vignette", () => import("march/image/ops/vignette")],
   ["march/image/ops/whites", () => import("march/image/ops/whites")],
 ];
+// the player components (march/player), the player family's engine (march/av and its parts), captions (march/captions and each format) and AudioManager: outside
+// the ui barrel, each read on its first import
+const PLAYER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/player", () => import("march/player")],
+  ["march/av", () => import("march/av")],
+  ["march/av/playback", () => import("march/av/playback")],
+  ["march/av/palette", () => import("march/av/palette")],
+  ["march/av/sync", () => import("march/av/sync")],
+  ["march/av/pitch", () => import("march/av/pitch")],
+  ["march/av/podcast", () => import("march/av/podcast")],
+  ["march/captions", () => import("march/captions")],
+  ["march/captions/srt", () => import("march/captions/srt")],
+  ["march/captions/vtt", () => import("march/captions/vtt")],
+  ["march/captions/lrc", () => import("march/captions/lrc")],
+  ["march/captions/ass", () => import("march/captions/ass")],
+  ["march/captions/ttml", () => import("march/captions/ttml")],
+  ["march/captions/sbv", () => import("march/captions/sbv")],
+  ["march/captions/sami", () => import("march/captions/sami")],
+  ["march/captions/microdvd", () => import("march/captions/microdvd")],
+  ["march/captions/scc", () => import("march/captions/scc")],
+  ["march/captions/whisper", () => import("march/captions/whisper")],
+  ["march/captions/lyrics-json", () => import("march/captions/lyrics-json")],
+  ["march/captions/tags", () => import("march/captions/tags")],
+  ["march/captions/playlist", () => import("march/captions/playlist")],
+  ["march/captions/cue-sheet", () => import("march/captions/cue-sheet")],
+  ["march/managers/audio", () => import("march/managers/audio")],
+];
 // march/components/<name> or march/components/<category>/<name> (the package's own path): either loads the part by name
 const loadOwn = (code: string): Promise<unknown> => Promise.all([...new Map([...code.matchAll(/from\s*["'](march\/components\/(?:[a-z][a-z0-9-]*\/)?([a-z][a-z0-9-]*))["']/g)].map((m) => [m[1]!, m[2]!] as const))]
   .filter(([spec, f]) => OWN_PARTS[f] && !(spec in MODULES)).map(([spec, f]) => OWN_PARTS[f]!().then((m) => { MODULES[spec] = m })));
@@ -371,6 +398,7 @@ async function loadPacks(code: string): Promise<void> {
   // not in the ui barrel, so a `licenseKey` from march/mask/presets is the preset and not undefined
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of IMAGE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of PLAYER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

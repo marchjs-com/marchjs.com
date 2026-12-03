@@ -51,6 +51,12 @@ export const PENDING = new Set([
   "march/git",
   // file-type editors for an IDE: shown live in MarchIDE's layout "project"; examples follow the first release
   "march/editors", "march/editors/form", "march/editors/types",
+  // the player family (components, engine, captions and their formats, AudioManager): its pages are in; the API
+  // examples come next
+  "march/player", "march/av", "march/av/palette", "march/av/pitch", "march/av/playback", "march/av/podcast",
+  "march/av/sync", "march/captions", "march/captions/ass", "march/captions/cue-sheet", "march/captions/lrc", "march/captions/lyrics-json",
+  "march/captions/microdvd", "march/captions/playlist", "march/captions/sami", "march/captions/sbv", "march/captions/scc", "march/captions/srt",
+  "march/captions/tags", "march/captions/ttml", "march/captions/vtt", "march/captions/whisper", "march/managers/audio",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
