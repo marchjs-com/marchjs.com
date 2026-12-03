@@ -17,9 +17,9 @@ export default function FollowChipDemo(props: { values: V }) {
   let acc = 0
   onCleanup(onFrame((_t: number, dt: number) => { acc += dt; if (acc > 900) { acc = 0; $active = ($active + 1) % LINES.length } }))
   const rows: HTMLElement[] = []
-  const list = <div data-audit-try style={{ height: "16rem", overflow: "auto", border: "1px solid var(--m-border)", borderRadius: "12px", padding: ".5rem" }}>
+  const list = (<div data-audit-try style={{ height: "16rem", overflow: "auto", border: "1px solid var(--m-border)", borderRadius: "12px", padding: ".5rem" }}>
     {LINES.map((l, i) => <div ref={(el: HTMLElement) => { rows[i] = el }} class:m-muted={() => $active !== i} style={() => ({ padding: ".35rem .5rem", borderRadius: "8px", fontWeight: $active === i ? "650" : "400" })}>{l}</div>)}
-  </div> as HTMLElement
+  </div>) as HTMLElement
   const follower = scrollFollower(list, { current: () => rows[$active] })
   const watch = () => { follower.follow(rows[$active]); return null }
   return <div class="sc-col" style={{ width: "100%", maxWidth: "28rem" }}>

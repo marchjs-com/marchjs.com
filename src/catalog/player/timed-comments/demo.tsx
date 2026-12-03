@@ -5,7 +5,7 @@ import { TimedComments, type TimedComment } from "march/components/player/timed-
 import { PlayButton } from "march/components/player/play-button"
 import { TimeDisplay } from "march/components/player/time-display"
 import { mediaPlayer } from "march/av"
-import { USERS } from "../demo-data.ts"
+import { USERS } from "../../social/demo-data.ts"
 
 export const code = `<TimedComments player={player} comments={$comments} me={{ name: "Siz" }}
   onAdd={(text, at) => ($comments = [...$comments, { time: at, text, name: "Siz" }])} />`
