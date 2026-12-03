@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -206,6 +206,9 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/player/follow-chip","Şimdiye dön çipi"],
   ["/player/karaoke-score","Karaoke puanı"],
   ["/player/speaker-label","Konuşmacı etiketi"],
+  ["/studio/effect-chain","Efekt zinciri"],
+  ["/studio/effect-panel","Efekt paneli"],
+  ["/studio/video-fx","Süzgeçli video"],
   ["/motion/basics","Hareketin temelleri"],
   ["/motion/svg","SVG animasyonları"],
   ["/motion/morph","Morph"],

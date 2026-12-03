@@ -275,5 +275,8 @@
  "player/moment-share": "/player/moment-share",
  "player/lyric-card": "/player/lyric-card",
  "player/listen-together": "/player/listen-together",
- "player/timed-comments": "/player/timed-comments"
+ "player/timed-comments": "/player/timed-comments",
+ "studio/effect-chain": "/studio/effect-chain",
+ "studio/effect-panel": "/studio/effect-panel",
+ "studio/video-fx": "/studio/video-fx"
 }

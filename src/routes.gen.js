@@ -41,6 +41,7 @@ export default {
   "/social": () => import("./pages/social.tsx"),
   "/speed": () => import("./pages/speed.tsx"),
   "/start": () => import("./pages/start.tsx"),
+  "/studio": () => import("./pages/studio.tsx"),
   "/text-motion": () => import("./pages/text-motion.tsx"),
   "/text": () => import("./pages/text.tsx"),
   "/themes": () => import("./pages/themes.tsx"),
