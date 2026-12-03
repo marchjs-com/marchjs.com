@@ -10109,5 +10109,6 @@
  "Şeritteki süre (window)": "Duration in the strip (window)",
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "A link with the current second (#t=1:23): whoever opens it starts listening from there.",
  "şimdi çalıyor": "now playing",
- "♪ notalar": "♪ notes"
+ "♪ notalar": "♪ notes",
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Karaoke score: pitch line, accuracy, streak, combo and an end-of-game summary."
 }

@@ -10109,5 +10109,6 @@
  "Şeritteki süre (window)": "Длительность в полосе (window)",
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "Ссылка с текущей секундой (#t=1:23): тот, кто её откроет, начнёт слушать с этого места.",
  "şimdi çalıyor": "сейчас играет",
- "♪ notalar": "♪ ноты"
+ "♪ notalar": "♪ ноты",
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Счёт караоке: линия высоты тона, точность, серия, комбо и итоги в конце игры."
 }
