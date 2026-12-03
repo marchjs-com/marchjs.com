@@ -8,6 +8,7 @@ import {
   render, renderAsync, resample, sampleColor, srcsetAttr, supportsP3, toCube, toPixels, type Raster,
 } from "march/image";
 import { LOOKS, look, randomLook } from "march/image/looks";
+import { OP_TYPES } from "march/image/ops";
 import { SAMPLES, samplePhoto, samplePhotoUrl, type SampleId } from "march/image/samples";
 import { exposure } from "march/image/ops/exposure";
 import { contrast } from "march/image/ops/contrast";
@@ -371,6 +372,12 @@ const out = await renderAsync(big, ops, { signal: ctrl.signal })   // in slices;
         const seed = signal(7)
         return <div class="sc-ex-img-stack"><Row><Button size="sm" onClick={() => seed.update((s) => s + 1)}>Başka bir görünüm</Button></Row><Shot r={() => render(photo("city"), randomLook(seed()).ops)} label={() => randomLook(seed()).label} /></div>
       },
+    },
+  },
+  "march/image/ops": {
+    OP_TYPES: {
+      code: `await ensureOps(OP_TYPES.map((type) => ({ type, params: {} })))   // load every built-in op`,
+      run: () => <Out label={`${OP_TYPES.length} işlem`} value={OP_TYPES.join(", ")} />,
     },
   },
   "march/image/samples": {

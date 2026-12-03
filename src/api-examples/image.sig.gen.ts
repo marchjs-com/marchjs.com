@@ -54,6 +54,9 @@ const sig: Record<string, Record<string, string>> = {
   "look": "function look(id: string, strength = 1): ImageOp[]",
   "randomLook": "function randomLook(seed: number): Look"
  },
+ "march/image/ops": {
+  "OP_TYPES": "const OP_TYPES"
+ },
  "march/image/samples": {
   "SAMPLES": "const SAMPLES: readonly { id: SampleId; title: string }[]",
   "samplePhoto": "function samplePhoto(id: SampleId = \"landscape\", width?: number, height?: number): HTMLCanvasElement | OffscreenCanvas",
