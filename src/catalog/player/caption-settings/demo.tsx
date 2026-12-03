@@ -14,7 +14,7 @@ type V = { controls: string; preview: boolean; sample: string; palette: string; 
 
 export default function CaptionSettingsDemo(props: { values: V }) {
   return <div class="sc-row" style={{ alignItems: "flex-start", flexWrap: "wrap", gap: "1.5rem", width: "100%" }}>
-    <div sx={{ position: "relative", radius: 3, overflow: "hidden" }} style={{ aspectRatio: "16 / 9", flex: "1 1 18rem", maxWidth: "30rem", background: "radial-gradient(120% 90% at 20% 15%, #f6c177 0%, transparent 55%), linear-gradient(180deg, #2a3557, #0b1322)" }}>
+    <div sx={{ radius: 3 }} style={{ position: "relative", overflow: "hidden", aspectRatio: "16 / 9", flex: "1 1 18rem", maxWidth: "30rem", background: "radial-gradient(120% 90% at 20% 15%, #f6c177 0%, transparent 55%), linear-gradient(180deg, #2a3557, #0b1322)" }}>
       <CaptionOverlay track={TRACK} time={1} storageKey="sc-captions" motion={false} />
     </div>
     {() => {

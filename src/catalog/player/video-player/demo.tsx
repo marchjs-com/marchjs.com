@@ -47,7 +47,7 @@ const UpNext = (p: VideoHandle) => <div sx={{ flex: ["col", "center"], gap: 2 }}
 type V = { clip: string; lang: string; chapters: boolean; thumbnails: boolean; ranges: boolean; marks: boolean; chrome: boolean; controls: string; idleMs: number; gestures: boolean; aspect: string; fit: string; overlay: boolean; panel: boolean; end: boolean; motion: boolean }
 
 export default function VideoPlayerDemo(props: { values: V }) {
-  return <div class="sc-col" sx={{ maxWidth: "48rem", width: "100%" }}>
+  return <div class="sc-col" style={{ maxWidth: "48rem", width: "100%" }}>
     {() => {
       const v = props.values, clip = CLIPS[v.clip] ?? CLIPS.day!
       return <VideoPlayer src={clip.src} title={clip.title} tracks={TRACKS} lang={v.lang === "off" ? null : v.lang} muted

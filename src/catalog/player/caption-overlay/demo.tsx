@@ -75,7 +75,7 @@ export default function CaptionOverlayDemo(props: { values: V }) {
   let $broken = false
   const attach = (v: HTMLVideoElement) => { player.attach(v); void player.play().catch(() => {}) }
   return <div class="sc-col">
-    <div sx={{ position: "relative", radius: 3, overflow: "hidden" }} style={{ aspectRatio: "16 / 9", width: "100%", maxWidth: "44rem", background: "linear-gradient(160deg, #f6c177 0%, #6d8bff 45%, #142038 100%)" }}>
+    <div sx={{ radius: 3 }} style={{ position: "relative", overflow: "hidden", aspectRatio: "16 / 9", width: "100%", maxWidth: "44rem", background: "linear-gradient(160deg, #f6c177 0%, #6d8bff 45%, #142038 100%)" }}>
       {() => ($broken ? null : <video src="/media/video.webm" muted loop playsinline autoplay ref={attach}
         on:error={() => { $broken = true; player.attach(null); void player.play() }} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />)}
       {() => (props.values.avoid ? <div aria-hidden="true" style={{ position: "absolute", left: "0", right: "0", top: "78%", height: "14%", background: "linear-gradient(90deg, #c8102e 0 30%, rgb(10 18 40 / .85) 30%)", color: "#fff", display: "flex", alignItems: "center", gap: "1rem", padding: "0 3%", font: "700 clamp(10px, 2.4cqi, 18px)/1 system-ui" }}><span>SON DAKİKA</span><span style={{ fontWeight: "500" }}>Saat dokuzda gün doğdu</span></div> : null)}
