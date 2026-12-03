@@ -11,7 +11,7 @@ import { mediaPlayer } from "march/av"
 import { onCleanup } from "march"
 import type { Cue, CueTrack } from "march/captions"
 
-export const code = `<div sx={{ position: "relative" }}>
+export const code = `<div style={{ position: "relative" }}>
   <video src="/media/video.webm" ref={(v) => player.attach(v)} muted loop playsinline />
   <CaptionOverlay player={player} lang="tr" secondLang="en"
     tracks={[{ lang: "tr", label: "Türkçe", src: "/media/video.tr.vtt" }, { lang: "en", label: "English", src: "/media/video.en.vtt" }]} />
