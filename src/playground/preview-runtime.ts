@@ -306,6 +306,54 @@ const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/mask/validators", () => import("march/mask/validators")],
   ["march/behaviors/mask", () => import("march/behaviors/mask")],
 ];
+// the photo family (march/photo, outside the ui barrel) and its image engine: march/image, its looks, samples and each op
+// (march/image/ops/<name>), each read on its first import, so an ImageEditor or a samplePhotoUrl is never undefined
+const IMAGE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/photo", () => import("march/photo")],
+  ["march/image", () => import("march/image")],
+  ["march/image/looks", () => import("march/image/looks")],
+  ["march/image/samples", () => import("march/image/samples")],
+  ["march/image/ops", () => import("march/image/ops")],
+  ["march/image/ops/auto-tone", () => import("march/image/ops/auto-tone")],
+  ["march/image/ops/auto-white-balance", () => import("march/image/ops/auto-white-balance")],
+  ["march/image/ops/blacks", () => import("march/image/ops/blacks")],
+  ["march/image/ops/brightness", () => import("march/image/ops/brightness")],
+  ["march/image/ops/bw", () => import("march/image/ops/bw")],
+  ["march/image/ops/clarity", () => import("march/image/ops/clarity")],
+  ["march/image/ops/color-balance", () => import("march/image/ops/color-balance")],
+  ["march/image/ops/contrast", () => import("march/image/ops/contrast")],
+  ["march/image/ops/crop", () => import("march/image/ops/crop")],
+  ["march/image/ops/curves", () => import("march/image/ops/curves")],
+  ["march/image/ops/dehaze", () => import("march/image/ops/dehaze")],
+  ["march/image/ops/duotone", () => import("march/image/ops/duotone")],
+  ["march/image/ops/exposure", () => import("march/image/ops/exposure")],
+  ["march/image/ops/flip", () => import("march/image/ops/flip")],
+  ["march/image/ops/gradient-map", () => import("march/image/ops/gradient-map")],
+  ["march/image/ops/grain", () => import("march/image/ops/grain")],
+  ["march/image/ops/highlights", () => import("march/image/ops/highlights")],
+  ["march/image/ops/hsl", () => import("march/image/ops/hsl")],
+  ["march/image/ops/hue", () => import("march/image/ops/hue")],
+  ["march/image/ops/invert", () => import("march/image/ops/invert")],
+  ["march/image/ops/levels", () => import("march/image/ops/levels")],
+  ["march/image/ops/lut", () => import("march/image/ops/lut")],
+  ["march/image/ops/pad", () => import("march/image/ops/pad")],
+  ["march/image/ops/perspective", () => import("march/image/ops/perspective")],
+  ["march/image/ops/posterize", () => import("march/image/ops/posterize")],
+  ["march/image/ops/resize", () => import("march/image/ops/resize")],
+  ["march/image/ops/rotate", () => import("march/image/ops/rotate")],
+  ["march/image/ops/saturation", () => import("march/image/ops/saturation")],
+  ["march/image/ops/seam-carve", () => import("march/image/ops/seam-carve")],
+  ["march/image/ops/shadows", () => import("march/image/ops/shadows")],
+  ["march/image/ops/split-tone", () => import("march/image/ops/split-tone")],
+  ["march/image/ops/straighten", () => import("march/image/ops/straighten")],
+  ["march/image/ops/temperature", () => import("march/image/ops/temperature")],
+  ["march/image/ops/texture", () => import("march/image/ops/texture")],
+  ["march/image/ops/threshold", () => import("march/image/ops/threshold")],
+  ["march/image/ops/tint", () => import("march/image/ops/tint")],
+  ["march/image/ops/vibrance", () => import("march/image/ops/vibrance")],
+  ["march/image/ops/vignette", () => import("march/image/ops/vignette")],
+  ["march/image/ops/whites", () => import("march/image/ops/whites")],
+];
 // march/components/<name> or march/components/<category>/<name> (the package's own path): either loads the part by name
 const loadOwn = (code: string): Promise<unknown> => Promise.all([...new Map([...code.matchAll(/from\s*["'](march\/components\/(?:[a-z][a-z0-9-]*\/)?([a-z][a-z0-9-]*))["']/g)].map((m) => [m[1]!, m[2]!] as const))]
   .filter(([spec, f]) => OWN_PARTS[f] && !(spec in MODULES)).map(([spec, f]) => OWN_PARTS[f]!().then((m) => { MODULES[spec] = m })));
@@ -322,6 +370,7 @@ async function loadPacks(code: string): Promise<void> {
   // march/mask too (the input mask engine, its presets and validators, and the use:mask behavior): their own entries,
   // not in the ui barrel, so a `licenseKey` from march/mask/presets is the preset and not undefined
   for (const [spec, load] of MASK_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of IMAGE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone
