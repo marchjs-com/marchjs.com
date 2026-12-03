@@ -1,0 +1,9 @@
+/* API examples of the image group (march/image, march/image/looks, march/image/samples). */
+.sc-ex-img-stack { display: grid; gap: var(--m-space-3); min-width: 0; }
+.sc-ex-img-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--m-space-2); }
+.sc-ex-img-shot { display: grid; gap: 4px; margin: 0; font-size: var(--m-text-xs); color: var(--m-text-muted); }
+.sc-ex-img-shot canvas { display: block; inline-size: 100%; block-size: auto; border-radius: var(--m-radius-md); background: repeating-conic-gradient(#8882 0 25%, #0000 0 50%) 0 0 / 12px 12px; }
+.sc-ex-img-bars { display: flex; align-items: flex-end; gap: 1px; block-size: 4rem; }
+.sc-ex-img-bars > span { flex: 1; min-inline-size: 1px; background: var(--m-accent, var(--m-primary)); border-radius: 1px 1px 0 0; opacity: .8; }
+.sc-ex-img-swatch { display: inline-block; inline-size: 2rem; block-size: 2rem; border-radius: var(--m-radius-sm); border: 1px solid var(--m-border); vertical-align: middle; }
+.sc-ex-img-pic { display: block; inline-size: 14rem; max-inline-size: 100%; border-radius: var(--m-radius-md); }

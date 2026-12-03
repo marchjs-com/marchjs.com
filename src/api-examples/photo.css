@@ -1,0 +1,8 @@
+/* API examples of march/photo. */
+.sc-ex-photo-stack { display: grid; gap: var(--m-space-3); min-width: 0; }
+.sc-ex-photo-stage { inline-size: 100%; max-inline-size: 28rem; block-size: 15rem; border-radius: var(--m-radius-md); overflow: hidden; }
+.sc-ex-photo-shot { display: grid; gap: 4px; margin: 0; font-size: var(--m-text-xs); color: var(--m-text-muted); }
+.sc-ex-photo-shot canvas, .sc-ex-photo-shot img { display: block; inline-size: 100%; max-inline-size: 16rem; block-size: auto; border-radius: var(--m-radius-md); }
+.sc-ex-photo-side { display: flex; gap: var(--m-space-3); flex-wrap: wrap; align-items: flex-start; }
+.sc-ex-photo-side > * { flex: 1 1 14rem; min-inline-size: 0; max-inline-size: 24rem; }
+.sc-ex-photo-phone { max-inline-size: 25rem; inline-size: 100%; }
