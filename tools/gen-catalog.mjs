@@ -3,7 +3,7 @@
 // panel. March publishes the components (data/components.json: folder, category, meta, docs.md) and the API index
 // (data/api/index.en.json); the demos and the option specs are the site's own (src/catalog/<category>/<name>/demo.tsx,
 // playground.ts), and so is the page each card is drawn on (showcase.json; pages.json: a component's own page).
-//   src/catalog/registry.gen.ts       every component: meta (name, summary, composedOf), Code-tab snippet, demo / spec loaders
+//   src/catalog/registry.gen.ts       every component: meta (name, summary, composedOf), demo / spec loaders
 //   src/catalog/cards.gen.ts          what a card draws (name, summary, parts, its page, its API page) and the loaders
 //   src/catalog/cards-code.gen.ts     the Code-tab snippets (one lazy module, loaded on the first Code tab)
 //   src/catalog/cards-roots.gen.ts    component name → the class of its root element (the exploded view)
@@ -109,10 +109,10 @@ export async function generate() {
   const metaOf = (c) => ({ name: nameOf(c), summary: c.meta?.summary ?? "", composedOf: c.meta?.composedOf ?? [] });
   files["registry.gen.ts"] = HEAD + `import type { PlaygroundSpec } from "./spec.ts";\n` +
     `\n/** A component as March publishes it (data/components.json): the fields the site reads. */\nexport interface CatalogMeta { name: string; summary: string; composedOf: readonly string[] }\n` +
-    `export interface RegistryEntry { folder: string; meta: CatalogMeta; /** First code block of docs.md (the Code tab). */ code: string; demo: () => Promise<{ default: (p: { values: never }) => unknown; code?: string }>; playground: () => Promise<{ default: PlaygroundSpec<never> }> }\n` +
+    `export interface RegistryEntry { folder: string; meta: CatalogMeta; demo: () => Promise<{ default: (p: { values: never }) => unknown; code?: string }>; playground: () => Promise<{ default: PlaygroundSpec<never> }> }\n` +
     (list.some((c) => c.meta?.entry) ? `const ownPage = (name: string): Promise<never> => Promise.reject(new Error(\`\${name} has its own entry: its page imports the demo\`));\n` : "") +
-    `/** Every component: meta, Code-tab snippet and lazy demo / Options loaders. */\nexport const registry: readonly RegistryEntry[] = [\n` +
-    list.map((c) => `  { folder: "${c.folder}", meta: ${JSON.stringify(metaOf(c))}, code: ${JSON.stringify(firstCode(c.docs))}, demo: ${loader(c, "d", "demo.tsx")}, playground: ${loader(c, "p", "playground.ts")} },\n`).join("") + `];\n`;
+    `/** Every component: meta and lazy demo / Options loaders (MarchIDE carries this list; the Code-tab snippets are cards-code.gen.ts, loaded lazily). */\nexport const registry: readonly RegistryEntry[] = [\n` +
+    list.map((c) => `  { folder: "${c.folder}", meta: ${JSON.stringify(metaOf(c))}, demo: ${loader(c, "d", "demo.tsx")}, playground: ${loader(c, "p", "playground.ts")} },\n`).join("") + `];\n`;
   // the card's catalog: only what a card draws (name, summary, parts, the page of each part, the Code tab) and the lazy
   // loaders. The Code-tab snippets are their own lazy module (cards-code.gen.ts), loaded on the first click on a Code tab.
   // A grouped demo module is one loader shared by its cards (L(group, index)); a folder of its own keeps its two imports.
@@ -137,11 +137,14 @@ export async function generate() {
     `/** The Code-tab snippet of a folder (one lazy module for every card). */\nexport const cardCode = (folder: string): Promise<string> => import("./cards-code.gen.ts").then((m) => m.code[folder] ?? "");\n`;
   // the same cards without their loaders, for what reads only the list (MarchIDE's design mode palette): a module of
   // its own, loaded lazily, so the IDE does not carry cards.gen.ts with every demo loader
+  // the palette shows one line per component: its summary up to the first ": " or "; " (at most ~90 characters), so the
+  // list stays small as the catalog grows
+  const brief = (t) => { const cut = t.search(/[:;] /); let b = cut > 0 ? t.slice(0, cut) : t; if (b.length > 90) b = b.slice(0, b.lastIndexOf(" ", 88)) + "…"; return b.replace(/[.,]$/, ""); };
   files["cards-info.gen.ts"] = HEAD + `/** f: folder, n: name, s: summary, w: showcase page, a: API reference page under /api. */
 ` +
     `export const cards: readonly { f: string; n: string; s: string; w?: string; a?: string }[] = [
 ` +
-    list.map((c) => { const { f, n, s, w, a } = pick(c); return `  ${JSON.stringify({ f, n, s, w, a })},
+    list.map((c) => { const { f, n, s, w, a } = pick(c); return `  ${JSON.stringify({ f, n, s: brief(s), w, a })},
 `; }).join("") + `];
 `;
   // the class of each component's root element (March publishes it as `root`; before 0.3.6: meta.root, else the first
