@@ -354,9 +354,10 @@ const IMAGE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/image/ops/vignette", () => import("march/image/ops/vignette")],
   ["march/image/ops/whites", () => import("march/image/ops/whites")],
 ];
-// the player family's engine (march/av and its parts), captions (march/captions and each format) and AudioManager: outside
+// the player components (march/player), the player family's engine (march/av and its parts), captions (march/captions and each format) and AudioManager: outside
 // the ui barrel, each read on its first import
 const PLAYER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/player", () => import("march/player")],
   ["march/av", () => import("march/av")],
   ["march/av/playback", () => import("march/av/playback")],
   ["march/av/palette", () => import("march/av/palette")],
