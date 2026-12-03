@@ -17,6 +17,7 @@ import { TOPICS as overlays } from "./topics/overlays.ts";
 import { TOPICS as themes } from "./topics/themes.ts";
 import { TOPICS as overlay } from "./topics/overlay.ts";
 import { TOPICS as player } from "./topics/player.ts";
+import { TOPICS as studio } from "./topics/studio.ts";
 import { TOPICS as motion } from "./topics/motion.ts";
 import { TOPICS as animation } from "./topics/animation.ts";
 import { TOPICS as charts } from "./topics/charts.ts";
@@ -51,6 +52,7 @@ export const HUBS: Record<string, readonly Topic[]> = {
   "/themes": themes,
   "/overlay": overlay,
   "/player": player,
+  "/studio": studio,
   "/motion": motion,
   "/animation": animation,
   "/charts": charts,

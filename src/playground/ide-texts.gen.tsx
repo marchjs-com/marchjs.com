@@ -161,6 +161,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Tam kod editörü: sözdizimi ağacı, katlama, tamamlama, değer editörleri, mini harita, Vim/Emacs; March temasıyla, görünür olunca yüklenir.`,
   // components/editors-tree/ide.json
   t`Satır satır düzenleme, tür rozetleri, şema doğrulaması, geri al.`,
+  // components/effect-chain/ide.json
+  t`Ses efektleri ya da video süzgeçleri sırayla: sürükle, kapat, kuru/ıslak, hazır ayarlar, A/B.`,
+  // components/effect-panel/ide.json
+  t`Bir efektin denetimleri tanımından kurulur: kaydırıcı, seçim, anahtar, renk; çift tıkla sıfırla.`,
   // components/empty/ide.json
   t`Ne yapılacağını söyleyen boş durum.`,
   // components/error-box/ide.json
@@ -545,6 +549,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Adın yanındaki onay rozeti: ekran okuyucu adını okur; ikonu, rengi ve boyutu değişir.`,
   // components/video-background/ide.json
   t`Sessiz döngü, önce poster; görünmüyorken durur, veri tasarrufu ve azaltılmış harekette yalnız poster.`,
+  // components/video-fx/ide.json
+  t`Video ya da kamera, GPU'da canlı süzgeçler: önce/sonra, ışığa duyarlılık koruması.`,
   // components/video-player/ide.json
   t`Kendini gizleyen denetimler, altyazı, bölümler ve önizleme kareleri; çift dokunuşla ±10 sn, kaydırarak sarma, basılı tutunca 2×.`,
   // components/virtual-list/ide.json

@@ -57,6 +57,10 @@ export const PENDING = new Set([
   "march/av/sync", "march/captions", "march/captions/ass", "march/captions/cue-sheet", "march/captions/lrc", "march/captions/lyrics-json",
   "march/captions/microdvd", "march/captions/playlist", "march/captions/sami", "march/captions/sbv", "march/captions/scc", "march/captions/srt",
   "march/captions/tags", "march/captions/ttml", "march/captions/vtt", "march/captions/whisper", "march/managers/audio",
+  // the studio family (EffectChain, EffectPanel, VideoFx) and its engines (video filters, audio effects, media out): its
+  // pages are in; the API examples come next
+  "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",
+  "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
