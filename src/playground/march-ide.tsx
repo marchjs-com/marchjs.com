@@ -18,6 +18,13 @@ import { ideOf, isIdePage } from "./ide-pages.ts";
 import { ideOpen } from "./ide-open.ts";
 
 import { idle } from "./idle.ts"
+// what both layouts (component.tsx, project.tsx) build and preview with comes with this shell: every MarchIDE page opens
+// one of them at once, so these are not counted against each layout (and not downloaded twice under two names)
+import "./preview-host.tsx"
+import "./build.ts"
+import "./capture.ts"
+import "./source-map.ts"
+import "./editor-selection.ts"
 export { idle }
 
 /** The page's ide.json (from the examples' one file, which the site starts loading when idle on any page) and the files
