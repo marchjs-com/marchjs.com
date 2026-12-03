@@ -170,7 +170,9 @@ export default {
   // came out past 60 KB (/buttons, /big-data, /overlay, /text and /forms each loading one group of 85–137 KB).
   // 5 (26 Nov 2026): with the chart pages' 16 more lazy demos the third build still left groups past their budget; two more
   // passes let the planner split and re-check them.
-  chunks: { minSize: 10 * 1024, fail: false, maxBuilds: 5, commonRoom: 6 * 1024, allow: {
+  // 7 (4 Dec 2026): with the photo and player pages' 32 more lazy demos the fifth build still left a part past its budget
+  // (the planner stopped at the limit); two more passes again.
+  chunks: { minSize: 10 * 1024, fail: false, maxBuilds: 7, commonRoom: 6 * 1024, allow: {
     ...CHART_DEMOS,
     "src/nav-pages.ts": "the menu's page metadata with every topic list (topics.ts): the side menu (shell-menu.tsx) awaits it, so the topic chunks, hosts of any small shared code, stay out of the menu's file",
     // lazy catalog modules of components with their own entry (no demo group): folded, they rode in the menu's and

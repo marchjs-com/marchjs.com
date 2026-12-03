@@ -2,10 +2,10 @@
 // and the site's budgets (march.config.js). Measured sizes come from march-report.json at run time.
 export const HOME_STATS = {
   "dependencies": 0,
-  "components": 321,
-  "registered": 245,
-  "exports": 1637,
-  "subpaths": 115,
+  "components": 353,
+  "registered": 277,
+  "exports": 1913,
+  "subpaths": 144,
   "categories": [
     {
       "id": "layout",
@@ -25,7 +25,7 @@ export const HOME_STATS = {
     {
       "id": "forms",
       "title": "Forms",
-      "components": 31
+      "components": 32
     },
     {
       "id": "data",
@@ -51,6 +51,16 @@ export const HOME_STATS = {
       "id": "media",
       "title": "Media",
       "components": 16
+    },
+    {
+      "id": "photo",
+      "title": "Photo",
+      "components": 9
+    },
+    {
+      "id": "player",
+      "title": "Player",
+      "components": 22
     },
     {
       "id": "motion",
@@ -83,10 +93,10 @@ export const HOME_STATS = {
     "text": 56,
     "pageFx": 10
   },
-  "managers": 30,
+  "managers": 31,
   "themes": 16,
-  "tests": 1989,
-  "testFiles": 388,
+  "tests": 2355,
+  "testFiles": 446,
   "budget": {
     "entry": 15360,
     "boot": 53248,

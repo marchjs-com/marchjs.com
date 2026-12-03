@@ -53,28 +53,6 @@ import e48 from "./core/main--pipe.x.tsx";
 import e49 from "./core/main--portal-target.x.tsx";
 import e50 from "./core/main--provide.x.tsx";
 import e51 from "./core/main--reactive.x.tsx";
-import e52 from "./core/main--read.x.tsx";
-import e53 from "./core/main--register-transition.x.tsx";
-import e54 from "./core/main--render.x.tsx";
-import e55 from "./core/main--run-with-owner.x.tsx";
-import e56 from "./core/main--safe-url.x.tsx";
-import e57 from "./core/main--selector.x.tsx";
-import e58 from "./core/main--set-fallback-locale.x.tsx";
-import e59 from "./core/main--set-flip-hook.x.tsx";
-import e60 from "./core/main--set-locale.x.tsx";
-import e61 from "./core/main--signal.x.tsx";
-import e62 from "./core/main--store.x.tsx";
-import e63 from "./core/main--sx.x.tsx";
-import e64 from "./core/main--sx-value.x.tsx";
-import e65 from "./core/main--t.x.tsx";
-import e66 from "./core/main--to-date.x.tsx";
-import e67 from "./core/main--untrack.x.tsx";
-import e68 from "./core/main--unwrap.x.tsx";
-import e69 from "./core/main--use-context.x.tsx";
-import e70 from "./core/main--version.x.tsx";
-import e71 from "./core/main--with-extensions.x.tsx";
-import e72 from "./meters/audio--lufs_floor.x.tsx";
-import e73 from "./meters/audio--audio-context.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march#Await": e0,
   "march#DEV": e1,
@@ -128,27 +106,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march#portalTarget": e49,
   "march#provide": e50,
   "march#reactive": e51,
-  "march#read": e52,
-  "march#registerTransition": e53,
-  "march#render": e54,
-  "march#runWithOwner": e55,
-  "march#safeUrl": e56,
-  "march#selector": e57,
-  "march#setFallbackLocale": e58,
-  "march#setFlipHook": e59,
-  "march#setLocale": e60,
-  "march#signal": e61,
-  "march#store": e62,
-  "march#sx": e63,
-  "march#sxValue": e64,
-  "march#t": e65,
-  "march#toDate": e66,
-  "march#untrack": e67,
-  "march#unwrap": e68,
-  "march#useContext": e69,
-  "march#version": e70,
-  "march#withExtensions": e71,
-  "march/audio#LUFS_FLOOR": e72,
-  "march/audio#audioContext": e73,
 };
 export default examples;
