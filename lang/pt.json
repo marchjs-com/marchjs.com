@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "Um link com o segundo atual (#t=1:23): quem o abrir começa a ouvir a partir dali.",
  "şimdi çalıyor": "tocando agora",
  "♪ notalar": "♪ notas",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Pontuação de karaokê: linha de afinação, precisão, sequência, combo e um resumo no fim do jogo."
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Pontuação de karaokê: linha de afinação, precisão, sequência, combo e um resumo no fim do jogo.",
+ "Altyazı görünümü": "Estilo das legendas",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "A aparência das legendas do espectador: fonte, tamanho, cores, caixa e contorno; pré-visualização ao vivo, a escolha é guardada.",
+ "Şimdiye dön çipi": "Chip de voltar ao agora",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "Um chip que aparece ao rolar: leva de volta ao que está tocando na letra, numa transcrição ou num feed ao vivo.",
+ "Karaoke puanı": "Pontuação de karaokê",
+ "Konuşmacı etiketi": "Rótulo de orador",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "O nome de quem fala em legendas e transcrições: um chip colorido ou um rótulo, uma cor fixa para cada orador."
 }

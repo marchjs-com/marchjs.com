@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "رابط بالثانية الحالية (#t=1:23): من يفتحه يبدأ الاستماع من هناك.",
  "şimdi çalıyor": "يُشغَّل الآن",
  "♪ notalar": "♪ نوتات",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "نتيجة الكاريوكي: خط طبقة الصوت والدقة والسلسلة والكومبو وملخص نهاية اللعبة."
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "نتيجة الكاريوكي: خط طبقة الصوت والدقة والسلسلة والكومبو وملخص نهاية اللعبة.",
+ "Altyazı görünümü": "مظهر الترجمة",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "مظهر الترجمة لدى المشاهد: الخط والحجم والألوان والصندوق والحافة؛ معاينة مباشرة ويُحفظ الاختيار.",
+ "Şimdiye dön çipi": "شريحة العودة إلى الآن",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "شريحة تظهر عند التمرير بعيدًا: تعيدك إلى ما يُشغَّل في الكلمات أو النص المفرّغ أو البث المباشر.",
+ "Karaoke puanı": "نتيجة الكاريوكي",
+ "Konuşmacı etiketi": "تسمية المتحدث",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "اسم المتحدث في الترجمة والنص المفرّغ: شريحة ملونة أو تسمية، ولون ثابت لكل متحدث."
 }

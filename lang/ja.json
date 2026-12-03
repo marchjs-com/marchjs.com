@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "現在の秒を含むリンク(#t=1:23):開いた人はそこから聴き始めます。",
  "şimdi çalıyor": "再生中",
  "♪ notalar": "♪ 音符",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "カラオケ採点：音程ライン、正確さ、連続、コンボ、ゲーム終了時のまとめ。"
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "カラオケ採点：音程ライン、正確さ、連続、コンボ、ゲーム終了時のまとめ。",
+ "Altyazı görünümü": "字幕の表示",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "視聴者の字幕スタイル：フォント、サイズ、色、背景、縁取り。ライブプレビュー付きで、選択は保存されます。",
+ "Şimdiye dön çipi": "現在位置へ戻るチップ",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "スクロールすると現れるチップ：歌詞、文字起こし、ライブ配信で再生中の位置へ戻ります。",
+ "Karaoke puanı": "カラオケ採点",
+ "Konuşmacı etiketi": "話者ラベル",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "字幕や文字起こしでの話者名：色付きチップまたはラベル。話者ごとに色が固定されます。"
 }

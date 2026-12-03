@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "包含当前秒数的链接(#t=1:23):打开后会从该处开始收听。",
  "şimdi çalıyor": "正在播放",
  "♪ notalar": "♪ 音符",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "卡拉 OK 评分：音高线、准确度、连击、组合和游戏结束总结。"
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "卡拉 OK 评分：音高线、准确度、连击、组合和游戏结束总结。",
+ "Altyazı görünümü": "字幕样式",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "观众的字幕外观：字体、大小、颜色、背景框和描边；实时预览，选择会被记住。",
+ "Şimdiye dön çipi": "回到当前芯片",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "滚动离开时出现的芯片：带你回到歌词、文字稿或直播中正在播放的位置。",
+ "Karaoke puanı": "卡拉 OK 评分",
+ "Konuşmacı etiketi": "说话人标签",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "字幕和文字稿中的说话人姓名：彩色芯片或标签，每位说话人颜色固定。"
 }

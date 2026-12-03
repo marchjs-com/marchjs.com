@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "A link with the current second (#t=1:23): whoever opens it starts listening from there.",
  "şimdi çalıyor": "now playing",
  "♪ notalar": "♪ notes",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Karaoke score: pitch line, accuracy, streak, combo and an end-of-game summary."
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Karaoke score: pitch line, accuracy, streak, combo and an end-of-game summary.",
+ "Altyazı görünümü": "Caption style",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "The viewer's caption look: font, size, colours, box and edge; live preview, the choice is remembered.",
+ "Şimdiye dön çipi": "Back-to-now chip",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "A chip that appears when you scroll away: it takes you back to what is playing in lyrics, a transcript or a live feed.",
+ "Karaoke puanı": "Karaoke score",
+ "Konuşmacı etiketi": "Speaker label",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "The speaker's name in captions and transcripts: a coloured chip or a label, a lasting colour for each speaker."
 }

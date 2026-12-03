@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "Ссылка с текущей секундой (#t=1:23): тот, кто её откроет, начнёт слушать с этого места.",
  "şimdi çalıyor": "сейчас играет",
  "♪ notalar": "♪ ноты",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Счёт караоке: линия высоты тона, точность, серия, комбо и итоги в конце игры."
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Счёт караоке: линия высоты тона, точность, серия, комбо и итоги в конце игры.",
+ "Altyazı görünümü": "Вид субтитров",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "Вид субтитров для зрителя: шрифт, размер, цвета, подложка и контур; живой предпросмотр, выбор запоминается.",
+ "Şimdiye dön çipi": "Чип «к текущему»",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "Чип, который появляется при прокрутке: возвращает к тому, что звучит, в тексте песни, расшифровке или прямом эфире.",
+ "Karaoke puanı": "Счёт караоке",
+ "Konuşmacı etiketi": "Метка говорящего",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "Имя говорящего в субтитрах и расшифровках: цветной чип или метка, у каждого говорящего свой постоянный цвет."
 }

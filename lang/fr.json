@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "Un lien avec la seconde actuelle (#t=1:23) : celui qui l’ouvre écoute à partir de là.",
  "şimdi çalıyor": "en cours de lecture",
  "♪ notalar": "♪ notes",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Score de karaoké : ligne de hauteur, précision, série, combo et un résumé en fin de partie."
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Score de karaoké : ligne de hauteur, précision, série, combo et un résumé en fin de partie.",
+ "Altyazı görünümü": "Style des sous-titres",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "L'apparence des sous-titres du spectateur : police, taille, couleurs, fond et contour ; aperçu en direct, le choix est mémorisé.",
+ "Şimdiye dön çipi": "Puce retour au direct",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "Une puce qui apparaît quand on fait défiler : elle ramène à ce qui joue dans les paroles, une transcription ou un flux en direct.",
+ "Karaoke puanı": "Score de karaoké",
+ "Konuşmacı etiketi": "Étiquette de locuteur",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "Le nom de la personne qui parle dans les sous-titres et transcriptions : une puce colorée ou une étiquette, une couleur durable par locuteur."
 }

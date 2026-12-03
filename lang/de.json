@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "Ein Link mit der aktuellen Sekunde (#t=1:23): Wer ihn öffnet, hört ab dort.",
  "şimdi çalıyor": "Jetzt läuft",
  "♪ notalar": "♪ Noten",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Karaoke-Punktzahl: Tonhöhenlinie, Genauigkeit, Serie, Combo und eine Zusammenfassung am Spielende."
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "Karaoke-Punktzahl: Tonhöhenlinie, Genauigkeit, Serie, Combo und eine Zusammenfassung am Spielende.",
+ "Altyazı görünümü": "Untertitel-Darstellung",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "Das Untertitel-Aussehen der Zuschauer: Schrift, Größe, Farben, Kasten und Rand; Live-Vorschau, die Wahl wird gespeichert.",
+ "Şimdiye dön çipi": "Zurück-zu-jetzt-Chip",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "Ein Chip, der beim Wegscrollen erscheint: Er bringt dich zurück zur laufenden Stelle in Liedtext, Transkript oder Live-Feed.",
+ "Karaoke puanı": "Karaoke-Punktzahl",
+ "Konuşmacı etiketi": "Sprecher-Label",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "Der Name der sprechenden Person in Untertiteln und Transkripten: farbiger Chip oder Label, jede Person behält ihre Farbe."
 }

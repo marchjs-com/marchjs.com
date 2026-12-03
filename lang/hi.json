@@ -10110,5 +10110,12 @@
  "Şu anki saniyeyle bağlantı (#t=1:23): açan oradan dinlemeye başlar.": "मौजूदा सेकंड वाला लिंक (#t=1:23): जो खोलेगा वह वहीं से सुनना शुरू करेगा।",
  "şimdi çalıyor": "अभी चल रहा है",
  "♪ notalar": "♪ स्वर",
- "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "कराओके स्कोर: सुर रेखा, सटीकता, लगातार सफलता, कॉम्बो और खेल के अंत का सारांश।"
+ "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.": "कराओके स्कोर: सुर रेखा, सटीकता, लगातार सफलता, कॉम्बो और खेल के अंत का सारांश।",
+ "Altyazı görünümü": "कैप्शन शैली",
+ "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.": "दर्शक के कैप्शन का रूप: फ़ॉन्ट, आकार, रंग, बॉक्स और किनारा; लाइव पूर्वावलोकन, चुनाव याद रखा जाता है।",
+ "Şimdiye dön çipi": "अभी पर लौटें चिप",
+ "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.": "स्क्रॉल करने पर दिखने वाली चिप: बोल, ट्रांसक्रिप्ट या लाइव फ़ीड में जो चल रहा है वहाँ वापस ले जाती है।",
+ "Karaoke puanı": "कराओके स्कोर",
+ "Konuşmacı etiketi": "वक्ता लेबल",
+ "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.": "कैप्शन और ट्रांसक्रिप्ट में वक्ता का नाम: रंगीन चिप या लेबल, हर वक्ता का स्थायी रंग।"
 }

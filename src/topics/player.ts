@@ -25,9 +25,15 @@ const PLANNED: readonly Topic[] = [
   { slug: "lyric-card", title: "Söz kartı", name: "LyricCard", desc: "Seçilen dizeler kapak renklerinde bir resim olur.", group: "Paylaşım" },
   { slug: "listen-together", title: "Birlikte dinle", name: "ListenTogether", desc: "Aynı parçayı aynı anda: oynat, duraklat ve sarma herkese gider.", group: "Paylaşım" },
   { slug: "timed-comments", title: "Zamanlı yorumlar", name: "TimedComments", desc: "Dalga formunun üstünde, söylendiği saniyede yorumlar.", group: "Paylaşım" },
+  { slug: "caption-settings", title: "Altyazı görünümü", name: "CaptionSettings", desc: "İzleyicinin altyazı biçimi: yazı tipi, boyut, renkler, kutu ve kenar; canlı önizleme, seçim saklanır.", group: "Altyazı ve sözler" },
+  { slug: "follow-chip", title: "Şimdiye dön çipi", name: "FollowChip", desc: "Kaydırınca beliren çip: sözlerde, dökümde ya da canlı akışta çalan yere geri götürür.", group: "Altyazı ve sözler" },
+  { slug: "karaoke-score", title: "Karaoke puanı", name: "KaraokeScore", desc: "Karaoke puanı: ses perdesi çizgisi, doğruluk, seri, kombo ve oyun sonu özeti.", group: "Oynatıcılar" },
+  { slug: "speaker-label", title: "Konuşmacı etiketi", name: "SpeakerLabel", desc: "Altyazı ve dökümde konuşmacının adı: renkli çip ya da etiket, her konuşmacıya kalıcı bir renk.", group: "Altyazı ve sözler" },
 ];
 
 /** The slugs whose card and page exist (March released with the component): only these are listed. */
-const READY: ReadonlySet<string> = new Set<string>([]);
+const READY: ReadonlySet<string> = new Set<string>([
+  "caption-settings", "follow-chip", "karaoke-score", "speaker-label", "play-button", "time-display", "seekbar", "volume-control", "speed-control", "knob", "jog-wheel", "audio-player", "video-player", "playlist", "lyrics-view", "caption-overlay", "transcript-view", "caption-editor", "moment-share", "lyric-card", "listen-together", "timed-comments",
+]);
 
 export const TOPICS: readonly Topic[] = PLANNED.filter((t) => READY.has(t.slug));
