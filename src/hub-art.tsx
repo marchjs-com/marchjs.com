@@ -16,6 +16,7 @@ const SETS: Record<string, () => Promise<{ art: ArtSet }>> = {
   "/managers-env": () => import("./hub-art/managers-env.ts"), "/managers-ops": () => import("./hub-art/managers-ops.ts"),
   "/motion": () => import("./hub-art/motion.ts"), "/navigation": () => import("./hub-art/navigation.ts"),
   "/network": () => import("./hub-art/network.ts"), "/overlay": () => import("./hub-art/overlay.ts"),
+  "/player": () => import("./hub-art/player.ts"),
   "/overlays": () => import("./hub-art/overlays.ts"), "/seo": () => import("./hub-art/seo.ts"),
   "/sites": () => import("./hub-art/sites.ts"), "/social": () => import("./hub-art/social.ts"),
   "/speed": () => import("./hub-art/speed.ts"), "/themes": () => import("./hub-art/themes.ts"),
