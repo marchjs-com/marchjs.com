@@ -847,16 +847,19 @@ export function instanceAt(node: Node | null): number {
   return 0;
 }
 /** Props for single instances, by key (the Hierarchy's choice in Properties): the preview is drawn again with them. */
+/** A value as text for comparing props: a function by its source (JSON drops functions, so a changed `format` was lost). */
+const propSig = (v: unknown): string | undefined =>
+  JSON.stringify(v, (_k, x: unknown) => (typeof x === "function" ? `ƒ${String(x)}` : x));
 export function setInstanceProps(map: Record<string, Props>): void {
-  if (JSON.stringify(map) === JSON.stringify(instProps)) return;
-  const redraw = JSON.stringify(commonOf(map)) !== JSON.stringify(commonOf(instProps));
+  if (propSig(map) === propSig(instProps)) return;
+  const redraw = propSig(commonOf(map)) !== propSig(commonOf(instProps));
   const before = instProps;
   instProps = map;
   if (redraw) { instLive.set(map); setProps(lastProps, lastParts); return; }
   // plain props reach the instances live (their animation runs). A prop a component reads only once, when it is made
   // (a Gauge's variant), changes nothing there: when the changed instances' elements did not change within two frames,
   // the cell is drawn again, as before
-  const changed = Object.keys({ ...before, ...map }).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(map[k]));
+  const changed = Object.keys({ ...before, ...map }).filter((k) => propSig(before[k]) !== propSig(map[k]));
   const roots = [...instances.values()].filter((x) => changed.includes(x.key)).flatMap((x) => x.roots());
   let moved = !roots.length;
   const mo = roots.length && typeof MutationObserver === "function" ? new MutationObserver(() => { moved = true; }) : null;

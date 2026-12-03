@@ -592,7 +592,16 @@ function propsOf(opts: readonly PlaygroundOption[], v: Record<string, unknown>, 
     const cur = v[o.key] ?? defaultOf(o)
     // an option that writes several props (toProps): each one, as given (undefined: left out)
     const set = !!touched?.has(o.key)
-    if (o.toProps) { if (set || !(changed && JSON.stringify(cur) === JSON.stringify(defaultOf(o)))) for (const [k, x] of Object.entries(o.toProps(cur, v as never))) if (x !== undefined) out[k] = x; continue }
+    if (o.toProps) {
+      if (set || !(changed && JSON.stringify(cur) === JSON.stringify(defaultOf(o)))) {
+        const got = o.toProps(cur, v as never)
+        // chosen by a person: a prop this option writes for another of its values and not for this one is sent as null,
+        // so it undoes the value the example writes itself (RadialBarChart's "largest value" drops the written rowMax)
+        if (set && changed) for (const c of o.options ?? []) for (const k of Object.keys(o.toProps(typeof c === "object" ? c.value : c, v as never) ?? {})) if (got[k] === undefined) out[k] = null
+        for (const [k, x] of Object.entries(got)) if (x !== undefined) out[k] = x
+      }
+      continue
+    }
     // an option hidden at the defaults (Button's own spinner mark) is a change once it shows, even at its default
     if (changed && !set && JSON.stringify(cur) === JSON.stringify(defaultOf(o)) && (!o.visibleWhen || o.visibleWhen(defs as never))) continue
     // an icon given to a prop that is not named so (spinner): "icon:name", which the runtime turns into the icon
@@ -607,7 +616,7 @@ function propsOf(opts: readonly PlaygroundOption[], v: Record<string, unknown>, 
     if (o.key === "html:data") { delete out[prop]; for (const [k, d] of Object.entries(x as Record<string, unknown>)) out[`data-${k}`] = d; continue }
     // on an instance or a kind (changed), a yes / no turned off is written as false even when the card's code leaves it
     // out: the prop written in the code (an Alert's title, a dismissable) is turned off, not kept
-    if (x === OMIT || x === "" || x === null || (x === false && !o.toCode && !o.toProp && !isTri(o) && o.default !== true)) { if (changed && (x === false || (x === OMIT && cur === false))) out[prop] = false; continue }
+    if (x === OMIT || x === "" || x === null || (x === false && !o.toCode && !o.toProp && !isTri(o) && o.default !== true)) { if (changed && (x === false || (x === OMIT && cur === false))) out[prop] = false; else if (set && changed) out[prop] = null; continue }
     out[prop] = x
   }
   // the sx keys (sx.p, sx.text…) become one sx object; a number scale's value is a number

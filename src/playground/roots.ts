@@ -123,11 +123,13 @@ export function findRoots(src: string): JsxRoot[] {
     const c = src[i];
     if (c === "{" || c === "(" || c === "[") { depth++; continue; }
     if (c === "}" || c === ")" || c === "]") { depth = Math.max(0, depth - 1); continue; }
-    if (c !== "<" || depth) continue;
-    // at a line's start, and not the value of what comes before (=, =>, (, ?, :, ,, &&, ||, return). A value is skipped
-    // whole: its children on lines of their own (`() => <div>` then `<Button …/>` lines) are not roots
-    const before = src.slice(0, i).replace(/(\/\/[^\n]*|\s)+$/, "");
+    if (c !== "<") continue;
+    // a value (after =, =>, (, ?, :, ,, &&, ||, return), at any depth, is skipped whole: its children on lines of their
+    // own (`() => <div>` then `<Button …/>` lines) are not roots, and an apostrophe in its text (`Can'dan`) is text, not a
+    // string that would pair with a later one
+    const before = src.slice(Math.max(0, i - 400), i).replace(/(\/\/[^\n]*|\s)+$/, "");
     if (/(=>|[=(,?:&|+\-*]|\breturn|\byield|\bdefault)$/.test(before)) { const v = element(src, i); if (v) i = v.end - 1; continue; }
+    if (depth) continue;
     const line = src.lastIndexOf("\n", i - 1) + 1;
     if (src.slice(line, i).trim()) continue;
     const el = element(src, i);
