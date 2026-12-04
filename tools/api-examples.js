@@ -39,6 +39,9 @@ const INDEX = "src/api-examples.gen.ts";
 /* Subpaths with exports added after their examples were written (base path, icon packs, landing, motion scroll / list,
  * menu and form helpers): their examples are the next group. */
 export const PENDING = new Set([
+  // the office family and its engines (spreadsheet, block notes, diff and merge; march/collab, march/sheet, march/diff):
+  // the component pages show them; their API examples come next
+  "march/office", "march/collab", "march/sheet", "march/diff",
   // the QR encoder: QrCode (march/data) is its live example; its own examples come next
   "march/qr",
   "march/base", "march/icons", "march/icons/packs", "march/landing", "march/motion",

@@ -356,5 +356,9 @@
  "social/live-cursors": {"page":"/social"},
  "social/notification-center": {"page":"/social"},
  "social/poll-card": {"page":"/social"},
- "social/presence-stack": {"page":"/social"}
+ "social/presence-stack": {"page":"/social"},
+ "office/spreadsheet": {"page":"/editors"},
+ "office/block-notes": {"page":"/editors"},
+ "office/diff-viewer": {"page":"/editors"},
+ "office/merge-resolver": {"page":"/editors"}
 }

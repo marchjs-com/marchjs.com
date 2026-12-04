@@ -92,4 +92,27 @@ export const art: ArtSet = {
     ["box", 27, 21, 78, 47, 3], ["shape", "M28 67l22-20 14 12 12-9 28 17Z", { o: 0.35 }], ["dot", 88, 32, 6, { color: "gold", mv: { y: -4 } }],
     ["box", 110, 21, 27, 47, 3, { o: 0.6 }], ["fill", 113, 25, 21, 7, 2, { o: 0.6 }], ["box", 113, 35, 21, 7, 2, { o: 0.5 }], ["box", 113, 45, 21, 7, 2, { o: 0.5 }],
   ],
+  // A sheet: letters on top, a selected range with its fill handle, a total row.
+  spreadsheet: [
+    ["box", 8, 8, 134, 64, 8], ["path", "M8 20h134M30 8v64M66 8v64M102 8v64", { o: 0.4 }], ["path", "M8 34h134M8 48h134M8 62h134", { o: 0.25 }],
+    ["fill", 66, 20, 36, 28, 2, { o: 0.22, mv: { y: 14 } }], ["box", 66, 20, 36, 28, 2, { w: 2 }], ["fill", 99, 45, 6, 6, 1],
+    ["ln", 72, 41, 22, { o: 0.8 }], ["ln", 108, 69, 28],
+  ],
+  // Blocks with the hover gutter: a heading, a to-do and a list, one block lifting.
+  "block-notes": [
+    ["fill", 30, 10, 60, 9, 3], ["path", "M14 32h4M14 35h4", { o: 0.5 }], ["box", 30, 28, 9, 9, 2], ["ln", 46, 32.5, 70],
+    ["dot", 34, 49, 2], ["ln", 42, 49, 80], ["box", 26, 58, 112, 16, 4, { o: 0.5, mv: { y: -4 } }], ["ln", 34, 66, 58, { mv: { y: -4 } }],
+  ],
+  // Two columns of lines, removed ones on the left, added ones on the right, a changed word marked.
+  "diff-viewer": [
+    ["box", 8, 8, 64, 64, 6], ["box", 78, 8, 64, 64, 6], ["ln", 16, 20, 40, { o: 0.5 }], ["ln", 86, 20, 40, { o: 0.5 }],
+    ["fill", 12, 28, 56, 9, 2, { o: 0.25 }], ["fill", 82, 28, 56, 9, 2, { o: 0.4, mv: { opacity: 0.15 } }], ["fill", 100, 30, 18, 5, 2],
+    ["ln", 16, 46, 32, { o: 0.5 }], ["ln", 86, 46, 32, { o: 0.5 }], ["fill", 82, 54, 56, 9, 2, { o: 0.4 }], ["ln", 16, 64, 24, { o: 0.5 }],
+  ],
+  // Two branches meeting in one: a conflict card with two sides and a check.
+  "merge-resolver": [
+    ["path", "M20 14c0 20 30 16 30 36M130 14c0 20-30 16-30 36", { o: 0.5 }], ["dot", 20, 12, 4], ["dot", 130, 12, 4],
+    ["box", 44, 44, 62, 30, 6, { w: 2 }], ["fill", 49, 50, 24, 18, 3, { o: 0.25 }], ["fill", 77, 50, 24, 18, 3, { o: 0.4, mv: { x: -28 } }],
+    ["path", "M70 30l5 5 9-10", { w: 2 }],
+  ],
 };

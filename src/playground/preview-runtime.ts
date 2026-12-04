@@ -458,6 +458,18 @@ const LIBRARY_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/managers/offline", () => import("march/managers/offline")],
   ["march/managers/offline/simulate", () => import("march/managers/offline/simulate")],
 ];
+// the office family (march/office, outside the ui barrel): its barrel, each component's own entry, and the engines the
+// examples import (the collaboration core, the spreadsheet engine, the diff engine)
+const OFFICE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/office", () => import("march/office")],
+  ["march/components/office/spreadsheet", () => import("march/components/office/spreadsheet")],
+  ["march/components/office/block-notes", () => import("march/components/office/block-notes")],
+  ["march/components/office/diff-viewer", () => import("march/components/office/diff-viewer")],
+  ["march/components/office/merge-resolver", () => import("march/components/office/merge-resolver")],
+  ["march/collab", () => import("march/collab")],
+  ["march/sheet", () => import("march/sheet")],
+  ["march/diff", () => import("march/diff")],
+];
 // the capture components (march/capture: camera, screen recording, broadcast studio) with their engine entries and
 // each component's own entry: outside the ui barrel, read on their first import
 const CAPTURE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
@@ -682,6 +694,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of STUDIO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of VIDEO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of LIBRARY_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of OFFICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of CAPTURE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
