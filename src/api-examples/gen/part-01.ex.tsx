@@ -42,17 +42,6 @@ import e37 from "./core/main--intercept.x.tsx";
 import e38 from "./core/main--is-reactive.x.tsx";
 import e39 from "./core/main--layers.x.tsx";
 import e40 from "./core/main--lazy-children.x.tsx";
-import e41 from "./core/main--locale.x.tsx";
-import e42 from "./core/main--messages.x.tsx";
-import e43 from "./core/main--missing.x.tsx";
-import e44 from "./core/main--on-cleanup.x.tsx";
-import e45 from "./core/main--open-layer.x.tsx";
-import e46 from "./core/main--part-of.x.tsx";
-import e47 from "./core/main--patch.x.tsx";
-import e48 from "./core/main--pipe.x.tsx";
-import e49 from "./core/main--portal-target.x.tsx";
-import e50 from "./core/main--provide.x.tsx";
-import e51 from "./core/main--reactive.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march#Await": e0,
   "march#DEV": e1,
@@ -95,16 +84,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march#isReactive": e38,
   "march#layers": e39,
   "march#lazyChildren": e40,
-  "march#locale": e41,
-  "march#messages": e42,
-  "march#missing": e43,
-  "march#onCleanup": e44,
-  "march#openLayer": e45,
-  "march#partOf": e46,
-  "march#patch": e47,
-  "march#pipe": e48,
-  "march#portalTarget": e49,
-  "march#provide": e50,
-  "march#reactive": e51,
 };
 export default examples;

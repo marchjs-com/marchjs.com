@@ -278,5 +278,19 @@
  "player/timed-comments": "/player/timed-comments",
  "studio/effect-chain": "/studio/effect-chain",
  "studio/effect-panel": "/studio/effect-panel",
- "studio/video-fx": "/studio/video-fx"
+ "studio/video-fx": "/studio/video-fx",
+ "studio/media-timeline": "/studio/media-timeline",
+ "studio/video-viewer": "/studio/video-viewer",
+ "studio/video-editor": "/studio/video-editor",
+ "studio/mixer": "/studio/mixer",
+ "studio/mixer-strip": "/studio/mixer-strip",
+ "studio/ambient-mixer": "/studio/ambient-mixer",
+ "studio/sound-pad": "/studio/sound-pad",
+ "studio/synth": "/studio/synth",
+ "studio/piano-keys": "/studio/piano-keys",
+ "studio/sampler": "/studio/sampler",
+ "studio/step-sequencer": "/studio/step-sequencer",
+ "studio/metronome": "/studio/metronome",
+ "studio/tuner": "/studio/tuner",
+ "studio/granular-pad": "/studio/granular-pad"
 }

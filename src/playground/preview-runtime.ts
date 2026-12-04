@@ -386,6 +386,15 @@ const PLAYER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
 // first import, so an example loads only the filters and effects it uses
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
+  ["march/studio/core", () => import("march/studio/core")],
+  ["march/studio/audio", () => import("march/studio/audio")],
+  ["march/studio/render", () => import("march/studio/render")],
+  ["march/studio/vfx", () => import("march/studio/vfx")],
+  ["march/studio/view", () => import("march/studio/view")],
+  ["march/studio/clock", () => import("march/studio/clock")],
+  ["march/studio/synth", () => import("march/studio/synth")],
+  ["march/studio/sounds", () => import("march/studio/sounds")],
+  ["march/studio/ui-sounds", () => import("march/studio/ui-sounds")],
   ["march/vfx", () => import("march/vfx")],
   ["march/vfx/analysis", () => import("march/vfx/analysis")],
   ["march/vfx/stabilize", () => import("march/vfx/stabilize")],

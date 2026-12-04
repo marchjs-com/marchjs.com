@@ -61,6 +61,7 @@ export const PENDING = new Set([
   // pages are in; the API examples come next
   "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",
   "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",
+  "march/studio/core", "march/studio/audio", "march/studio/render", "march/studio/vfx", "march/studio/view", "march/studio/clock", "march/studio/synth", "march/studio/sounds", "march/studio/ui-sounds",
   // large components outside their category barrel (march/components/<category>/<name>)
   "march/components/composite/source-control", "march/components/composite/theme-editor", "march/components/data/data-grid",
   "march/components/data/gantt", "march/components/data/scheduler", "march/components/data/tree-view",
@@ -105,8 +106,8 @@ const GEN = `${DIR}/gen`;
 export const EX = ".ex.tsx";
 /** Suffix of a per-example module (statically imported by its part, so it never becomes a file of its own). */
 export const ONE = ".x.tsx";
-/** Source bytes per part (examples and the helpers they use; library code not counted): ~12–14 KB gzip once built (64 KB since 26 Nov 2026: the parts with chart and mask examples compiled past their budget at 86; 48 KB since 1 Dec 2026: at 64 two parts went past it on CI when the packer grouped the shared code another way, so a part keeps room whatever the grouping). */
-export const PART_SOURCE = 48 * 1024;
+/** Source bytes per part (examples and the helpers they use; library code not counted): ~12–14 KB gzip once built (64 KB since 26 Nov 2026: the parts with chart and mask examples compiled past their budget at 86; 48 KB since 1 Dec 2026: at 64 two parts went past it on CI when the packer grouped the shared code another way, so a part keeps room whatever the grouping; 40 KB since 4 Dec 2026: the studio examples took two parts to 29 KB at 48). */
+export const PART_SOURCE = 40 * 1024;
 /** File names for identifiers, distinct on case-insensitive file systems: kebab-case ("createRouter" → "create-router",
  *  "MOTION_DEFAULTS" → "motion_defaults"); names that differ only in case get "-" before each uppercase letter instead. */
 export function fileKeys(names) {
