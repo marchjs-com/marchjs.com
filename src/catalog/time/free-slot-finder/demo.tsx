@@ -31,7 +31,7 @@ export default function FreeSlotFinderDemo(props: { values: V }) {
     last.set("Mert o saate toplantı aldı: öneriler yeniden sıralandı")
   }
   // parts read once (ruler, rows, avatars, fallback): drawn again only when one of them changes
-  const once = computed(() => [props.values.ruler, props.values.common, props.values.avatars, props.values.fallback].join("|"))
+  const once = computed(() => [props.values.ruler, props.values.common, props.values.avatars, props.values.fallback, props.values.workHours].join("|"))
   return <div class="sc-col">
     {() => { duration.set(fromPanel()); return null }}
     {() => {
