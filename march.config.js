@@ -43,6 +43,7 @@ const SAMPLE = "a sample website (a whole page made of real components): loaded 
 const HOME = "a lower section of the start page with live demos: loaded as it comes near the viewport";
 const MARCH_IDE = "MarchIDE's component workspace (editor, preview, panels): loaded on a MarchIDE page only";
 const MENU = "the side menu with every page's manifest and search: loaded when idle after the first paint";
+const NAV_PAGES = "every page's menu metadata (section descriptions, each topic's one sentence and March name: topics.ts) for the side menu and the home page, loaded with the menu; it grows by one line per topic (26.9 KB with the capture pages, 4 Dec 2026)";
 const LATE = "command palette, toasts, commands: loaded when idle after the first paint";
 const SECTIONS = "Ctrl+K's index of every demo section: loaded when idle";
 const BENCH = "a benchmark's scenarios or a compared library: loaded only on /bench when it runs";
@@ -86,6 +87,7 @@ const SHOWCASE_PARTS = argued({
   "src/router-demo/_layout.tsx": [75, ROUTER_DEMO],
   "src/sections.gen.ts": [30, SECTIONS],
   "src/shell-menu.tsx": [30, MENU],
+  "src/nav-pages.ts": [32, NAV_PAGES],
   "src/web/product.tsx": [30, SAMPLE],
 });
 

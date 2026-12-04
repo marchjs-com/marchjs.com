@@ -1,7 +1,8 @@
 // Section pages with one page per topic (/editors/terminal, /forms/select…): the overview at /<section> shows the
 // topics as grouped cards, the side menu lists them under the section, Ctrl+K finds them. Titles, one-line
 // descriptions and groups only (start-up needs the titles for the breadcrumb); each page module draws its topics.
-// Each section's list is its own file (src/topics/<section>.ts): a section page loads only its own.
+// Each section's list is its own file (src/topics/<section>.ts): a section page loads only its own. A new section also
+// gets its loader in wb-topics.ts (test/wb-topics.test.js checks it).
 import type { Topic } from "./topics/types.ts";
 import { TOPICS as editors } from "./topics/editors.ts";
 import { TOPICS as forms } from "./topics/forms.ts";
