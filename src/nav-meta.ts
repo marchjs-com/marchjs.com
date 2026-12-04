@@ -39,7 +39,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/navigation": { desc: "NavSidebar: arama, son kullanılanlar, kategoriler", group: "Gezinme", icon: menu },
   "/overlay": { desc: "Video, resim, SVG, canvas, cam katmanları ve LED pano", group: "Medya", icon: layers },
   "/player": { desc: "Ses ve video oynatıcı, denetimler, şarkı sözleri, altyazı, döküm", group: "Medya", icon: music },
-  "/studio": { desc: "Video ve ses düzenleme: efekt zinciri, efekt paneli, GPU'da süzgeçli video", group: "Medya", icon: film },
+  "/studio": { desc: "Video ve ses düzenleme, mikser ve müzik araçları: zaman çizelgesi, video düzenleyici, efektler, synth, sıralayıcı, akort", group: "Medya", icon: film },
   "/social": { desc: "Gönderi, akış, hikâye, sohbet, profil, etkinlik", group: "Sosyal", icon: heart },
   "/managers": { desc: "Viewport, rıza (KVKK/GDPR) ve komut yöneticileri", group: "Yöneticiler", icon: cpu },
   "/managers-data": { desc: "Pano, geri al, kaydedilmemiş değişiklik, depolama, önbellek, yapılandırma", group: "Yöneticiler", icon: cpu },

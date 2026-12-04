@@ -15,6 +15,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Beş ton, eylem ve kapatma.`,
   // components/altimeter/ide.json
   t`Uçak altimetresi: yüzler, binler, on binler ibresi tek kadranda, hPa / inHg basınç penceresi, yaylı ibreler.`,
+  // components/ambient-mixer/ide.json
+  t`Sakinleştirici ses manzarası: yağmur, orman, kafe, gürültüler; hazır karışımlar ve uyku zamanlayıcısı, hepsi kodla üretilir.`,
   // components/analog-clock/ide.json
   t`Akrep, yelkovan ve saniye ibreli 12 saatlik kadran; tik tak ya da süzülen saniye, saat dilimi, kendi zaman kaynağı.`,
   // components/app-shell/ide.json
@@ -201,6 +203,8 @@ export const IDE_TEXTS = (): string[] => [
   t`İbreli kadran: bölgeler, kırmızı çizgi, yaylı ibre, tepe işareti, dönen gösterge; hız, devir, yarım ve VU.`,
   // components/gradient/ide.json
   t`Duraklar ve açı; CSS çıktısı.`,
+  // components/granular-pad/ide.json
+  t`Bir sesi minik tanelerden bir buluta çevirir: XY ped konum ve yoğunluk, dondur, tane boyu, perde, parçacıklar.`,
   // components/grid/ide.json
   t`Sütun sayısı, son satırın davranışı ve dengeleme.`,
   // components/heatmap/ide.json
@@ -299,8 +303,16 @@ export const IDE_TEXTS = (): string[] => [
   t`Kabına sığar, türü uzantıdan anlar; yüklenemezse yedek metin gösterir.`,
   // components/media-grid/ide.json
   t`1, 2, 3, 4 ve daha fazla fotoğraf için ayrı yerleşim; fazlası son karede +N.`,
+  // components/media-timeline/ide.json
+  t`Çok izli düzenleme zaman çizelgesi: klipleri sürükle, kes, kırp, yapıştır; her düzenleme tek geri alma adımı.`,
   // components/menu/ide.json
   t`Ok tuşları, Home/End, Esc; kısayollar platforma göre yazılır, action() onaylı silme ve bildirimi getirir.`,
+  // components/metronome/ide.json
+  t`Ses saatinde tempo: düğme ve vurarak tempo, 2/4'ten aksak 9/8'e ölçüler, alt bölümler, sarkaç, hız antrenörü.`,
+  // components/mixer/ide.json
+  t`Stüdyonun karıştırma masası: iz başına şerit, veri yolları ve ana çıkış; canlı ölçerler, her sürükleme tek geri alma adımı.`,
+  // components/mixer-strip/ide.json
+  t`Karıştırma masasının tek kanalı: LED ölçer, dB fader, pan, sessiz/solo/kayıt, gönderme ve araya ekleme yuvaları.`,
   // components/moment-share/ide.json
   t`Bu anı paylaş: #t=1:23 bağlantısı, kopyala, sistem paylaşımı ve QR yeri; bağlantı açılınca o ana gider.`,
   // components/multi-select/ide.json
@@ -347,6 +359,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Önceki, bugün, sonraki; istenirse okların arasında dönemin adı.`,
   // components/phone/ide.json
   t`Ülke seçimi ve biçimli numara.`,
+  // components/piano-keys/ide.json
+  t`Gerçek oranlı çalınabilir klavye: basılan yerden hız, glissando, bilgisayar tuşları, işaretli notalar.`,
   // components/picture/ide.json
   t`Resim nesnesi (src, alt, width, height…) ya da hazır düğüm: biri img olur, öteki olduğu gibi çizilir.`,
   // components/pie-chart/ide.json
@@ -405,6 +419,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Kalıcı yerleşim, adlı outlet, modal rota, guard ve yönlendirme; önizlemede adres yönlendiricinin kendisinde kalır.`,
   // components/row-tools/ide.json
   t`Düzenlenebilir listede satır araçları: yukarı, aşağı, sil; uçlarda kapanır.`,
+  // components/sampler/ide.json
+  t`4×4 ped: kodla üretilen davul seti ya da kendi dosyan; kırp, kazanç, perde, döngü, susturma grubu.`,
   // components/sankey-chart/ide.json
   t`Akışlar: düğümler sütunlarda, şeritler değer kalınlığında; bir düğüm kendi akışını vurgular.`,
   // components/scatter-chart/ide.json
@@ -445,6 +461,8 @@ export const IDE_TEXTS = (): string[] => [
   t`İçerik gelmeden düzen.`,
   // components/slider/ide.json
   t`Değer ve aralık, adımlar.`,
+  // components/sound-pad/ide.json
+  t`Kodla üretilen kısa sesler için tasarım tahtası: pede bas, düğmelerle biçimlendir, dalgasını gör, WAV indir.`,
   // components/source-control/ide.json
   t`Tarayıcıda git: değişiklikler, parça parça hazırlama, commit, geçmiş grafiği, dallar, çakışma çözücü, GitHub.`,
   // components/spacer/ide.json
@@ -475,6 +493,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Başta ve sonda öğeler; düğmeler bir eylem ya da komut çalıştırır.`,
   // components/status-dot/ide.json
   t`Tonlu nokta; halka ya da yanıp sönme.`,
+  // components/step-sequencer/ide.json
+  t`Davul makinesi: satırlar, 8–32 adım, A–D desenleri, hız, olasılık ve tekrar; ses saatinde tam zamanında.`,
   // components/stepper/ide.json
   t`Morph geçişli adımlar.`,
   // components/steps/ide.json
@@ -495,6 +515,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Hiyerarşi halkalar olur; bir dala tıkla, içine yakınlaş, ortadan geri çık.`,
   // components/swatch/ide.json
   t`Tıklanır renk ya da gradyan örneği, dama zemini.`,
+  // components/synth/ide.json
+  t`Üç osilatör, filtre, sürüklenen zarflar, LFO ve hazır seslerle çalınabilir synth; ses düz JSON.`,
   // components/table/ide.json
   t`10.000 satır; sıralama, sütunlar, seçim, toplu işlem.`,
   // components/tabs/ide.json
@@ -539,6 +561,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Binlerce düğüm, tembel yükleme, arama, sürükle bırak.`,
   // components/treemap/ide.json
   t`Hiyerarşi kutulara bölünür; gruba gir, kırıntıdan çık, değere göre renk.`,
+  // components/tuner/ide.json
+  t`Mikrofonu ya da bir sesi dinleyen akort aleti: nota, sent sapması ibresi, strobe, gitar, bağlama, La4 referansı.`,
   // components/typing-indicator/ide.json
   t`Üç nokta sırayla yükselir; kim yazıyorsa ekran okuyucuya bir kez söylenir.`,
   // components/ui-designer/ide.json
@@ -549,10 +573,14 @@ export const IDE_TEXTS = (): string[] => [
   t`Adın yanındaki onay rozeti: ekran okuyucu adını okur; ikonu, rengi ve boyutu değişir.`,
   // components/video-background/ide.json
   t`Sessiz döngü, önce poster; görünmüyorken durur, veri tasarrufu ve azaltılmış harekette yalnız poster.`,
+  // components/video-editor/ide.json
+  t`Telefonda ve masaüstünde hızlı video düzenleyici: monitör, zaman çizelgesi, medya kutusu, metin, denetçi, efektler ve dışa aktarma.`,
   // components/video-fx/ide.json
   t`Video ya da kamera, GPU'da canlı süzgeçler: önce/sonra, ışığa duyarlılık koruması.`,
   // components/video-player/ide.json
   t`Kendini gizleyen denetimler, altyazı, bölümler ve önizleme kareleri; çift dokunuşla ±10 sn, kaydırarak sarma, basılı tutunca 2×.`,
+  // components/video-viewer/ide.json
+  t`Düzenleyicinin program monitörü: proje oynatma başında, sinematik sahnede, kılavuzlar, zaman kodu ve cam denetimlerle.`,
   // components/virtual-list/ide.json
   t`100.000 satır, her biri kendi yüksekliğinde: yalnız görünen pencere DOM'da.`,
   // components/volume-control/ide.json
