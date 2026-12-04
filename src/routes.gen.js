@@ -5,6 +5,7 @@ export default {
   "/bench": () => import("./pages/bench.tsx"),
   "/big-data": () => import("./pages/big-data.tsx"),
   "/buttons": () => import("./pages/buttons.tsx"),
+  "/capture": () => import("./pages/capture.tsx"),
   "/charts": () => import("./pages/charts.tsx"),
   "/data": () => import("./pages/data.tsx"),
   "/editors": () => import("./pages/editors.tsx"),
