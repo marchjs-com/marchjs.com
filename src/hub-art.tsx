@@ -20,6 +20,7 @@ const SETS: Record<string, () => Promise<{ art: ArtSet }>> = {
   "/video": () => import("./hub-art/video.ts"), "/media-tools": () => import("./hub-art/media-tools.ts"),
   "/video": () => import("./hub-art/video.ts"),
   "/capture": () => import("./hub-art/capture.ts"),
+  "/location": () => import("./hub-art/location.ts"), "/time": () => import("./hub-art/time.ts"),
   "/overlays": () => import("./hub-art/overlays.ts"), "/seo": () => import("./hub-art/seo.ts"),
   "/sites": () => import("./hub-art/sites.ts"), "/social": () => import("./hub-art/social.ts"),
   "/speed": () => import("./hub-art/speed.ts"), "/themes": () => import("./hub-art/themes.ts"),

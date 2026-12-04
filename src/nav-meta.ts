@@ -1,7 +1,7 @@
 // The menu manifest: page descriptions, groups and icons for the side menu and the home page (kept out of start-up:
 // the side menu loads it on first idle, test/boot-pages.test.js checks that no start-up piece imports it). A group is one of
 // MENU_GROUPS (below): İlk Adımlar, Temel, the component categories, Yöneticiler, Altyapı.
-import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap, radio } from "march/icons";
+import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap, radio, mapPin, clock } from "march/icons";
 import { HOME_STATS } from "./home-stats.gen.ts";
 
 export interface PageMeta { desc: string; group?: string; icon: unknown; /** The day the page first appeared (YYYY-MM-DD), for a page that is not a
@@ -19,6 +19,8 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/data": { desc: "10.000 satırlık tablo, ağaç, pano, adımlar", group: "Veri gösterimi", icon: layers },
   "/big-data": { desc: "DataGrid, TreeView, takvim, Gantt, dosya yöneticisi", group: "Veri gösterimi", icon: grid },
   "/charts": { desc: "Çizgi, çubuk, pasta, saçılım, huni, ağaç, sankey, mum, ağ, harita…", group: "Veri gösterimi", icon: barChart },
+  "/location": { desc: "Harita, il / ilçe / mahalle seçici, adres arama, koltuk ve masa seçici", group: "Veri gösterimi", icon: mapPin },
+  "/time": { desc: "Geri sayım, sahne zamanlayıcısı, pomodoro, zaman takibi, uygunluk, ortak boş saat, saat dilimi, tekrar kuralı", group: "Veri gösterimi", icon: clock },
   "/overlays": { desc: "Dialog, çekmece, toast, komut paleti", group: "Katmanlar", icon: message },
   "/feedback": { desc: "Uyarı, ilerleme, iskelet, boş, hata", group: "Geri bildirim", icon: alertCircle },
   "/animation": { desc: "Tek motor: keyframe, timeline, eğri, global hız ve durdurma", group: "Hareket", icon: film },

@@ -9,6 +9,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Varsayılan tek açık bölüm; birden çok açık seçeneği, yükseklik animasyonu, başlıklar arasında ↑ ↓ Home End.`,
   // components/activity-bar/ide.json
   t`Yan görünümü değiştirir; gösterge etkin simgeye kayar.`,
+  // components/address-autocomplete/ide.json
+  t`Kendi servisinle adres arama: gecikmeli sorgu, eski isteği iptal, eşleşme vurgusu, son seçimler.`,
   // components/adjust-slider/ide.json
   t`Fotoğraf ayarı kaydırıcısı: nötr noktadan dolgu, boyalı iz, işaretli değer; çift tıkla ya da Delete ile sıfırla.`,
   // components/age-badge/ide.json
@@ -31,6 +33,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Tek ses oynatıcı, on iki görünüm: tam, tek satır, mini, sesli mesaj, plak, kaset, şimdi çalıyor, ada, kart yığını, widget, hikâye, sesli kitap.`,
   // components/audio-reactive/ide.json
   t`Sesle hareket eden sarmalayıcı; düzey, bas, orta, tiz ve tepe CSS değişkenleri, hazır efektler.`,
+  // components/availability-grid/ide.json
+  t`Gün × saat ızgarası: müsait saatleri sürükleyerek boya, grubun ısı haritasında kimin boş olduğunu gör ya da kapasiteli bir aralık rezerve et.`,
   // components/avatar/ide.json
   t`Resim yoksa ya da yüklenemezse baş harfler; renk addan gelir. Hazır metin, ikon, sabit renk ve biçim.`,
   // components/avatar-group/ide.json
@@ -145,6 +149,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Resmin, kartın ya da avatarın köşesindeki yuvarlak işaret: video, ok, artı.`,
   // components/count-roll/ide.json
   t`Yalnız değişen basamak döner: artınca yukarı, azalınca aşağı.`,
+  // components/countdown/ide.json
+  t`Bir ana kadar geri sayar: çevrilen kartlar, yuvarlanan rakamlar, halkalar ya da düz metin; bitince kutlar.`,
   // components/countdown-overlay/ide.json
   t`Vizör üstünde büyük, hareketli 3-2-1: halka, flaş ve kendi metin animasyonun.`,
   // components/counter/ide.json
@@ -233,6 +239,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Kalın, italik, başlık, liste, bağlantı, geri al: araçlar, adlar, ikonlar ve kısayol ipuçları sizin.`,
   // components/forms-code/ide.json
   t`Doğrulama kodu kutuları, yapıştırma.`,
+  // components/free-slot-finder/ide.json
+  t`Katılımcıların meşgul saatleri tek zaman çizelgesinde; herkesin boş olduğu saatler sıralı öneriler olarak, seçilen bant halinde.`,
   // components/funnel-chart/ide.json
   t`Adımlar ve dönüşüm: huni, çubuk ya da piramit; adımlar arasında kayıp, aşamalar yukarıdan dökülür.`,
   // components/gantt/ide.json
@@ -343,6 +351,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Zamanlı şarkı sözleri: söylenen satır ortada, karaoke dolgu, düet, çeviri, enstrümantal ara.`,
   // components/made-with-march/ide.json
   t`İsteğe bağlı küçük "March ile yapıldı" yazısı ya da rozeti.`,
+  // components/map-view/ide.json
+  t`Kaydırılan harita: işaretçiler, kümeler, ısı, rotalar, çizim; karolar senin kancan.`,
   // components/markdown/ide.json
   t`Solda Markdown, sağda canlı önizleme; bölmeler birlikte kayar.`,
   // components/media/ide.json
@@ -443,6 +453,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Eksiksiz podcast uygulaması: kütüphane, program ve bölüm sayfaları, döküm, bölüm başlıkları, sıradakiler ve mini oynatıcı.`,
   // components/poll-card/ide.json
   t`Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.`,
+  // components/pomodoro/ide.json
+  t`Odak / kısa mola / uzun mola döngüsü; evre değişince renk değiştiren, molada soluyan büyük halka.`,
   // components/popover/ide.json
   t`Tetikleyici ve yanında yüzen panel: dışarı tıkla ya da Esc ile kapanır, odak içeri girer ve geri döner.`,
   // components/post-card/ide.json
@@ -487,6 +499,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yıldızla puan; oklarla değişir.`,
   // components/reaction-picker/ide.json
   t`Açılırken yaylanır, emojiler sırayla gelir; seçili olan yumuşak mavi dairede.`,
+  // components/recurrence-editor/ide.json
+  t`Tekrar kuralı (RRULE): hazır kalıplar, günler, bitiş, Türkçe cümle ve sıradaki tarihler.`,
   // components/reels-feed/ide.json
   t`Dikey kısa videolar: ekran başına bir video, dokun duraklat, çift dokun beğen, tek ses açma.`,
   // components/reply-quote/ide.json
@@ -525,6 +539,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sayfa aşağı kayınca belirir, basınca yumuşakça başa döner; varsayılan olarak sayfa köşesine yerleşir.`,
   // components/search-box/ide.json
   t`İkon, gecikmeli değer, temizle düğmesi, kısayol ipucu; küçük boy, kenarsız görünüm ve liste süren combobox kipi.`,
+  // components/seat-picker/ide.json
+  t`Salon, konser, tiyatro ve restoran için koltuk ve masa seçici; fiyat bölgeleri, canlı doluluk, yakınlaştırma ve toplam.`,
   // components/secret/ide.json
   t`API anahtarı, kart numarası: dizinle gizli aralıklar, göz düğmesi ve kopyala; gizli karakterler sayfada hiç yer almaz.`,
   // components/section-head/ide.json
@@ -579,6 +595,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Formüller, biçimler, formül çubuğu, doldurma tutamacı, kopyala-yapıştır; march/collab ile birlikte düzenleme.`,
   // components/stack/ide.json
   t`Satır ya da sütun, boşluk belirteçleri (0–8), hizalama ve satır kaydırma; etiketli araç çubuğu ve ayraçlar.`,
+  // components/stage-timer/ide.json
+  t`Sahne zamanlayıcısı: geri sayım ya da turlu kronometre; uyarı ve son dakika renkleri, süre aşımında kırmızı nabız.`,
   // components/stat/ide.json
   t`Değer sayarak gelir, önceki döneme göre değişim (iyi yeşil, kötü kırmızı) ve eğilim çizgisi.`,
   // components/stat-tile/ide.json
@@ -651,6 +669,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Hız grafiğinde sürüklenen bölümler, rampalar, mermi zamanı, kare dondurma, ters oynatma ve kare harmanlama.`,
   // components/time-ruler/ide.json
   t`Tikler, zaman etiketleri ve oynatma başı; sürüklenebilir ya da yalnız gösterge.`,
+  // components/time-tracker/ide.json
+  t`İş ve projeye zaman tut: canlı süre, haftanın çubukları, güne göre kayıtlar, yerinde düzenleme ve geri al.`,
+  // components/time-zone-converter/ide.json
+  t`Saat dilimleri tek cetvelde: imleci sürükle, her şehrin saati, farkı ve gün değişimi birlikte kayar.`,
   // components/timed-comments/ide.json
   t`Dalga biçimi üstünde zamanlı yorumlar: anına iğnelenen avatarlar, çalarken açılan yorum, basınca o ana atlama.`,
   // components/timeline/ide.json
@@ -671,6 +693,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Düzenleyici araç rayı: etkin araca kayan hap, kısayollar, adlar ipucunda, altında ya da üzerine gelince.`,
   // components/tooltip/ide.json
   t`Üstüne gelince kısa bir gecikmeyle, klavye odağında hemen görünür; aria-describedby ile bağlanır, Esc gizler.`,
+  // components/tr-region-picker/ide.json
+  t`İl → İlçe → Mahalle seçici: Türkçe arama, plaka koduyla bulma, mahalleler senin servisinden.`,
   // components/track-panel/ide.json
   t`Ses dilleri (sesli betimleme, yorum) ve altyazılar (SDH, zorunlu) iki sütunda, altında altyazı görünümü.`,
   // components/transcript-view/ide.json

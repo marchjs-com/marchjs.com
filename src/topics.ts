@@ -22,6 +22,8 @@ import { TOPICS as studio } from "./topics/studio.ts";
 import { TOPICS as video } from "./topics/video.ts";
 import { TOPICS as mediaTools } from "./topics/media-tools.ts";
 import { TOPICS as capture } from "./topics/capture.ts";
+import { TOPICS as location } from "./topics/location.ts";
+import { TOPICS as time } from "./topics/time.ts";
 import { TOPICS as motion } from "./topics/motion.ts";
 import { TOPICS as animation } from "./topics/animation.ts";
 import { TOPICS as charts } from "./topics/charts.ts";
@@ -63,6 +65,8 @@ export const HUBS: Record<string, readonly Topic[]> = {
   "/motion": motion,
   "/animation": animation,
   "/charts": charts,
+  "/location": location,
+  "/time": time,
   "/speed": speed,
   "/network": network,
   "/seo": seo,

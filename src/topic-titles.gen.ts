@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -342,6 +342,18 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/charts/flip-clock","Yaprak saat"],
   ["/charts/stereo-vu","Stereo VU"],
   ["/charts/loudness-graph","Ses yüksekliği (LUFS)"],
+  ["/location/map-view","Harita"],
+  ["/location/tr-region-picker","İl / İlçe / Mahalle seçici"],
+  ["/location/address-autocomplete","Adres arama"],
+  ["/location/seat-picker","Koltuk ve masa seçici"],
+  ["/time/countdown","Geri sayım"],
+  ["/time/stage-timer","Sahne zamanlayıcısı"],
+  ["/time/pomodoro","Pomodoro sayacı"],
+  ["/time/time-tracker","Zaman takibi"],
+  ["/time/availability-grid","Uygunluk ızgarası"],
+  ["/time/free-slot-finder","Ortak boş saat bulucu"],
+  ["/time/time-zone-converter","Saat dilimi çevirici"],
+  ["/time/recurrence-editor","Tekrar kuralı düzenleyici"],
   ["/speed/slow-3g","Yavaş 3G"],
   ["/speed/instant","Anında geçiş"],
   ["/speed/parts","Canlı parça listesi"],
