@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -223,6 +223,29 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/studio/metronome","Metronom"],
   ["/studio/tuner","Akort aleti"],
   ["/studio/granular-pad","Taneli ped"],
+  ["/video/stream-player","Dizi ve film oynatıcı"],
+  ["/video/theater-player","İzleme sayfası"],
+  ["/video/course-player","Ders oynatıcı"],
+  ["/video/live-player","Canlı yayın oynatıcı"],
+  ["/video/reels-feed","Kısa video akışı"],
+  ["/video/compare-video","Video karşılaştırma"],
+  ["/video/video-360","360° video"],
+  ["/video/skip-button","Girişi atla"],
+  ["/video/up-next","Sıradaki bölüm"],
+  ["/video/still-watching","Hâlâ izliyor musun?"],
+  ["/video/resume-prompt","Kaldığın yerden"],
+  ["/video/buffering-veil","Arabellek perdesi"],
+  ["/video/episode-list","Bölüm listesi"],
+  ["/video/track-panel","Ses ve altyazı paneli"],
+  ["/video/quality-menu","Kalite menüsü"],
+  ["/video/cast-button","Yansıt düğmesi"],
+  ["/video/age-badge","Yaş sınırı rozeti"],
+  ["/video/billboard","Vitrin"],
+  ["/video/title-card","Yapım kartı"],
+  ["/video/title-row","Yapım sırası"],
+  ["/video/title-detail","Yapım ayrıntısı"],
+  ["/video/profile-picker","Kim izliyor?"],
+  ["/video/title-search","Yapım araması"],
   ["/motion/basics","Hareketin temelleri"],
   ["/motion/svg","SVG animasyonları"],
   ["/motion/morph","Morph"],

@@ -59,6 +59,8 @@ export const PENDING = new Set([
   "march/captions/tags", "march/captions/ttml", "march/captions/vtt", "march/captions/whisper", "march/managers/audio",
   // the studio family (EffectChain, EffectPanel, VideoFx) and its engines (video filters, audio effects, media out): its
   // pages are in; the API examples come next
+  // the video family (streaming players and browse screens): its pages are in; the API examples come next
+  "march/video", "march/components/video/video-360",
   "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",
   "march/afx", "march/afx/ab", "march/afx/demo", "march/afx/presets", "march/afx/stretch", "march/media-out",
   "march/studio/core", "march/studio/audio", "march/studio/render", "march/studio/vfx", "march/studio/view", "march/studio/clock", "march/studio/synth", "march/studio/sounds", "march/studio/ui-sounds",

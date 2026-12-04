@@ -33,6 +33,7 @@ export const PAGES: PageInfo[] = [
   { path: "/social", title: "Sosyal" },
   { path: "/overlay", title: "Overlay" },
   { path: "/player", title: "Oynatıcı ve altyazı" },
+  { path: "/video", title: "Video deneyimleri" },
   { path: "/studio", title: "Stüdyo" },
   { path: "/managers", title: "Yöneticiler" },
   { path: "/web", title: "Web bileşenleri" },

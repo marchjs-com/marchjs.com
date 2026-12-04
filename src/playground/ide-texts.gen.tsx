@@ -11,6 +11,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yan görünümü değiştirir; gösterge etkin simgeye kayar.`,
   // components/adjust-slider/ide.json
   t`Fotoğraf ayarı kaydırıcısı: nötr noktadan dolgu, boyalı iz, işaretli değer; çift tıkla ya da Delete ile sıfırla.`,
+  // components/age-badge/ide.json
+  t`7+, 13+, 18+ ya da PG-13: tona göre renk, içerik uyarıları ve ebeveyn kilidi işareti.`,
   // components/alert/ide.json
   t`Beş ton, eylem ve kapatma.`,
   // components/altimeter/ide.json
@@ -43,6 +45,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Pil göstergesi: yaylı dolgu ya da hücreler, düşük / kritik renkleri, şarjda şimşek, yuvarlanan yüzde; yatay ya da dikey.`,
   // components/before-after/ide.json
   t`Sürüklenen ayırıcıyla iki katmanı karşılaştırır; basınca oraya atlar, klavyeyle ve imleci izleyerek de çalışır; yatay ya da dikey.`,
+  // components/billboard/ide.json
+  t`Göz atma ekranının büyük vitrini: Ken Burns kapak, sessiz fragman, özet, Oynat ve Daha fazla bilgi.`,
   // components/bottom-nav/ide.json
   t`Mobil sekmeler, orta eylem.`,
   // components/bottom-right-controls/ide.json
@@ -53,6 +57,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Seçimlerle ilerleyen hikâye: geri sarılan yol, bulunan sonlar, 3B sayfa çevirme, 1–9 tuşları.`,
   // components/breadcrumbs/ide.json
   t`Dosya yolu; kardeşi olan parça menü açar.`,
+  // components/buffering-veil/ide.json
+  t`Oynatıcı beklerken görüntüyü karartan ve birleşip ayrılan sıvı lekeler çizen gösterge.`,
   // components/bullet-chart/ide.json
   t`Gerçekleşen, hedef ve nitel aralıklar tek satırda; tablolar için sıkı görünüm.`,
   // components/button/ide.json
@@ -73,6 +79,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Başlık, eylemler, alt bilgi.`,
   // components/carousel/ide.json
   t`Geniş ekranda 1–4 slayt, telefonda bir slayt ve sonrakinin ucu; oklar uçlarda gizlenir, noktalar konumu…`,
+  // components/cast-button/ide.json
+  t`Videoyu başka ekrana gönderen düğme; yalnız tarayıcı destekliyorsa görünür.`,
   // components/chat-bubble/ide.json
   t`Benim balonum Aktivite mavisi, karşı taraf kart rengi; aynı göndericinin ardışık mesajlarında yalnız…`,
   // components/chat-composer/ide.json
@@ -109,6 +117,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yazdıkça süzülen seçenekler, eşzamansız arama.`,
   // components/command-palette/ide.json
   t`Karmaşık bileşen: uygulamanın tek paleti; bu kart ekranda olduğu sürece kendi komutlarını ekler, kart…`,
+  // components/compare-video/ide.json
+  t`İki video adım adım: sürüklenen bölücü, yan yana ya da A/B, tek çubuk ikisini de oynatır.`,
   // components/compass/ide.json
   t`Pusula: dönen gül ya da dönen ibre, yerel dilde yön harfleri, hedef rota işareti, yuvarlanan "045° KD" göstergesi.`,
   // components/consent-banner/ide.json
@@ -123,6 +133,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yalnız değişen basamak döner: artınca yukarı, azalınca aşağı.`,
   // components/counter/ide.json
   t`Görününce sayar, yeni değere süzülür; odometre modunda yalnız değişen basamaklar döner.`,
+  // components/course-player/ide.json
+  t`Çevrim içi kursun dersleri: tamamlandı işaretleri, ana iliştirilen notlar ve videoyla ilerleyen döküm.`,
   // components/crop-box/ide.json
   t`Her içeriğin üstünde kırpma çerçevesi: oranlar, daire, kılavuzlar, ufku düzleme.`,
   // components/cta-band/ide.json
@@ -169,6 +181,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bir efektin denetimleri tanımından kurulur: kaydırıcı, seçim, anahtar, renk; çift tıkla sıfırla.`,
   // components/empty/ide.json
   t`Ne yapılacağını söyleyen boş durum.`,
+  // components/episode-list/ide.json
+  t`Sezon seçici ve bölüm satırları: küçük görsel, süre, özet, izlenen çizgi, tamamlandı işareti.`,
   // components/error-box/ide.json
   t`Hata ve yeniden dene.`,
   // components/exploded-view/ide.json
@@ -283,6 +297,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sen bakarken büyüyen sayı: bir sinyalden ya da dakikadaki artışla; odometre basamakları ve canlı noktası.`,
   // components/live-feed/ide.json
   t`Yeni etkinlik üstten kayarak gelir, en eskisi gider; üstüne gelince ya da düğmeyle durur.`,
+  // components/live-player/ide.json
+  t`Canlı yayın: atan CANLI rozeti, canlıya dön, yuvarlanan izleyici sayısı ve yanında canlı sohbet.`,
   // components/live-status/ide.json
   t`Değişeni kibarca okutan satır: sayaç, aralık; görünür ya da yalnız okunur, yardım satırıyla.`,
   // components/loader/ide.json
@@ -385,6 +401,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Aylık / yıllık anahtarı: rakamlar odometre gibi döner, anahtarın başparmağı kayar, öne çıkan plan parlar.`,
   // components/profile-header/ide.json
   t`Kapak, hikâye halkalı avatar, ad ve biyografi, sayaçlı istatistikler.`,
+  // components/profile-picker/ide.json
+  t`Profil ekranı: renkli avatarlar, çocuk profili, PIN kilidi, profilleri yönet.`,
   // components/progress/ide.json
   t`Değer, belirsiz, renkler.`,
   // components/progress-ring/ide.json
@@ -397,6 +415,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Gruplu, aranabilir satırlar; her tür kendi form denetimiyle düzenlenir.`,
   // components/pull-to-refresh/ide.json
   t`Dokunmatikte aşağı çek, yenile.`,
+  // components/quality-menu/ide.json
+  t`Kaynaklar (HD / 4K) ve ağa göre seçen Otomatik; seçim zamanı ve oynatma durumunu korur.`,
   // components/radar-chart/ide.json
   t`Eksenler çevrede, seriler dolu çokgenler; şekiller merkezden büyür ve yeni değerlere dönüşür.`,
   // components/radial-bar-chart/ide.json
@@ -407,10 +427,14 @@ export const IDE_TEXTS = (): string[] => [
   t`Yıldızla puan; oklarla değişir.`,
   // components/reaction-picker/ide.json
   t`Açılırken yaylanır, emojiler sırayla gelir; seçili olan yumuşak mavi dairede.`,
+  // components/reels-feed/ide.json
+  t`Dikey kısa videolar: ekran başına bir video, dokun duraklat, çift dokun beğen, tek ses açma.`,
   // components/reply-quote/ide.json
   t`Yanıtlanan mesaj: ad ve kısaltılmış metin renkli çubuğun arkasında; balonda alıntı, yazma alanında vazgeç düğmeli önizleme.`,
   // components/resize-handle/ide.json
   t`Kenardaki ya da köşedeki tutamaç: sürükle, ok tuşları, Home / End, Enter başa döndürür; tek görünüm.`,
+  // components/resume-prompt/ide.json
+  t`Oynatmadan önce “12:34 anından devam et” ya da “Baştan başla” seçimi, izlenen çizgiyle.`,
   // components/rich-text/ide.json
   t`Biçimli metin, bağlantı, liste; Markdown giriş ve çıkış.`,
   // components/roadmap/ide.json
@@ -459,6 +483,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Her bloğun çerçevesi: genişlik, dikey ritim, ton ve beliren başlık grubu.`,
   // components/skeleton/ide.json
   t`İçerik gelmeden düzen.`,
+  // components/skip-button/ide.json
+  t`Giriş, özet ya da jenerik aralığındayken görünen hap; kalan süreyi doldurur, basınca aralığın sonuna atlar.`,
   // components/slider/ide.json
   t`Değer ve aralık, adımlar.`,
   // components/sound-pad/ide.json
@@ -501,6 +527,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Adım göstergesi.`,
   // components/stereo-vu/ide.json
   t`Stereo VU çifti: tek panelde sol / sağ ibreli VU ölçer, tepe ışıkları, 0 VU referansı; metal, koyu ya da ahşap panel.`,
+  // components/still-watching/ide.json
+  t`Uzun otomatik oynatmadan sonra soran perde: oynatıcıyı duraklatır, Devam et / Çık.`,
   // components/stopwatch/ide.json
   t`Kronometre: süzülen saniye ibresi, 30 dakikalık alt kadran, başlat / durdur / tur / sıfırla, en iyi ve en kötü tur.`,
   // components/story-progress/ide.json
@@ -511,6 +539,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bir halkaya dokunun.`,
   // components/stream-graph/ide.json
   t`Kategoriler zamanla akan katmanlar olur; dalgalı, ortalı ya da %100 taban.`,
+  // components/stream-player/ide.json
+  t`Yayın hizmeti oynatıcısı: girişi atla, jenerikte sıradaki bölüm, hâlâ izliyor musun, kaldığın yerden, bölümler ve ses / altyazı panelleri.`,
   // components/sunburst-chart/ide.json
   t`Hiyerarşi halkalar olur; bir dala tıkla, içine yakınlaş, ortadan geri çık.`,
   // components/swatch/ide.json
@@ -529,6 +559,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ön ek, son ek, temizle, karakter sayacı.`,
   // components/textarea/ide.json
   t`İçeriğe göre büyüyen alan.`,
+  // components/theater-player/ide.json
+  t`Video sitesinin izleme sayfası: bölüm başlıkları, otomatik oynatmalı kuyruk, zamanlı yorumlar ve sinema modu.`,
   // components/theme-editor/ide.json
   t`Renkleri, yazı tiplerini ve yarıçapı seç; temanı dışa aktar.`,
   // components/theme-menu/ide.json
@@ -547,6 +579,14 @@ export const IDE_TEXTS = (): string[] => [
   t`Dalga biçimi üstünde zamanlı yorumlar: anına iğnelenen avatarlar, çalarken açılan yorum, basınca o ana atlama.`,
   // components/timeline/ide.json
   t`Olaylar sırayla, tonlu noktalar.`,
+  // components/title-card/ide.json
+  t`Üstüne gelince büyüyen kart: sessiz önizleme, oynat / listeye ekle / beğen, etiketler, ilk 10 numarası.`,
+  // components/title-detail/ide.json
+  t`Karttan büyüyüp ona dönen ayrıntı penceresi: fragman, bölümler, benzerleri, oyuncular.`,
+  // components/title-row/ide.json
+  t`Başlıklı kart sırası: tam görünüm sayfalama, sonrakinin ucu, sayfa çizgileri, Tümünü keşfet.`,
+  // components/title-search/ide.json
+  t`Katalog araması: Türkçe katlamalı bulanık sıralama, tür çipleri, yerine kayan sonuç kartları.`,
   // components/toast/ide.json
   t`Engellemeyen kısa ileti; en fazla beş üst üste.`,
   // components/toggle/ide.json
@@ -555,6 +595,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Düzenleyici araç rayı: etkin araca kayan hap, kısayollar, adlar ipucunda, altında ya da üzerine gelince.`,
   // components/tooltip/ide.json
   t`Üstüne gelince kısa bir gecikmeyle, klavye odağında hemen görünür; aria-describedby ile bağlanır, Esc gizler.`,
+  // components/track-panel/ide.json
+  t`Ses dilleri (sesli betimleme, yorum) ve altyazılar (SDH, zorunlu) iki sütunda, altında altyazı görünümü.`,
   // components/transcript-view/ide.json
   t`Kaydın tam dökümü: konuşana göre paragraflar, kelimeye tıklayınca sarma, okunan kelimede kayan vurgu, arama ve dışa aktarma.`,
   // components/tree-view/ide.json
@@ -569,8 +611,12 @@ export const IDE_TEXTS = (): string[] => [
   t`Sürükle bırak sayfa tasarımı: her bileşen palette, sayfanın kendisi tuval, katmanlar ve özellik denetçisi; her işlem .tsx dosyasına temiz kod yazar.`,
   // components/undo-redo/ide.json
   t`Düzenleyicilerin geri al / yinele düğme çifti; ipucunda adımın adı ve kısayol.`,
+  // components/up-next/ide.json
+  t`Jenerikteki sonraki bölüm kartı: geri sayım çubuğu sıfırda oynatır; üstüne gelmek bekletir, Esc vazgeçer.`,
   // components/verified-mark/ide.json
   t`Adın yanındaki onay rozeti: ekran okuyucu adını okur; ikonu, rengi ve boyutu değişir.`,
+  // components/video-360/ide.json
+  t`WebGL'de 360° video ya da görsel: sürükleyerek bak, yakınlaştır, pusula, cihazla bak.`,
   // components/video-background/ide.json
   t`Sessiz döngü, önce poster; görünmüyorken durur, veri tasarrufu ve azaltılmış harekette yalnız poster.`,
   // components/video-editor/ide.json
