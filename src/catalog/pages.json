@@ -359,5 +359,17 @@
  "office/spreadsheet": "/editors/spreadsheet",
  "office/block-notes": "/editors/block-notes",
  "office/diff-viewer": "/editors/diff-viewer",
- "office/merge-resolver": "/editors/merge-resolver"
+ "office/merge-resolver": "/editors/merge-resolver",
+ "location/map-view": "/location/map-view",
+ "location/tr-region-picker": "/location/tr-region-picker",
+ "location/address-autocomplete": "/location/address-autocomplete",
+ "location/seat-picker": "/location/seat-picker",
+ "time/countdown": "/time/countdown",
+ "time/stage-timer": "/time/stage-timer",
+ "time/pomodoro": "/time/pomodoro",
+ "time/time-tracker": "/time/time-tracker",
+ "time/availability-grid": "/time/availability-grid",
+ "time/free-slot-finder": "/time/free-slot-finder",
+ "time/time-zone-converter": "/time/time-zone-converter",
+ "time/recurrence-editor": "/time/recurrence-editor"
 }

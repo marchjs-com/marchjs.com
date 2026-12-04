@@ -494,6 +494,24 @@ const CAPTURE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/components/capture/viewfinder-grid", () => import("march/components/capture/viewfinder-grid")],
   ["march/components/capture/zoom-control", () => import("march/components/capture/zoom-control")],
 ];
+// the location and time components (march/location, march/time: maps, seat and region pickers, address search;
+// timers, booking grids, time zones, recurrence) and each component's own entry: outside the ui barrel, read on their first import
+const LOCATION_TIME_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/location", () => import("march/location")],
+  ["march/time", () => import("march/time")],
+  ["march/components/location/map-view", () => import("march/components/location/map-view")],
+  ["march/components/location/seat-picker", () => import("march/components/location/seat-picker")],
+  ["march/components/location/tr-region-picker", () => import("march/components/location/tr-region-picker")],
+  ["march/components/location/address-autocomplete", () => import("march/components/location/address-autocomplete")],
+  ["march/components/time/countdown", () => import("march/components/time/countdown")],
+  ["march/components/time/stage-timer", () => import("march/components/time/stage-timer")],
+  ["march/components/time/pomodoro", () => import("march/components/time/pomodoro")],
+  ["march/components/time/time-tracker", () => import("march/components/time/time-tracker")],
+  ["march/components/time/availability-grid", () => import("march/components/time/availability-grid")],
+  ["march/components/time/free-slot-finder", () => import("march/components/time/free-slot-finder")],
+  ["march/components/time/time-zone-converter", () => import("march/components/time/time-zone-converter")],
+  ["march/components/time/recurrence-editor", () => import("march/components/time/recurrence-editor")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -696,6 +714,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of LIBRARY_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of OFFICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of CAPTURE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of LOCATION_TIME_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

@@ -360,5 +360,17 @@
  "office/spreadsheet": {"page":"/editors"},
  "office/block-notes": {"page":"/editors"},
  "office/diff-viewer": {"page":"/editors"},
- "office/merge-resolver": {"page":"/editors"}
+ "office/merge-resolver": {"page":"/editors"},
+ "location/map-view": {"page":"/location"},
+ "location/tr-region-picker": {"page":"/location"},
+ "location/address-autocomplete": {"page":"/location"},
+ "location/seat-picker": {"page":"/location"},
+ "time/countdown": {"page":"/time"},
+ "time/stage-timer": {"page":"/time"},
+ "time/pomodoro": {"page":"/time"},
+ "time/time-tracker": {"page":"/time"},
+ "time/availability-grid": {"page":"/time"},
+ "time/free-slot-finder": {"page":"/time"},
+ "time/time-zone-converter": {"page":"/time"},
+ "time/recurrence-editor": {"page":"/time"}
 }
