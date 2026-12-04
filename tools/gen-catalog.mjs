@@ -5,7 +5,7 @@
 // playground.ts), and so is the page each card is drawn on (showcase.json; pages.json: a component's own page).
 //   src/catalog/registry.gen.ts       every component: meta (name, summary, composedOf), demo / spec loaders
 //   src/catalog/cards.gen.ts          what a card draws (name, summary, parts, its page, its API page) and the loaders
-//   src/catalog/cards-code.gen.ts     the Code-tab snippets (one lazy module, loaded on the first Code tab)
+//   src/catalog/cards-code-N.gen.ts   the Code-tab snippets (lazy modules of whole categories, loaded on the first Code tab)
 //   src/catalog/cards-roots.gen.ts    component name → the class of its root element (the exploded view)
 //   src/catalog/cards-parts.gen.ts    component name → a loader of the component (a composite's parts on the stage)
 //   src/catalog/added.gen.ts          the day each component first appeared (March's `added`): the "Yeni" badges
@@ -58,6 +58,15 @@ export async function generate() {
   const api = JSON.parse(readFileSync(await dataFile("api/index.en.json"), "utf8")).subpaths.map((s) => ({ subpath: s.subpath, slug: s.slug, items: s.items.map((i) => [i[0], i[1]]) }));
   const exportName = (c) => (api.some((x) => x.items.some((it) => it[0] === nameOf(c))) ? nameOf(c) : nameOf(c)[0].toLowerCase() + nameOf(c).slice(1));
   const files = {};
+  // The Code-tab snippets: whole categories packed into lazy modules of at most CODE_PART_BYTES of source (one module
+  // for every card grew past the 30 KB part budget with the studio family, 4 Dec 2026)
+  const CODE_PART_BYTES = 48 * 1024, codeParts = [[]], codePartOf = {}, codeSize = [0];
+  const catSize = new Map();
+  for (const c of list) { const cat = c.folder.split("/")[0]; catSize.set(cat, (catSize.get(cat) ?? 0) + firstCode(c.docs).length + c.folder.length + 8); }
+  for (const [cat, n] of [...catSize].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (codeSize.at(-1) > 0 && codeSize.at(-1) + n > CODE_PART_BYTES) { codeParts.push([]); codeSize.push(0); }
+    codeParts.at(-1).push(cat); codeSize[codeSize.length - 1] += n; codePartOf[cat] = codeParts.length - 1;
+  }
 
   // Demos shown on the same page load together, up to GROUP per lazy module (<page>[-n].demos.gen.ts): one small chunk
   // per demo would fall under the 10 KB chunk floor and fold into the registry's parent group, which every page with a
@@ -111,10 +120,10 @@ export async function generate() {
     `\n/** A component as March publishes it (data/components.json): the fields the site reads. */\nexport interface CatalogMeta { name: string; summary: string; composedOf: readonly string[] }\n` +
     `export interface RegistryEntry { folder: string; meta: CatalogMeta; demo: () => Promise<{ default: (p: { values: never }) => unknown; code?: string }>; playground: () => Promise<{ default: PlaygroundSpec<never> }> }\n` +
     (list.some((c) => c.meta?.entry) ? `const ownPage = (name: string): Promise<never> => Promise.reject(new Error(\`\${name} has its own entry: its page imports the demo\`));\n` : "") +
-    `/** Every component: meta and lazy demo / Options loaders (MarchIDE carries this list; the Code-tab snippets are cards-code.gen.ts, loaded lazily). */\nexport const registry: readonly RegistryEntry[] = [\n` +
+    `/** Every component: meta and lazy demo / Options loaders (MarchIDE carries this list; the Code-tab snippets are cards-code-N.gen.ts, loaded lazily). */\nexport const registry: readonly RegistryEntry[] = [\n` +
     list.map((c) => `  { folder: "${c.folder}", meta: ${JSON.stringify(metaOf(c))}, demo: ${loader(c, "d", "demo.tsx")}, playground: ${loader(c, "p", "playground.ts")} },\n`).join("") + `];\n`;
   // the card's catalog: only what a card draws (name, summary, parts, the page of each part, the Code tab) and the lazy
-  // loaders. The Code-tab snippets are their own lazy module (cards-code.gen.ts), loaded on the first click on a Code tab.
+  // loaders. The Code-tab snippets are lazy modules of their own (cards-code-N.gen.ts), loaded on the first click on a Code tab.
   // A grouped demo module is one loader shared by its cards (L(group, index)); a folder of its own keeps its two imports.
   const groups = [...new Set([...groupOf.values()].map((g) => g.file))];
   // w: the component's own page (pages.json), else the page it is shown on; a: its API reference page (/api/<a>/<name>)
@@ -127,14 +136,18 @@ export async function generate() {
     return g ? `...L(${groups.indexOf(g.file)}, ${g.j})` : `demo: () => import("./${c.folder}/demo.tsx"), playground: () => import("./${c.folder}/playground.ts")`;
   };
   files["cards.gen.ts"] = HEAD + `import type { PlaygroundSpec } from "./spec.ts";\n` +
-    `\n/** f: folder, n: name, s: summary, p: composedOf, w: showcase page, a: API reference page under /api (the Code tab: cardCode(folder)). */\n` +
-    `export interface CardEntry { f: string; n: string; s: string; p?: readonly string[]; w?: string; a?: string; demo: () => Promise<{ default: (p: { values: never }) => unknown; code?: string }>; playground: () => Promise<{ default: PlaygroundSpec<never> }> }\n` +
+    `\n/** f: folder, n: name, p: composedOf, w: showcase page, a: API reference page under /api (the Code tab: cardCode(folder)); summaries: cards-info.gen.ts, as every showcase page loads this list). */\n` +
+    `export interface CardEntry { f: string; n: string; s?: string; p?: readonly string[]; w?: string; a?: string; demo: () => Promise<{ default: (p: { values: never }) => unknown; code?: string }>; playground: () => Promise<{ default: PlaygroundSpec<never> }> }\n` +
     `type Mod = Record<string, { default: never }>;\nconst G: (() => Promise<Mod>)[] = [${groups.map((f) => `() => import("./${f}") as Promise<never>`).join(", ")}];\n` +
     `const L = (i: number, j: number) => ({ demo: () => G[i]!().then((m) => m[\`d\${j}\`]!), playground: () => G[i]!().then((m) => m[\`p\${j}\`]!) });\n` +
     (list.some((c) => c.meta?.entry) ? `const own = (): Promise<never> => Promise.reject(new Error("this component has its own entry: its page imports the demo"));\n` : "") +
     `/** Every component as a card needs it (registry.gen.ts has more). */\nexport const cards: readonly CardEntry[] = [\n` +
-    list.map((c) => `  { ${JSON.stringify(pick(c)).slice(1, -1)}, ${load(c)} },\n`).join("") + `];\n` +
-    `/** The Code-tab snippet of a folder (one lazy module for every card). */\nexport const cardCode = (folder: string): Promise<string> => import("./cards-code.gen.ts").then((m) => m.code[folder] ?? "");\n`;
+    list.map((c) => { const { s: _summary, ...card } = pick(c); return `  { ${JSON.stringify(card).slice(1, -1)}, ${load(c)} },\n`; }).join("") + `];\n` +
+    `/** The Code-tab snippet of a folder (lazy modules of whole categories, each under the part budget). */
+const CODE_PART: Record<string, number> = ${JSON.stringify(codePartOf)};
+const CODE: (() => Promise<{ code: Record<string, string> }>)[] = [${codeParts.map((_, i) => `() => import("./cards-code-${i + 1}.gen.ts")`).join(", ")}];
+export const cardCode = (folder: string): Promise<string> => CODE[CODE_PART[folder.split("/")[0]!] ?? 0]!().then((m) => m.code[folder] ?? "");
+`;
   // the same cards without their loaders, for what reads only the list (MarchIDE's design mode palette): a module of
   // its own, loaded lazily, so the IDE does not carry cards.gen.ts with every demo loader
   // the palette shows one line per component: its summary up to the first ": " or "; " (at most ~90 characters), so the
@@ -171,8 +184,13 @@ export async function generate() {
   for (const c of list) if (/^\d{4}-\d{2}-\d{2}$/.test(c.added ?? "")) (days[c.added] ??= []).push(nameOf(c));
   files["added.gen.ts"] = HEAD + "/** Day (YYYY-MM-DD) → the March components that first appeared on it (names, space-separated). */\n" +
     "export const ADDED: Record<string, string> = {\n" + Object.keys(days).sort().map((d) => `  ${JSON.stringify(d)}: ${JSON.stringify(days[d].join(" "))},\n`).join("") + "};\n";
-  files["cards-code.gen.ts"] = HEAD + `export const code: Record<string, string> = {\n` +
-    list.map((c) => `  ${JSON.stringify(c.folder)}: ${JSON.stringify(firstCode(c.docs))},\n`).join("") + `};\n`;
+  codeParts.forEach((cats, n) => {
+    files[`cards-code-${n + 1}.gen.ts`] = HEAD + `export const code: Record<string, string> = {
+` +
+      list.filter((c) => cats.includes(c.folder.split("/")[0])).map((c) => `  ${JSON.stringify(c.folder)}: ${JSON.stringify(firstCode(c.docs))},
+`).join("") + `};
+`;
+  });
   return { files, problems };
 }
 
