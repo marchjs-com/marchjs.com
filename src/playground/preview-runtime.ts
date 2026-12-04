@@ -416,6 +416,19 @@ const VIDEO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/components/video/title-detail", () => import("march/components/video/title-detail")],
   ["march/components/video/profile-picker", () => import("march/components/video/profile-picker")],
   ["march/components/video/title-search", () => import("march/components/video/title-search")],
+  // professional editing: the pro editor and its parts (each its own entry) and the march/video/pro engine modules
+  // the examples import
+  ["march/components/video/pro-video-editor", () => import("march/components/video/pro-video-editor")],
+  ["march/components/video/media-bins", () => import("march/components/video/media-bins")],
+  ["march/components/video/video-monitor", () => import("march/components/video/video-monitor")],
+  ["march/components/video/trim-monitor", () => import("march/components/video/trim-monitor")],
+  ["march/components/video/time-remap-editor", () => import("march/components/video/time-remap-editor")],
+  ["march/video/pro/edit", () => import("march/video/pro/edit")],
+  ["march/video/pro/remap", () => import("march/video/pro/remap")],
+  ["march/video/pro/bins", () => import("march/video/pro/bins")],
+  ["march/video/pro/timecode", () => import("march/video/pro/timecode")],
+  ["march/video/pro/ops", () => import("march/video/pro/ops")],
+  ["march/video/pro/color/grade", () => import("march/video/pro/color/grade")],
 ];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],

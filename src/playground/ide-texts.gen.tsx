@@ -317,6 +317,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Solda Markdown, sağda canlı önizleme; bölmeler birlikte kayar.`,
   // components/media/ide.json
   t`Kabına sığar, türü uzantıdan anlar; yüklenemezse yedek metin gösterir.`,
+  // components/media-bins/ide.json
+  t`Klasör ağacı, akıllı koleksiyonlar, yazım hatasını affeden arama, renk etiketleri, alt klipler ve zaman çizelgesine sürükleme.`,
   // components/media-grid/ide.json
   t`1, 2, 3, 4 ve daha fazla fotoğraf için ayrı yerleşim; fazlası son karede +N.`,
   // components/media-timeline/ide.json
@@ -403,6 +405,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ok tuşları, boşluk, kaydırma, dokunma; adım adım maddeler; konuşmacı görünümü (sonraki slayt, notlar, süre).`,
   // components/pricing/ide.json
   t`Aylık / yıllık anahtarı: rakamlar odometre gibi döner, anahtarın başparmağı kayar, öne çıkan plan parlar.`,
+  // components/pro-video-editor/ide.json
+  t`Klasörler, kaynak monitörü ve üç noktalı ekle / üzerine yaz, hız eğrileri, renk düzeltme ve kırpma monitörü; her düzenleme geri alınabilir.`,
   // components/profile-header/ide.json
   t`Kapak, hikâye halkalı avatar, ad ve biyografi, sayaçlı istatistikler.`,
   // components/profile-picker/ide.json
@@ -577,6 +581,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Saat ve dakika.`,
   // components/time-display/ide.json
   t`Geçen, kalan ya da ikisi; dokununca biçim değişir, canlı yayında CANLI yazar.`,
+  // components/time-remap-editor/ide.json
+  t`Hız grafiğinde sürüklenen bölümler, rampalar, mermi zamanı, kare dondurma, ters oynatma ve kare harmanlama.`,
   // components/time-ruler/ide.json
   t`Tikler, zaman etiketleri ve oynatma başı; sürüklenebilir ya da yalnız gösterge.`,
   // components/timed-comments/ide.json
@@ -607,6 +613,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Binlerce düğüm, tembel yükleme, arama, sürükle bırak.`,
   // components/treemap/ide.json
   t`Hiyerarşi kutulara bölünür; gruba gir, kırıntıdan çık, değere göre renk.`,
+  // components/trim-monitor/ide.json
+  t`Kesmenin iki yanı yan yana: zaman kodu ve fark, ripple ve roll düğmeleri, [ ] \\ tuşları.`,
   // components/tuner/ide.json
   t`Mikrofonu ya da bir sesi dinleyen akort aleti: nota, sent sapması ibresi, strobe, gitar, bağlama, La4 referansı.`,
   // components/typing-indicator/ide.json
@@ -627,6 +635,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Telefonda ve masaüstünde hızlı video düzenleyici: monitör, zaman çizelgesi, medya kutusu, metin, denetçi, efektler ve dışa aktarma.`,
   // components/video-fx/ide.json
   t`Video ya da kamera, GPU'da canlı süzgeçler: önce/sonra, ışığa duyarlılık koruması.`,
+  // components/video-monitor/ide.json
+  t`SMPTE zaman kodu, giriş / çıkış işaretleri, J-K-L ve shuttle, güvenli alan kılavuzları, ekle ve üzerine yaz.`,
   // components/video-player/ide.json
   t`Kendini gizleyen denetimler, altyazı, bölümler ve önizleme kareleri; çift dokunuşla ±10 sn, kaydırarak sarma, basılı tutunca 2×.`,
   // components/video-viewer/ide.json
