@@ -1,4 +1,5 @@
-// Video: streaming-style video players and browse screens on march/av and the player family (march/video): one
+// Video: streaming-style video players and browse screens on march/av and the player family, and the professional
+// editor on march/studio and march/video/pro (march/video): one
 // MarchIDE page per component (src/topics/video.ts); each draw function shows the component's card
 // (src/catalog/video/<name>/: demo.tsx, playground.ts). The demos play the site's own synthesized clips (public/media).
 import { lazy } from "march/lazy";
@@ -55,6 +56,16 @@ export default function VideoPage(props: { params?: { rest?: string } }) {
       view={lazy(() => import("../catalog/video/profile-picker/demo.tsx"), { placeholder: "card" })} />,
     "title-search": () => <ComponentDemo folder="video/title-search" title="TitleSearch: yapım araması" desc="“kuz”, “dalga” ya da “isik” yazın: Türkçe harfler katlanır, sonuçlar yerine kayar. Tür çipleri süzer; sonuç yoksa öneriler gelir."
       view={lazy(() => import("../catalog/video/title-search/demo.tsx"), { placeholder: "card" })} />,
+    "pro-video-editor": () => <ComponentDemo folder="video/pro-video-editor" title="ProVideoEditor: profesyonel video düzenleyici" desc="Klasörler'de bir çekime çift tıklayın: Kaynak monitörüne açılır; I / O ile işaretleyip Oynatma kafasına ekle'ye basın. Bir klip seçin: Hız'da rampa ya da dondurma, Renk'te sıcaklık ve gölgeler; Kırpma oynatma kafasındaki kesmeyi gösterir. Ctrl+Z her adımı geri alır."
+      view={lazy(() => import("../catalog/video/pro-video-editor/demo.tsx"), { placeholder: "card" })} />,
+    "media-bins": () => <ComponentDemo folder="video/media-bins" title="MediaBins: proje klasörleri" desc="Ağaçtan bir klasör ya da A kamerası akıllı koleksiyonunu seçin; aramaya “dalgalr” yazın, bir yazım hatası affedilir. Bir kartı başka klasöre sürükleyin, F2 ile adlandırın, sağ tıkla etiketleyin; çift tıklama ögeyi açar."
+      view={lazy(() => import("../catalog/video/media-bins/demo.tsx"), { placeholder: "card" })} />,
+    "video-monitor": () => <ComponentDemo folder="video/video-monitor" title="VideoMonitor: kaynak monitörü" desc="Boşluk ya da J-K-L ile oynatın (L'ye yeniden basmak hızlandırır), I ve O ile işaretleyin, oklarla kare kare gidin; zaman koduna 00:00:08:00 yazıp Enter'a basın. Ekle ve Üzerine yaz işaretli aralığı bildirir."
+      view={lazy(() => import("../catalog/video/video-monitor/demo.tsx"), { placeholder: "card" })} />,
+    "trim-monitor": () => <ComponentDemo folder="video/trim-monitor" title="TrimMonitor: kırpma monitörü" desc="[ çıkan kenarı, ] gireni, \ ikisini (roll) seçer; düğmeler ya da Ctrl / ⌘ + oklar bir kare (Shift ile beş) kırpar. Kullanılan kenar vurgulanır, fark işaretiyle yazılır."
+      view={lazy(() => import("../catalog/video/trim-monitor/demo.tsx"), { placeholder: "card" })} />,
+    "time-remap-editor": () => <ComponentDemo folder="video/time-remap-editor" title="TimeRemapEditor: hız ve zaman eşleme" desc="Hız hapını yukarı ya da aşağı sürükleyin, anahtarı yana kaydırın, grafiğe çift tıklayıp anahtar ekleyin. Hazır ayarlar rampa, mermi zamanı, dondurma ve ters oynatma yapar; alttaki süre hemen değişir."
+      view={lazy(() => import("../catalog/video/time-remap-editor/demo.tsx"), { placeholder: "card" })} />,
   }
   return <Hub section="/video" topics={TOPICS} kicker="Bileşenler" title="Video deneyimleri" lead="Yayın hizmeti tarzı video oynatıcılar ve göz atma ekranları: dizi ve film oynatıcı, izleme sayfası, ders ve canlı yayın oynatıcıları, kısa video akışı, 360° video; girişi atla, sıradaki bölüm, hâlâ izliyor musun, kaldığın yerden, bölümler, ses ve altyazı, kalite ve yansıt parçaları; vitrin, büyüyen yapım kartları, sıralar, ayrıntı penceresi, profil ekranı ve arama. Hepsi march/av'ın tek oynatıcı denetleyicisi ve VideoPlayer üzerinde; her metin, parça ve hareket sizin, klavye, ekran okuyucu ve azaltılmış hareket dahil." render={RENDER} params={props.params} />
 }

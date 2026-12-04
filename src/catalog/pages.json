@@ -317,5 +317,10 @@
  "video/title-row": "/video/title-row",
  "video/title-detail": "/video/title-detail",
  "video/profile-picker": "/video/profile-picker",
- "video/title-search": "/video/title-search"
+ "video/title-search": "/video/title-search",
+ "video/media-bins": "/video/media-bins",
+ "video/video-monitor": "/video/video-monitor",
+ "video/trim-monitor": "/video/trim-monitor",
+ "video/time-remap-editor": "/video/time-remap-editor",
+ "video/pro-video-editor": "/video/pro-video-editor"
 }
