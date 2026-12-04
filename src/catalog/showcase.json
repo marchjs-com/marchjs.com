@@ -337,6 +337,8 @@
  "capture/mode-dial": {"page":"/capture"},
  "capture/viewfinder-grid": {"page":"/capture"},
  "capture/zoom-control": {"page":"/capture"},
+ "composite/inbox": {"page":"/social"},
+ "data/qr-code": {"page":"/data"},
  "library/media-library": {"page":"/media-tools"},
  "library/upload-queue": {"page":"/media-tools"},
  "library/safe-embed": {"page":"/media-tools"},
@@ -348,5 +350,11 @@
  "library/flash-report": {"page":"/media-tools"},
  "library/offline-button": {"page":"/media-tools"},
  "library/download-queue": {"page":"/media-tools"},
- "feedback/transfer-row": {"page":"/media-tools"}
+ "feedback/transfer-row": {"page":"/media-tools"},
+ "social/comment": {"page":"/social"},
+ "social/comment-thread": {"page":"/social"},
+ "social/live-cursors": {"page":"/social"},
+ "social/notification-center": {"page":"/social"},
+ "social/poll-card": {"page":"/social"},
+ "social/presence-stack": {"page":"/social"}
 }

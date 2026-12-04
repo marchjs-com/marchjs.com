@@ -19,6 +19,7 @@ export default function Data(props: { params?: { rest?: string } }) {
     "list-row": () => <ComponentDemo folder="data/list-row" title="ListRow: listelerin ortak satırı" desc="Baş yuva (ikon, avatar, nokta), başlık, alt metin, son yuva. Bağlantı, düğme, liste seçeneği ya da düz satır olur; sığmayan başlık üstüne gelince kayar." />,
     "stat-tile": () => <ComponentDemo folder="data/stat-tile" title="StatTile: değer ve etiket" desc="Profil sayıları, özet rakamlar. Değer bir sayaç olabilir; karoya basınca sayı artar ve basamaklar döner." />,
     "badge": () => <ComponentDemo folder="data/badge"title="Badge: durum ve sayı" desc="Altı ton, noktalı etiket; sayı rozeti 0'da gizlenir, 99'dan sonra 99+ yazar ve ekran okuyucuya ne saydığını söyler." />,
+    "qr-code": () => <ComponentDemo folder="data/qr-code" title="QrCode: QR kodu" desc="Yeni bilet'e basın: eski kod solar, yenisi merkezden dalga gibi belirir, logo en son zıplar. Modül ve köşe biçimi, renk, logo, zemin ve hata düzeltme seçilir; karanlık temada da açık kart üstünde okunur." />,
   }
   return <Hub section="/data" topics={TOPICS} kicker="Bileşenler" title="Veri" lead="10.000 satır sanal kaydırmayla akar; yalnız görünen satırlar çizilir. Sıralama, süzgeç çipleri, seçim ve toplu işlemler, sütun gizleme/taşıma/boyutlama, CSV dışa aktarma." render={RENDER} params={props.params} />
 }

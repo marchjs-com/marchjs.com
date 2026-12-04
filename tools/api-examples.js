@@ -39,6 +39,8 @@ const INDEX = "src/api-examples.gen.ts";
 /* Subpaths with exports added after their examples were written (base path, icon packs, landing, motion scroll / list,
  * menu and form helpers): their examples are the next group. */
 export const PENDING = new Set([
+  // the QR encoder: QrCode (march/data) is its live example; its own examples come next
+  "march/qr",
   "march/base", "march/icons", "march/icons/packs", "march/landing", "march/motion",
   "march/router", "march/seo/hydrate", "march/ui", "march/led",
   // march-app-ui: the core is in, its pages come step by step
