@@ -430,6 +430,30 @@ const VIDEO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/video/pro/ops", () => import("march/video/pro/ops")],
   ["march/video/pro/color/grade", () => import("march/video/pro/color/grade")],
 ];
+// the capture components (march/capture: camera, screen recording, broadcast studio) with their engine entries and
+// each component's own entry: outside the ui barrel, read on their first import
+const CAPTURE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/capture", () => import("march/capture")],
+  ["march/capture/core", () => import("march/capture/core")],
+  ["march/capture/record", () => import("march/capture/record")],
+  ["march/capture/compose", () => import("march/capture/compose")],
+  ["march/capture/peer", () => import("march/capture/peer")],
+  ["march/capture/demo", () => import("march/capture/demo")],
+  ["march/capture/filters", () => import("march/capture/filters")],
+  ["march/components/capture/camera", () => import("march/components/capture/camera")],
+  ["march/components/capture/story-camera", () => import("march/components/capture/story-camera")],
+  ["march/components/capture/photo-booth", () => import("march/components/capture/photo-booth")],
+  ["march/components/capture/screen-recorder", () => import("march/components/capture/screen-recorder")],
+  ["march/components/capture/broadcast-studio", () => import("march/components/capture/broadcast-studio")],
+  ["march/components/capture/teleprompter", () => import("march/components/capture/teleprompter")],
+  ["march/components/capture/capture-button", () => import("march/components/capture/capture-button")],
+  ["march/components/capture/countdown-overlay", () => import("march/components/capture/countdown-overlay")],
+  ["march/components/capture/focus-reticle", () => import("march/components/capture/focus-reticle")],
+  ["march/components/capture/level-indicator", () => import("march/components/capture/level-indicator")],
+  ["march/components/capture/mode-dial", () => import("march/components/capture/mode-dial")],
+  ["march/components/capture/viewfinder-grid", () => import("march/components/capture/viewfinder-grid")],
+  ["march/components/capture/zoom-control", () => import("march/components/capture/zoom-control")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -629,6 +653,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of PLAYER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of STUDIO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of VIDEO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of CAPTURE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

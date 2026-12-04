@@ -53,8 +53,8 @@ export function WorkbenchTabs(props: { entry: CardEntry; spec: PlaygroundSpec; v
   const own = (props.entry.p ?? []).map((n) => cards.find((c) => c.n === n) ?? ({ n, s: "" } as Partial<CardEntry> & { n: string }))
   const href = (c: Partial<CardEntry>): Href | null => (c.w && c.f ? `${c.w}#${demoId(c.f)}` as Href : null)
   // the Turkish title and one sentence of a component: its topic page (topics.ts) where it has one
-  // (wb-topics.ts: the topic tables, ~18 KB, load when the Parçalar tab first opens, not with every component page)
-  let topicOf: typeof import("./wb-topics.ts").topicOf = () => undefined
+  // (wb-topics.ts: the tables of the sections these cards belong to, loaded when the Parçalar tab first opens)
+  let topicOf: Awaited<ReturnType<typeof import("./wb-topics.ts").topicsFor>> = () => undefined
   const PartCard = (c: Partial<CardEntry> & { n: string }) => {
     const to = href(c), topic = topicOf(c.w, c.n)
     const body = <><span class="sc-wbt-ptitle">{topic?.title ?? c.n}</span><span class="sc-wbt-pname">{c.n}</span>{topic?.desc ? <span class="sc-wbt-psum">{topic.desc}</span> : null}</>
@@ -82,7 +82,7 @@ export function WorkbenchTabs(props: { entry: CardEntry; spec: PlaygroundSpec; v
     const d = docs()
     return d?.a11y ? <div class="sc-wbt-text"><Text md={d.a11y} /></div> : <p class="sc-wbt-empty">Bu bileşen için erişilebilirlik notu yok.</p>
   }}</Wait>
-  const partsTab = () => <Wait load={import("./wb-topics.ts").then((m) => { topicOf = m.topicOf })}>{() => <div class="sc-wbt-rel">
+  const partsTab = () => <Wait load={import("./wb-topics.ts").then((m) => m.topicsFor([...own, ...used].map((c) => c.w))).then((f) => { topicOf = f })}>{() => <div class="sc-wbt-rel">
     <section><h3 class="sc-wbt-h">Şunlardan oluşur</h3>
       {own.length ? <div class="sc-wbt-grid">{own.map(PartCard)}</div> : <p class="sc-wbt-empty">Başka bir bileşen kullanmaz: kendi başına bir yapı taşı.</p>}</section>
     <section><h3 class="sc-wbt-h">Bunu kullananlar</h3>

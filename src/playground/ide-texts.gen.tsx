@@ -57,6 +57,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Seçimlerle ilerleyen hikâye: geri sarılan yol, bulunan sonlar, 3B sayfa çevirme, 1–9 tuşları.`,
   // components/breadcrumbs/ide.json
   t`Dosya yolu; kardeşi olan parça menü açar.`,
+  // components/broadcast-studio/ide.json
+  t`Canlı yayın masası: sahneler, önizleme ve program, geçişler, alt bant, kayan yazı, kayıt ve yayına geç.`,
   // components/buffering-veil/ide.json
   t`Oynatıcı beklerken görüntüyü karartan ve birleşip ayrılan sıvı lekeler çizen gösterge.`,
   // components/bullet-chart/ide.json
@@ -67,6 +69,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Aralıklı ya da bitişik; bitişik şeritte yuvarlak uçlar RTL'de de dışta kalır.`,
   // components/calendar/ide.json
   t`Ay görünümü, klavyeyle gün seçimi.`,
+  // components/camera/ide.json
+  t`Telefon kamerası gibi: fotoğraf, video, portre, seri, zamanlayıcı, QR ve belge kipleri; görünümler, yakınlaştırma, dokunarak odak.`,
   // components/candlestick-chart/ide.json
   t`Fiyat mumları: açılış, en yüksek, en düşük, kapanış; hacim, ortalamalar, canlı kayan pencere ve aralık gezgini.`,
   // components/caption-editor/ide.json
@@ -75,6 +79,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Videonun üstünde altyazı: çift dil, SDH, dokununca sözlük ve söyleniş, gömülü yazıdan kaçan konum ve canlı altyazı; görünüm izleyicinin.`,
   // components/caption-settings/ide.json
   t`İzleyicinin altyazı görünümü: yazı tipi, boyut, renkler, kutu, kenar ve konum; canlı önizlemeli, kaydedilir, bütün altyazılara yansır.`,
+  // components/capture-button/ide.json
+  t`Fotoğraf, video, basılı tut ve seri kipleri; kayıtta kareye dönen disk ve dolan halka.`,
   // components/card/ide.json
   t`Başlık, eylemler, alt bilgi.`,
   // components/carousel/ide.json
@@ -131,6 +137,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Resmin, kartın ya da avatarın köşesindeki yuvarlak işaret: video, ok, artı.`,
   // components/count-roll/ide.json
   t`Yalnız değişen basamak döner: artınca yukarı, azalınca aşağı.`,
+  // components/countdown-overlay/ide.json
+  t`Vizör üstünde büyük, hareketli 3-2-1: halka, flaş ve kendi metin animasyonun.`,
   // components/counter/ide.json
   t`Görününce sayar, yeni değere süzülür; odometre modunda yalnız değişen basamaklar döner.`,
   // components/course-player/ide.json
@@ -199,6 +207,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Fotoğrafının canlı küçük resimleriyle filtre seç; üstüne gel, önizle.`,
   // components/flip-clock/ide.json
   t`Yaprak saat: saat, dakika, saniye kartları, yanıp sönen ayraç, 12 saatte ÖÖ/ÖS kanadı, saat dilimi ya da kendi zaman kaynağınız.`,
+  // components/focus-reticle/ide.json
+  t`Dokunulan yere inen odak karesi, pozlama kaydırıcısı ve AE/AF kilidi.`,
   // components/follow-button/ide.json
   t`Takip et → Takip ediliyor: genişlik yaylanır, dolgu çerçeveye döner, + tike çevrilir, dört renk parlar.`,
   // components/follow-chip/ide.json
@@ -279,6 +289,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Kırpan, etrafa bakan, şaşıran, gülen canlı gözler; işaretçiyi izler, ağız da konuşur.`,
   // components/led-matrix/ide.json
   t`Canvas üzerinde nokta matris: yalnız değişen LED'ler boyanır; yuvarlak, kare, tüp; ışıma ve tarama çizgisi.`,
+  // components/level-indicator/ide.json
+  t`Eğimle dönen ufuk çizgisi; düzleşince parlar, cihazın algılayıcılarını da okur.`,
   // components/level-meter/ide.json
   t`Stüdyo tipi LED seviye ölçer; sayı ya da canlı ses, mono / stereo, tepe ve kırpılma ışığı.`,
   // components/like-button/ide.json
@@ -333,6 +345,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Stüdyonun karıştırma masası: iz başına şerit, veri yolları ve ana çıkış; canlı ölçerler, her sürükleme tek geri alma adımı.`,
   // components/mixer-strip/ide.json
   t`Karıştırma masasının tek kanalı: LED ölçer, dB fader, pan, sessiz/solo/kayıt, gönderme ve araya ekleme yuvaları.`,
+  // components/mode-dial/ide.json
+  t`FOTOĞRAF · VİDEO · PORTRE: etkin kipi ortaya kaydıran etiket sırası, dokun, kaydır ya da oklar.`,
   // components/moment-share/ide.json
   t`Bu anı paylaş: #t=1:23 bağlantısı, kopyala, sistem paylaşımı ve QR yeri; bağlantı açılınca o ana gider.`,
   // components/multi-select/ide.json
@@ -379,6 +393,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Önceki, bugün, sonraki; istenirse okların arasında dönemin adı.`,
   // components/phone/ide.json
   t`Ülke seçimi ve biçimli numara.`,
+  // components/photo-booth/ide.json
+  t`Etkinlik kabini: tek basışla geri sayımlı fotoğraflar, şerit ya da polaroid baskı, çerçeve ve paylaşım.`,
   // components/photo-editor/ide.json
   t`Katmanlar, maskeler, seçimler, fırça motoru, dönüştürme, yazı, ayar katmanları, geçmiş; PSD ve dışa aktarma: tam bir fotoğraf düzenleyici.`,
   // components/piano-keys/ide.json
@@ -461,6 +477,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ay, hafta, gün; sürükleyerek taşı ve boyutla.`,
   // components/schema/ide.json
   t`Alanlar, doğrulama ve koşullu alanlar tek tanımdan.`,
+  // components/screen-recorder/ide.json
+  t`Ekranı köşedeki kamera balonu ve sesinle kaydet: 3-2-1, duraklat, sustur, sonra izle ve indir.`,
   // components/scroll-progress/ide.json
   t`Sayfanın ya da bir makalenin ne kadarının okunduğunu gösteren ince çubuk.`,
   // components/scroll-story/ide.json
@@ -539,6 +557,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Uzun otomatik oynatmadan sonra soran perde: oynatıcıyı duraklatır, Devam et / Çık.`,
   // components/stopwatch/ide.json
   t`Kronometre: süzülen saniye ibresi, 30 dakikalık alt kadran, başlat / durdur / tur / sıfırla, en iyi ve en kötü tur.`,
+  // components/story-camera/ide.json
+  t`Dikey 9:16 kamera: fotoğraf için dokun, video için basılı tut, kaydırarak süzgeç, müzik ve gözden geçirme.`,
   // components/story-progress/ide.json
   t`Geçmişler dolu, sıradaki boş, şimdiki hareket motoruyla dolar.`,
   // components/story-ring/ide.json
@@ -559,6 +579,8 @@ export const IDE_TEXTS = (): string[] => [
   t`10.000 satır; sıralama, sütunlar, seçim, toplu işlem.`,
   // components/tabs/ide.json
   t`Sekmeli paneller.`,
+  // components/teleprompter/ide.json
+  t`Okuma çizgisinin önünden kendiliğinden kayan metin: sahne notları, hız, yazı boyutu ve aynalama.`,
   // components/terminal/ide.json
   t`Komutlar, ANSI renkler, tablo ve JSON çıktısı; pencereli hâli.`,
   // components/testimonials/ide.json
@@ -641,6 +663,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Kendini gizleyen denetimler, altyazı, bölümler ve önizleme kareleri; çift dokunuşla ±10 sn, kaydırarak sarma, basılı tutunca 2×.`,
   // components/video-viewer/ide.json
   t`Düzenleyicinin program monitörü: proje oynatma başında, sinematik sahnede, kılavuzlar, zaman kodu ve cam denetimlerle.`,
+  // components/viewfinder-grid/ide.json
+  t`Üçler kuralı, altın oran, kare, artı ve köşegen kılavuzları; türler arasında solar.`,
   // components/virtual-list/ide.json
   t`100.000 satır, her biri kendi yüksekliğinde: yalnız görünen pencere DOM'da.`,
   // components/volume-control/ide.json
@@ -653,6 +677,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Solma, yükselme, baştan ya da sondan kayma (RTL'de aynalı), ölçek, bulanıklık, çevirme; sırayla ya da…`,
   // components/wizard/ide.json
   t`Adım adım form; her adımın kendi şeması.`,
+  // components/zoom-control/ide.json
+  t`Yakınlaştırma hapları; basılı tutup sürükleyince ince ayar kadranı, iki parmakla sıkıştırma.`,
   // components/zoom-pan/ide.json
   t`Fotoğrafı tekerlekle, parmakla ya da tuşlarla yakınlaştır ve kaydır; çift tıkla sığdır ↔ %100, 8× üstünde piksel ızgarası.`,
 ];
