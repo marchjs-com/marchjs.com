@@ -322,5 +322,18 @@
  "video/video-monitor": "/video/video-monitor",
  "video/trim-monitor": "/video/trim-monitor",
  "video/time-remap-editor": "/video/time-remap-editor",
- "video/pro-video-editor": "/video/pro-video-editor"
+ "video/pro-video-editor": "/video/pro-video-editor",
+ "capture/camera": "/capture/camera",
+ "capture/story-camera": "/capture/story-camera",
+ "capture/photo-booth": "/capture/photo-booth",
+ "capture/screen-recorder": "/capture/screen-recorder",
+ "capture/broadcast-studio": "/capture/broadcast-studio",
+ "capture/teleprompter": "/capture/teleprompter",
+ "capture/capture-button": "/capture/capture-button",
+ "capture/countdown-overlay": "/capture/countdown-overlay",
+ "capture/focus-reticle": "/capture/focus-reticle",
+ "capture/level-indicator": "/capture/level-indicator",
+ "capture/mode-dial": "/capture/mode-dial",
+ "capture/viewfinder-grid": "/capture/viewfinder-grid",
+ "capture/zoom-control": "/capture/zoom-control"
 }

@@ -34,6 +34,7 @@ export const PAGES: PageInfo[] = [
   { path: "/overlay", title: "Overlay" },
   { path: "/player", title: "Oynatıcı ve altyazı" },
   { path: "/video", title: "Video deneyimleri" },
+  { path: "/capture", title: "Kamera ve yayın" },
   { path: "/studio", title: "Stüdyo" },
   { path: "/managers", title: "Yöneticiler" },
   { path: "/web", title: "Web bileşenleri" },

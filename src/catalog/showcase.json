@@ -323,5 +323,18 @@
  "data/chord-chart": {"page":"/charts"},
  "data/candlestick-chart": {"page":"/charts"},
  "data/network-graph": {"page":"/charts"},
- "data/choropleth-map": {"page":"/charts"}
+ "data/choropleth-map": {"page":"/charts"},
+ "capture/camera": {"page":"/capture"},
+ "capture/story-camera": {"page":"/capture"},
+ "capture/photo-booth": {"page":"/capture"},
+ "capture/screen-recorder": {"page":"/capture"},
+ "capture/broadcast-studio": {"page":"/capture"},
+ "capture/teleprompter": {"page":"/capture"},
+ "capture/capture-button": {"page":"/capture"},
+ "capture/countdown-overlay": {"page":"/capture"},
+ "capture/focus-reticle": {"page":"/capture"},
+ "capture/level-indicator": {"page":"/capture"},
+ "capture/mode-dial": {"page":"/capture"},
+ "capture/viewfinder-grid": {"page":"/capture"},
+ "capture/zoom-control": {"page":"/capture"}
 }
