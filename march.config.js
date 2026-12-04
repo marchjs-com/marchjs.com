@@ -159,11 +159,12 @@ export default {
   // boot: the route table and the shell pieces load at start-up, so a route row counts only what its own navigation downloads
   // (shell-late.tsx — palette, toasts — loads when idle: a lazy part of its own, not start-up)
   // bootLimit: start-up as a whole; the packer folds shared code into start-up chunks only below it
-  // maxFiles 1,200 since 4 Dec 2026: 1,093 measured with the entry / touch / app / location / time / office / library /
-  // capture sections and every section's topic table as its own file (the Parçalar tab loads only its own);
-  // maxFiles: Cloudflare Pages takes up to 20,000 files per deployment; 1,000 (≈580 today: pages, chunks, media, icon
-  // packs, MarchIDE's tools) keeps deploys quick and fails a build whose splitting runs away
-  budget: { maxFiles: 1200, entry: 15 * 1024, route: 60 * 1024, part: 25 * 1024, bootLimit: 52 * 1024, boot: ["src/routes.ts", "src/shell-nav.tsx", "src/shell-tools.tsx"], fail: true, parts: { ...BENCH_PARTS, ...SHOWCASE_PARTS }, routes: SHOWCASE_ROUTES },
+  // maxFiles: Cloudflare Pages takes up to 20,000 files per deployment; 1,800 keeps deploys quick and fails a build
+  // whose splitting runs away. Measured 4 Dec 2026: 1,093 site files (pages, chunks, API and language data, media, icon
+  // packs, MarchIDE's tools; with this week's sections and every section's topic table as its own file, so the Parçalar
+  // tab loads only its own) + 564 pages for AI agents (llms.txt, llms-full.txt, docs/: rules, guides, recipes, component
+  // and module pages; tools/ai-pages.mjs) = 1,657; the AI pages grow by one per new component or module
+  budget: { maxFiles: 1800, entry: 15 * 1024, route: 60 * 1024, part: 25 * 1024, bootLimit: 52 * 1024, boot: ["src/routes.ts", "src/shell-nav.tsx", "src/shell-tools.tsx"], fail: true, parts: { ...BENCH_PARTS, ...SHOWCASE_PARTS }, routes: SHOWCASE_ROUTES },
   // no output file under 10 KB (before gzip): small shared code folds, small lazy modules join their parent or a group
   // allow: a locale dictionary stays its own file (only that locale downloads it; grouping it would make every
   // Turkish visitor download pages, or every English visitor the dictionary)

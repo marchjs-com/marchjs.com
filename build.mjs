@@ -105,6 +105,8 @@ if (!serve || !existsSync(dist) || watching) {
     // allows 'wasm-unsafe-eval') and the March compiler bundled for the browser (its node-only loader replaced by the
     // runtime's own sx module)
     await writePlaygroundTools(join(dist, "playground"));
+    // the pages for AI agents: /llms.txt, /llms-full.txt and /docs/… (March's release publishes them on the CDN, ai/)
+    execFileSync(process.execPath, [join(here, "tools", "ai-pages.mjs"), dist], { cwd: here, stdio: "inherit" });
     // the whole published folder (pages, chunks, public files, icon packs) against budget.maxFiles
     const maxFiles = (await import(pathToFileURL(join(here, "march.config.js")).href)).default.budget?.maxFiles;
     const tooMany = release ? filesOver(dist, maxFiles) : null;
@@ -208,7 +210,7 @@ async function writePlaygroundTools(out) {
 const portArg = args.indexOf("--port");
 const port = Number(portArg >= 0 ? args[portArg + 1] : process.env.PORT) || 5181;
 if (serve) {
-  const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json" };
+  const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
   createServer((req, res) => {
     const url = new URL(req.url, "http://x");
     let p = resolve(dist, "." + decodeURIComponent(url.pathname));
