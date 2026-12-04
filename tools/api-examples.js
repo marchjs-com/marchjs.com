@@ -77,6 +77,8 @@ export const PENDING = new Set([
   "march/video", "march/components/video/video-360",
   // the location and time family (maps, seat and region pickers, address search; timers, booking, time zones, recurrence): its pages are in; the API examples come next
   "march/location", "march/time",
+  // the app family (offline, errors, updates, quotas; the AI assistant chat, prompts and approvals; the accessibility panel, unit pickers): its pages are in; the API examples come next
+  "march/app",
   // the capture family (camera, screen recording, broadcast studio) and its engine: its pages are in; the API examples come next
   "march/capture", "march/capture/core", "march/capture/record", "march/capture/compose", "march/capture/peer", "march/capture/demo", "march/capture/filters",
   "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",

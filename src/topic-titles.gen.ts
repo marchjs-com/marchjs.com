@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -354,6 +354,16 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/time/free-slot-finder","Ortak boş saat bulucu"],
   ["/time/time-zone-converter","Saat dilimi çevirici"],
   ["/time/recurrence-editor","Tekrar kuralı düzenleyici"],
+  ["/app/offline-band","Çevrimdışı şeridi"],
+  ["/app/error-page","Hata sayfası"],
+  ["/app/update-prompt","Güncelleme istemi"],
+  ["/app/usage-meter","Kullanım göstergesi"],
+  ["/app/ai-chat","Yapay zekâ sohbeti"],
+  ["/app/prompt-editor","İstem düzenleyici"],
+  ["/app/ghost-text","Hayalet metin"],
+  ["/app/action-approval","Eylem onayı"],
+  ["/app/accessibility-panel","Erişilebilirlik paneli"],
+  ["/app/unit-picker","Birim seçici"],
   ["/speed/slow-3g","Yavaş 3G"],
   ["/speed/instant","Anında geçiş"],
   ["/speed/parts","Canlı parça listesi"],

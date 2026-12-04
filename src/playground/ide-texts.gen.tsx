@@ -5,8 +5,12 @@ import { t } from "march";
 
 /** Never called: it is here so the compiler sees the texts. */
 export const IDE_TEXTS = (): string[] => [
+  // components/accessibility-panel/ide.json
+  t`Yazı boyutu, aralıklar, okunur yazı tipi, renk filtreleri, okuma cetveli, büyük imleç, hareket ve sesli okuma.`,
   // components/accordion/ide.json
   t`Varsayılan tek açık bölüm; birden çok açık seçeneği, yükseklik animasyonu, başlıklar arasında ↑ ↓ Home End.`,
+  // components/action-approval/ide.json
+  t`"Asistan şunu yapmak istiyor" kartı: risk, neyin değişeceği, düzenlenebilir parametreler, onay ve Geri al.`,
   // components/activity-bar/ide.json
   t`Yan görünümü değiştirir; gösterge etkin simgeye kayar.`,
   // components/address-autocomplete/ide.json
@@ -15,6 +19,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Fotoğraf ayarı kaydırıcısı: nötr noktadan dolgu, boyalı iz, işaretli değer; çift tıkla ya da Delete ile sıfırla.`,
   // components/age-badge/ide.json
   t`7+, 13+, 18+ ya da PG-13: tona göre renk, içerik uyarıları ve ebeveyn kilidi işareti.`,
+  // components/ai-chat/ide.json
+  t`Asistan sohbeti: akan Markdown, araç kartları, kaynak çipleri, katlanan düşünme, dallar ve Gönder / Durdur.`,
   // components/alert/ide.json
   t`Beş ton, eylem ve kapatma.`,
   // components/altimeter/ide.json
@@ -211,6 +217,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sezon seçici ve bölüm satırları: küçük görsel, süre, özet, izlenen çizgi, tamamlandı işareti.`,
   // components/error-box/ide.json
   t`Hata ve yeniden dene.`,
+  // components/error-page/ide.json
+  t`404, 500, bakım, çevrimdışı ve erişim yok: hareketli çizim, sonraki adımlar, arama, bakım geri sayımı ve hata ayrıntıları.`,
   // components/exploded-view/ide.json
   t`Aynı öğeler eğilir, plaka plaka yükselir ve geri birleşir: bir kartın parçaları ya da bir öğenin katmanları.`,
   // components/faq/ide.json
@@ -247,6 +255,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bağımlılıklar, ölçek, ilerleme.`,
   // components/gauge/ide.json
   t`İbreli kadran: bölgeler, kırmızı çizgi, yaylı ibre, tepe işareti, dönen gösterge; hız, devir, yarım ve VU.`,
+  // components/ghost-text/ide.json
+  t`İmlecin ardında soluk öneri: Tab ya da → alır, Ctrl+→ bir kelime, Escape bırakır; her metin alanına.`,
   // components/gradient/ide.json
   t`Duraklar ve açı; CSS çıktısı.`,
   // components/granular-pad/ide.json
@@ -403,6 +413,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Adım, sınır, para birimi ve yerel biçim.`,
   // components/odometer/ide.json
   t`Sayı çarklarında sayaç: sabit hane, kırmızı kesir çarkı, birim; mekanik, dijital ya da yaprak saat.`,
+  // components/offline-band/ide.json
+  t`Bağlantı kopunca kayarak gelen ince şerit; bekleyen değişiklikler, yeniden dene ve kısa bir "yeniden çevrimiçi".`,
   // components/offline-button/ide.json
   t`Tek dokunuşla çevrimdışı indirme: dolan halka, duraklat / sürdür, bitince çizilen onay, uzun basış menüsü.`,
   // components/option-list/ide.json
@@ -479,6 +491,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bir projeye tıkla: kapak ayrıntı sayfasındaki yerine büyür (paylaşılan öğe geçişi); geri dönüşte küçülür.`,
   // components/project-grid/ide.json
   t`Süzgeç çipleri; seçince kalanlar yeni yerlerine süzülür (FLIP).`,
+  // components/prompt-editor/ide.json
+  t`İstem şablonu: değişken çipleri, değişken alanları, kayıtlı şablonlar, token sayacı ve yan yana çıktı sütunları.`,
   // components/property-grid/ide.json
   t`Gruplu, aranabilir satırlar; her tür kendi form denetimiyle düzenlenir.`,
   // components/pull-to-refresh/ide.json
@@ -715,10 +729,16 @@ export const IDE_TEXTS = (): string[] => [
   t`Sürükle bırak sayfa tasarımı: her bileşen palette, sayfanın kendisi tuval, katmanlar ve özellik denetçisi; her işlem .tsx dosyasına temiz kod yazar.`,
   // components/undo-redo/ide.json
   t`Düzenleyicilerin geri al / yinele düğme çifti; ipucunda adımın adı ve kısayol.`,
+  // components/unit-picker/ide.json
+  t`Ölçü ve para birimi seçici: metrik ve emperyal, her satırda karşılığı, düğmede çevrilmiş miktar.`,
   // components/up-next/ide.json
   t`Jenerikteki sonraki bölüm kartı: geri sayım çubuğu sıfırda oynatır; üstüne gelmek bekletir, Esc vazgeçer.`,
+  // components/update-prompt/ide.json
+  t`"Yeni sürüm hazır": yüzen kart ya da şerit, Yeniden yükle ve Sonra, sürüm, yenilikler ve kurulum ilerlemesi.`,
   // components/upload-queue/ide.json
   t`Yükleme kuyruğu: özet, toplu düğmeler ve dosya başına bir satır; liste, sıkı ya da köşede halkaya katlanan tepsi.`,
+  // components/usage-meter/ide.json
+  t`Kota göstergesi: çubuk, halka ya da parçalı çubuk; eşiklerde uyarı tonu, kalan miktar, sıfırlanma ve yükseltme.`,
   // components/verified-mark/ide.json
   t`Adın yanındaki onay rozeti: ekran okuyucu adını okur; ikonu, rengi ve boyutu değişir.`,
   // components/video-360/ide.json

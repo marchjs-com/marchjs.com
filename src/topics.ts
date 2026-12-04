@@ -24,6 +24,7 @@ import { TOPICS as mediaTools } from "./topics/media-tools.ts";
 import { TOPICS as capture } from "./topics/capture.ts";
 import { TOPICS as location } from "./topics/location.ts";
 import { TOPICS as time } from "./topics/time.ts";
+import { TOPICS as app } from "./topics/app.ts";
 import { TOPICS as motion } from "./topics/motion.ts";
 import { TOPICS as animation } from "./topics/animation.ts";
 import { TOPICS as charts } from "./topics/charts.ts";
@@ -67,6 +68,7 @@ export const HUBS: Record<string, readonly Topic[]> = {
   "/charts": charts,
   "/location": location,
   "/time": time,
+  "/app": app,
   "/speed": speed,
   "/network": network,
   "/seo": seo,
