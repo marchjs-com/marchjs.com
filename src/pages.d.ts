@@ -10,6 +10,7 @@ export interface PageParams {
   "/charts": {  };
   "/data": {  };
   "/editors": {  };
+  "/entry": {  };
   "/feedback": {  };
   "/flow": {  };
   "/forms": {  };
@@ -51,10 +52,11 @@ export interface PageParams {
   "/themes": {  };
   "/time": {  };
   "/tokens": {  };
+  "/touch": {  };
   "/transitions": {  };
   "/video": {  };
   "/web": {  };
 }
 declare module "march/router" {
-  interface Register { routes: "/animation" | "/api" | "/app" | "/bench" | "/big-data" | "/buttons" | "/capture" | "/charts" | "/data" | "/editors" | "/feedback" | "/flow" | "/forms" | "/home" | "/icons" | "/ide-live" | "/ide-shell" | "/ide" | "/language" | "/layout" | "/location" | "/managers-a11y" | "/managers-data" | "/managers-env" | "/managers-ops" | "/managers" | "/media-tools" | "/messaging" | "/motion" | "/motion/lists" | "/motion/micro" | "/motion/morph" | "/motion/pages" | "/motion/scroll" | "/motion/svg" | "/navigation" | "/network" | "/overlay" | "/overlays" | "/player" | "/seo" | "/sites" | "/social" | "/speed" | "/start" | "/studio" | "/text-motion" | "/text" | "/themes" | "/time" | "/tokens" | "/transitions" | "/video" | "/web" }
+  interface Register { routes: "/animation" | "/api" | "/app" | "/bench" | "/big-data" | "/buttons" | "/capture" | "/charts" | "/data" | "/editors" | "/entry" | "/feedback" | "/flow" | "/forms" | "/home" | "/icons" | "/ide-live" | "/ide-shell" | "/ide" | "/language" | "/layout" | "/location" | "/managers-a11y" | "/managers-data" | "/managers-env" | "/managers-ops" | "/managers" | "/media-tools" | "/messaging" | "/motion" | "/motion/lists" | "/motion/micro" | "/motion/morph" | "/motion/pages" | "/motion/scroll" | "/motion/svg" | "/navigation" | "/network" | "/overlay" | "/overlays" | "/player" | "/seo" | "/sites" | "/social" | "/speed" | "/start" | "/studio" | "/text-motion" | "/text" | "/themes" | "/time" | "/tokens" | "/touch" | "/transitions" | "/video" | "/web" }
 }

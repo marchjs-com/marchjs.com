@@ -14,20 +14,21 @@ import e9 from "./platform/behaviors.drag--arrow-step.x.tsx";
 import e10 from "./platform/behaviors.drag--draggable.x.tsx";
 import e11 from "./platform/behaviors.drag--track.x.tsx";
 import e12 from "./platform/behaviors.dropzone--dropzone.x.tsx";
-import e13 from "./platform/behaviors.list-nav--list-nav.x.tsx";
-import e14 from "./platform/behaviors.list-nav--move-cursor.x.tsx";
-import e15 from "./mask/behaviors.mask--mask.x.tsx";
-import e16 from "./platform/behaviors.resize-handle--resize-handle.x.tsx";
-import e17 from "./platform/behaviors.roving-focus--roving-focus.x.tsx";
-import e18 from "./platform/behaviors.swipe--fling.x.tsx";
-import e19 from "./platform/behaviors.swipe--nearest.x.tsx";
-import e20 from "./platform/behaviors.swipe--rubber-band.x.tsx";
-import e21 from "./platform/behaviors.swipe--swipeable.x.tsx";
-import e22 from "./platform/channel---channel-scope.x.tsx";
-import e23 from "./platform/channel--channel.x.tsx";
-import e24 from "./platform/channel--channel-devtools.x.tsx";
-import e25 from "./platform/channel--channel-scope.x.tsx";
-import e26 from "./platform/channel--define-channels.x.tsx";
+import e13 from "./platform/behaviors.haptic--haptic_patterns.x.tsx";
+import e14 from "./platform/behaviors.haptic--haptic.x.tsx";
+import e15 from "./platform/behaviors.haptic--haptic-of.x.tsx";
+import e16 from "./platform/behaviors.haptic--haptics-enabled.x.tsx";
+import e17 from "./platform/behaviors.haptic--set-haptic-driver.x.tsx";
+import e18 from "./platform/behaviors.haptic--set-haptics.x.tsx";
+import e19 from "./platform/behaviors.list-nav--list-nav.x.tsx";
+import e20 from "./platform/behaviors.list-nav--move-cursor.x.tsx";
+import e21 from "./mask/behaviors.mask--mask.x.tsx";
+import e22 from "./platform/behaviors.resize-handle--resize-handle.x.tsx";
+import e23 from "./platform/behaviors.roving-focus--roving-focus.x.tsx";
+import e24 from "./platform/behaviors.swipe--fling.x.tsx";
+import e25 from "./platform/behaviors.swipe--nearest.x.tsx";
+import e26 from "./platform/behaviors.swipe--rubber-band.x.tsx";
+import e27 from "./platform/behaviors.swipe--swipeable.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/audio#audioContext": e0,
   "march/audio#audioSource": e1,
@@ -42,19 +43,20 @@ const examples: Record<string, ApiExample<any>> = {
   "march/behaviors/drag#draggable": e10,
   "march/behaviors/drag#track": e11,
   "march/behaviors/dropzone#dropzone": e12,
-  "march/behaviors/list-nav#listNav": e13,
-  "march/behaviors/list-nav#moveCursor": e14,
-  "march/behaviors/mask#mask": e15,
-  "march/behaviors/resize-handle#resizeHandle": e16,
-  "march/behaviors/roving-focus#rovingFocus": e17,
-  "march/behaviors/swipe#fling": e18,
-  "march/behaviors/swipe#nearest": e19,
-  "march/behaviors/swipe#rubberBand": e20,
-  "march/behaviors/swipe#swipeable": e21,
-  "march/channel#ChannelScope": e22,
-  "march/channel#channel": e23,
-  "march/channel#channelDevtools": e24,
-  "march/channel#channelScope": e25,
-  "march/channel#defineChannels": e26,
+  "march/behaviors/haptic#HAPTIC_PATTERNS": e13,
+  "march/behaviors/haptic#haptic": e14,
+  "march/behaviors/haptic#hapticOf": e15,
+  "march/behaviors/haptic#hapticsEnabled": e16,
+  "march/behaviors/haptic#setHapticDriver": e17,
+  "march/behaviors/haptic#setHaptics": e18,
+  "march/behaviors/list-nav#listNav": e19,
+  "march/behaviors/list-nav#moveCursor": e20,
+  "march/behaviors/mask#mask": e21,
+  "march/behaviors/resize-handle#resizeHandle": e22,
+  "march/behaviors/roving-focus#rovingFocus": e23,
+  "march/behaviors/swipe#fling": e24,
+  "march/behaviors/swipe#nearest": e25,
+  "march/behaviors/swipe#rubberBand": e26,
+  "march/behaviors/swipe#swipeable": e27,
 };
 export default examples;
