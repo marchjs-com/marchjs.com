@@ -381,5 +381,14 @@
  "app/ghost-text": "/app/ghost-text",
  "app/action-approval": "/app/action-approval",
  "app/accessibility-panel": "/app/accessibility-panel",
- "app/unit-picker": "/app/unit-picker"
+ "app/unit-picker": "/app/unit-picker",
+ "entry/tag-input": "/entry/tag-input",
+ "entry/mention-input": "/entry/mention-input",
+ "entry/emoji-picker": "/entry/emoji-picker",
+ "entry/calc-input": "/entry/calc-input",
+ "entry/palette-builder": "/entry/palette-builder",
+ "entry/bulk-edit-table": "/entry/bulk-edit-table",
+ "touch/swipe-actions": "/touch/swipe-actions",
+ "touch/one-handed": "/touch/one-handed",
+ "touch/gesture-hint": "/touch/gesture-hint"
 }

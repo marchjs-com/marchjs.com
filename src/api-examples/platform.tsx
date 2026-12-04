@@ -17,6 +17,7 @@ import { listNav, moveCursor } from "march/behaviors/list-nav";
 import { dropzone } from "march/behaviors/dropzone";
 import { fling, nearest, rubberBand, swipeable } from "march/behaviors/swipe";
 import { dismiss } from "march/behaviors/dismiss";
+import { haptic, hapticOf, hapticsEnabled, setHapticDriver, setHaptics, HAPTIC_PATTERNS, type HapticKind } from "march/behaviors/haptic";
 import {
   COLOR_TOKENS, contrast, contrastTheme, cream, DEFAULT_THEME, defineTheme, ensureContrast, HADI, hadi, indigo, minimal,
   neon, night, onBrandFill, themeCss, THEMES, type ThemeDef,
@@ -466,6 +467,65 @@ const to = nearest([-120, 0, 120], rest)  // then snap`,
         </div>)
         return <Row>{pop}<Out label="kapanma nedeni" value={why} /></Row>
       },
+    },
+  },
+  "march/behaviors/haptic": {
+    haptic: {
+      code: `haptic("success")                          // one haptic (navigator.vibrate; a no-op where there is none)
+<Button use:haptic={"light"}>Beğen</Button>  // on every touch / pen press`,
+      run: () => {
+        const last = signal("—")
+        // the example draws each haptic (a phone also vibrates); the driver goes back when the example closes
+        setHapticDriver((kind, pattern) => { last.set(`${kind} · ${JSON.stringify(pattern)} ms`); try { navigator.vibrate?.(typeof pattern === "number" ? pattern : [...pattern]) } catch { /* no vibration */ } })
+        onCleanup(() => setHapticDriver(null))
+        const kinds = Object.keys(HAPTIC_PATTERNS) as HapticKind[]
+        return <Stack>
+          <div class="sc-row">{kinds.map((k) => <Button size="sm" onClick={() => haptic(k)}>{k}</Button>)}</div>
+          <Out label="son titreşim" value={last} />
+        </Stack>
+      },
+    },
+    setHapticDriver: {
+      code: `setHapticDriver((kind, pattern) => nativeShell.impact(kind))   // a native shell plays its own haptics; null: back to vibrate`,
+      run: () => {
+        const lines = signal<string[]>([])
+        setHapticDriver((kind) => lines.update((l) => [...l.slice(-4), `native.impact("${kind}")`]))
+        onCleanup(() => setHapticDriver(null))
+        return <Stack><Row><Button onClick={() => haptic("medium")}>medium</Button><Button onClick={() => haptic("error")}>error</Button></Row><Log lines={lines} /></Stack>
+      },
+    },
+    setHaptics: {
+      code: `setHaptics(false)   // the user's switch, saved: every haptic off (reduced motion does not silence them)`,
+      run: () => {
+        const on = signal(hapticsEnabled()), was = hapticsEnabled(), last = signal("—")
+        setHapticDriver((kind) => last.set(kind))
+        effect(() => setHaptics(on()))
+        onCleanup(() => { setHapticDriver(null); setHaptics(was) })
+        return <Stack>
+          <Row><Segmented value={on} options={[{ value: true, label: "açık" }, { value: false, label: "kapalı" }]} aria-label="Titreşim" /><Button onClick={() => { last.set("—"); haptic("light") }}>Dene</Button></Row>
+          <Out label="çalan" value={last} />
+        </Stack>
+      },
+    },
+    HAPTIC_PATTERNS: {
+      code: `HAPTIC_PATTERNS.success   // [10, 60, 16]: ms on, off, on… (impacts are one tap, outcomes a rhythm)`,
+      run: () => <Stack>{(Object.keys(HAPTIC_PATTERNS) as HapticKind[]).map((k) => <Out label={k} value={JSON.stringify(HAPTIC_PATTERNS[k])} />)}</Stack>,
+    },
+    hapticOf: {
+      code: `const kind = hapticOf(props.haptic, "medium")   // true / undefined → "medium", false → null, "heavy" → "heavy"
+if (kind) haptic(kind)`,
+      run: () => {
+        const prop = signal<string>("true")
+        const of = (v: string): HapticKind | null => hapticOf(v === "true" ? true : v === "false" ? false : v === "none" ? undefined : (v as HapticKind), "medium")
+        return <Stack>
+          <Segmented value={prop} options={[{ value: "none", label: "yok" }, { value: "true", label: "true" }, { value: "false", label: "false" }, { value: "heavy", label: "\"heavy\"" }]} aria-label="haptic özelliği" />
+          <Out label="tür" value={() => String(of(prop()))} />
+        </Stack>
+      },
+    },
+    hapticsEnabled: {
+      code: `if (!hapticsEnabled()) hint.set("Titreşim kapalı")   // the user's saved switch (default on)`,
+      run: () => <Out label="açık mı" value={String(hapticsEnabled())} />,
     },
   },
   "march/theme": {

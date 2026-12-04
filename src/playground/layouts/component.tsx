@@ -26,7 +26,7 @@ import type { IdeJson, IdeSource } from "../ide.ts";
 // the ide.json texts as t`…` (tools/gen-ide-texts.js): imported so the build collects them for translation
 import "../ide-texts.gen.tsx";
 import { idle } from "../idle.ts";
-import { HUBS } from "../../topics.ts";
+import { TOPIC_ROWS } from "../../topic-titles.gen.ts";
 import { IDE_PAGES } from "../ide-pages.ts";
 import { ExtensionsPanel, extensionOptions, extensionSpec, withExtensionSuggestions, NO_EXT, type ExtInfo, type OwnProp } from "../extensions-tab.tsx";
 import { coreProps } from "../prop-suggest.ts";
@@ -973,8 +973,11 @@ const editorComponent = async (name: string): Promise<{ sub?: string; summary?: 
   for (const sp of idx.subpaths) for (const it of sp.items) if (it[0] === name && it[1] === "component" && (!hit || sp.subpath === "march/ui")) hit = { sub: sp.subpath, ...(it[2] ? { summary: plain(it[2]) } : {}) }
   // a whole sentence reads better than the index's short line: in Turkish the components page's (topics.ts), else the
   // component's own summary (its meta, as written: braces in it are code, not placeholders)
-  const topic = Object.values(HUBS).flat().find((x) => x.name === name)
-  const own = untrack(pageLang) === "tr" && topic?.desc ? topic.desc : registry.find((e) => e.meta.name === name)?.meta.summary
+  // the topic's sentence: only its section's table loads (wb-topics.ts), not every section's (topics.ts)
+  const entry = registry.find((e) => e.meta.name === name), slug = entry?.folder.split("/").pop()
+  const path = slug ? TOPIC_ROWS.find((r) => r[0].endsWith(`/${slug}`))?.[0] : undefined
+  const topic = untrack(pageLang) === "tr" && path ? (await (await import("../../wb-topics.ts")).topicsFor([path]))(path, name) : undefined
+  const own = topic?.desc ? topic.desc : entry?.meta.summary
   if (hit && own) hit.summary = own
   return hit
 }
@@ -1817,14 +1820,13 @@ const scheduleBuild = (ms: number): void => { clearTimeout(timer); timer = setTi
 /** The page an ide.json belongs to, as the menu names it: its Turkish title and its March name ("Düğme", "Button"). The
  * page that opens it (IDE_PAGES), else a topic whose slug is the ide.json's last part (/ide/components/x). */
 function topicOfIde(id: string): { title: string; name?: string } | null {
-  const page = Object.keys(IDE_PAGES).find((p) => IDE_PAGES[p] === id)
-  if (page) {
-    const base = page.slice(0, page.lastIndexOf("/")), slug = page.slice(page.lastIndexOf("/") + 1)
-    const t = HUBS[base]?.find((x) => x.slug === slug)
-    if (t) return t
-  }
-  const slug = id.split("/").pop()
-  return (slug && Object.values(HUBS).flat().find((x) => x.slug === slug)) || null
+  // start-up's topic titles (topic-titles.gen.ts) and the component's own name (the registry): no topic table loads
+  const slug = id.split("/").pop() ?? ""
+  const page = Object.keys(IDE_PAGES).find((p) => IDE_PAGES[p] === id) ?? TOPIC_ROWS.find((r) => r[0].endsWith(`/${slug}`))?.[0]
+  const row = page ? TOPIC_ROWS.find((r) => r[0] === page) : undefined
+  if (!row) return null
+  const name = registry.find((e) => e.folder.split("/").pop() === slug)?.meta.name
+  return name ? { title: row[1], name } : { title: row[1] }
 }
 /** The bar's title: "MarchIDE · Düğme (Button)", the March name in brackets when it differs from the title. */
 const ideTitle = (id: string): string => {

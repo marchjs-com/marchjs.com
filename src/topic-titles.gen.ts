@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -354,6 +354,15 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/time/free-slot-finder","Ortak boş saat bulucu"],
   ["/time/time-zone-converter","Saat dilimi çevirici"],
   ["/time/recurrence-editor","Tekrar kuralı düzenleyici"],
+  ["/entry/tag-input","Etiket girişi"],
+  ["/entry/mention-input","Bahsetme ve etiket (@ #)"],
+  ["/entry/emoji-picker","Emoji seçici"],
+  ["/entry/calc-input","Hesap makineli sayı"],
+  ["/entry/palette-builder","Renk paleti oluşturucu"],
+  ["/entry/bulk-edit-table","Toplu düzenleme tablosu"],
+  ["/touch/swipe-actions","Kaydırınca eylemler"],
+  ["/touch/one-handed","Tek el kipi"],
+  ["/touch/gesture-hint","Hareket ipucu"],
   ["/app/offline-band","Çevrimdışı şeridi"],
   ["/app/error-page","Hata sayfası"],
   ["/app/update-prompt","Güncelleme istemi"],

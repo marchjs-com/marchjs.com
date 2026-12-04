@@ -73,12 +73,16 @@ export const IDE_TEXTS = (): string[] => [
   t`Canlı yayın masası: sahneler, önizleme ve program, geçişler, alt bant, kayan yazı, kayıt ve yayına geç.`,
   // components/buffering-veil/ide.json
   t`Oynatıcı beklerken görüntüyü karartan ve birleşip ayrılan sıvı lekeler çizen gösterge.`,
+  // components/bulk-edit-table/ide.json
+  t`Excel'den yapıştır, aralık seç, doldur, geri al; şema doğrular.`,
   // components/bullet-chart/ide.json
   t`Gerçekleşen, hedef ve nitel aralıklar tek satırda; tablolar için sıkı görünüm.`,
   // components/button/ide.json
   t`Beş varyant, üç boyut; yükleniyor düğmeyi kilitler ve ikonun yerinde çark döner.`,
   // components/button-group/ide.json
   t`Aralıklı ya da bitişik; bitişik şeritte yuvarlak uçlar RTL'de de dışta kalır.`,
+  // components/calc-input/ide.json
+  t`Sayı alanı küçük bir hesap makinesi: 12*3+4 ya da =1,5×4 yaz, sonuç anında görünür; Enter tutar.`,
   // components/calendar/ide.json
   t`Ay görünümü, klavyeyle gün seçimi.`,
   // components/camera/ide.json
@@ -148,7 +152,7 @@ export const IDE_TEXTS = (): string[] => [
   // components/consent-banner/ide.json
   t`Alt bant, tercihler paneli ve üçüncü taraf yer tutucu: reddetmek kabul etmek kadar kolay.`,
   // components/context-menu/ide.json
-  t`Sağ tıklanan ya da Shift+F10 ile açılan menü: öğeler tıklanan hedefe göre değişir, klavye Menu ile aynı.`,
+  t`Sağ tıklanan, dokunarak basılı tutulan ya da Shift+F10 ile açılan menü: öğeler tıklanan hedefe göre değişir, klavye Menu ile aynı.`,
   // components/copy-button/ide.json
   t`Kopyalandı der ve bunu ekran okuyucuya duyurur; pano yoksa bildirimle söyler.`,
   // components/corner-mark/ide.json
@@ -198,7 +202,7 @@ export const IDE_TEXTS = (): string[] => [
   // components/download-queue/ide.json
   t`Çevrimdışı kitaplık: süren indirmeler, cihazdaki medya, sıralama, kota çubuğu ve kalıcı depolama.`,
   // components/drawer/ide.json
-  t`Dört kenar, sürükle, durma noktaları`,
+  t`Dört kenar, sürükle, durma noktaları; perde sürüklemeyi izler, göz atma, klavyeyle adım adım`,
   // components/easing/ide.json
   t`cubic-bezier tutamakları, hazır eğriler, canlı önizleme.`,
   // components/editor-frame/ide.json
@@ -211,6 +215,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ses efektleri ya da video süzgeçleri sırayla: sürükle, kapat, kuru/ıslak, hazır ayarlar, A/B.`,
   // components/effect-panel/ide.json
   t`Bir efektin denetimleri tanımından kurulur: kaydırıcı, seçim, anahtar, renk; çift tıkla sıfırla.`,
+  // components/emoji-picker/ide.json
+  t`Tam emoji klavyesi: Türkçe ve İngilizce arama, kategoriler, ten rengi, son kullanılanlar.`,
   // components/empty/ide.json
   t`Ne yapılacağını söyleyen boş durum.`,
   // components/episode-list/ide.json
@@ -255,6 +261,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bağımlılıklar, ölçek, ilerleme.`,
   // components/gauge/ide.json
   t`İbreli kadran: bölgeler, kırmızı çizgi, yaylı ibre, tepe işareti, dönen gösterge; hız, devir, yarım ve VU.`,
+  // components/gesture-hint/ide.json
+  t`Bir hareketi parmakla gösteren ipucu: dokun, kaydır, sıkıştır.`,
   // components/ghost-text/ide.json
   t`İmlecin ardında soluk öneri: Tab ya da → alır, Ctrl+→ bir kelime, Escape bırakır; her metin alanına.`,
   // components/gradient/ide.json
@@ -377,6 +385,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bütün editörlerin ortak medya kitaplığı: klasörler, etiketler, arama, kopya bulucu, sürükle-bırak içe aktarma.`,
   // components/media-timeline/ide.json
   t`Çok izli düzenleme zaman çizelgesi: klipleri sürükle, kes, kırp, yapıştır; her düzenleme tek geri alma adımı.`,
+  // components/mention-input/ide.json
+  t`@ ve # ile anma: imleçte öneriler, yapılı değer, vurgulanan belirteçler.`,
   // components/menu/ide.json
   t`Ok tuşları, Home/End, Esc; kısayollar platforma göre yazılır, action() onaylı silme ve bildirimi getirir.`,
   // components/menu-bar/ide.json
@@ -417,6 +427,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bağlantı kopunca kayarak gelen ince şerit; bekleyen değişiklikler, yeniden dene ve kısa bir "yeniden çevrimiçi".`,
   // components/offline-button/ide.json
   t`Tek dokunuşla çevrimdışı indirme: dolan halka, duraklat / sürdür, bitince çizilen onay, uzun basış menüsü.`,
+  // components/one-handed/ide.json
+  t`Telefonda tek elle kullanım: uygulama başparmağın altına iner.`,
   // components/option-list/ide.json
   t`Panel içinde seçenek satırları: tek ya da çoklu seçim, komut menüsü; ok tuşları ya da bir alanın tuşlarıyla.`,
   // components/oscilloscope/ide.json
@@ -433,6 +445,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sayfa başına bir nokta, etkin olan uzun ve renkli; tıklanır ya da yalnız konumu gösterir.`,
   // components/pagination/ide.json
   t`Kısaltmalı sayfa numaraları.`,
+  // components/palette-builder/ide.json
+  t`Bir temel renkten palet: uyumlar, kilitle ve karıştır, kontrast tablosu, dışa aktarma.`,
   // components/panel-header/ide.json
   t`Panelin üst (ya da alt) çubuğu: ikon, başlık, alt başlık, sayı, eylemler ve kapat düğmesi; sürükleme tutamacı da olur.`,
   // components/parallax/ide.json
@@ -496,7 +510,7 @@ export const IDE_TEXTS = (): string[] => [
   // components/property-grid/ide.json
   t`Gruplu, aranabilir satırlar; her tür kendi form denetimiyle düzenlenir.`,
   // components/pull-to-refresh/ide.json
-  t`Dokunmatikte aşağı çek, yenile.`,
+  t`Dokunmatikte aşağı çek, yenile: dönen, ok, noktalar, damla ya da halka göstergesi.`,
   // components/qr-code/ide.json
   t`QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.`,
   // components/quality-compare/ide.json
@@ -649,12 +663,16 @@ export const IDE_TEXTS = (): string[] => [
   t`Hiyerarşi halkalar olur; bir dala tıkla, içine yakınlaş, ortadan geri çık.`,
   // components/swatch/ide.json
   t`Tıklanır renk ya da gradyan örneği, dama zemini.`,
+  // components/swipe-actions/ide.json
+  t`Satırı kaydır, eylemleri göster: baştan ve sondan eylemler, tam kaydırma, titreşim, klavye menüsü.`,
   // components/synth/ide.json
   t`Üç osilatör, filtre, sürüklenen zarflar, LFO ve hazır seslerle çalınabilir synth; ses düz JSON.`,
   // components/table/ide.json
   t`10.000 satır; sıralama, sütunlar, seçim, toplu işlem.`,
   // components/tabs/ide.json
   t`Sekmeli paneller.`,
+  // components/tag-input/ide.json
+  t`Etiketler: öneriler, yapıştırınca bölme, renk, sınır, denetim, sürükleyerek sıralama.`,
   // components/teleprompter/ide.json
   t`Okuma çizgisinin önünden kendiliğinden kayan metin: sahne notları, hız, yazı boyutu ve aynalama.`,
   // components/terminal/ide.json

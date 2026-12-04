@@ -3,7 +3,7 @@ import type { PlaygroundSpec } from "../../spec.ts";
 import type { MenuItem } from "march/components/actions/menu";
 import { el } from "../../playground-el.ts";
 
-interface Values { shortcuts: boolean; danger: boolean; label: string; cardsOnly: boolean; area: string }
+interface Values { shortcuts: boolean; danger: boolean; label: string; cardsOnly: boolean; area: string; longPress: string; preview: boolean; haptic: boolean }
 
 /** The sample files under the menu. */
 export const FILES = ["Rapor.pdf", "Bütçe.xlsx", "Sunum.key"];
@@ -60,6 +60,13 @@ const spec: PlaygroundSpec<Values> = {
     { key: "area", label: "Alan", default: "cards", options: [{ value: "cards", label: "dosya kartları" }, { value: "text", label: "metin" }], prop: "children",
       toProp: (a) => (a === "text" ? para() : el("div", "sc-row", ...FILES.map(card))),
       toCode: (a) => (a === "text" ? "<p>Bu paragrafa sağ tıklayın.</p>" : "{cards}") },
+    // touch: holding a finger opens the menu (the mouse keeps the right click)
+    { key: "longPress", label: "Basılı tutunca aç (dokunma)", default: "500", options: [{ value: "500", label: "0,5 sn" }, { value: "300", label: "0,3 sn (hızlı)" }, { value: "off", label: "kapalı" }],
+      toProp: (x) => (x === "off" ? false : Number(x)), toCode: { "500": null, "300": "{300}", off: "{false}" } },
+    // the held card lifts out of a dimmed page (the cards are buttons: the preview names them)
+    { key: "preview", label: "Kalkan önizleme", default: true, visibleWhen: (v) => v.longPress !== "off",
+      toProp: (on) => (on ? "[data-card], p" : false), toCode: (on) => (on ? '"[data-card]"' : "{false}") },
+    { key: "haptic", label: "Açılınca titreşim", default: true, visibleWhen: (v) => v.longPress !== "off", toCode: { true: null, false: "{false}" } },
   ],
 };
 export default spec;
