@@ -25,6 +25,7 @@ export const TOPICS: readonly Topic[] = [
   { slug: "curve-editor", title: "Eğri düzenleyici", name: "CurveEditor", desc: "Ton eğrileri: RGB ve kanal kanal, sürüklenen noktalar, arkada histogram.", group: "Fotoğraf" },
   { slug: "image-histogram", title: "Histogram (fotoğraf)", name: "ImageHistogram", desc: "Fotoğrafın tonları: RGB, parlaklık, kırpılma uyarıları.", group: "Fotoğraf" },
   { slug: "tool-rail", title: "Araç rayı", name: "ToolRail", desc: "Düzenleyici araç rayı: etkin araca kayan hap, kısayollar, adlar ipucunda, altında ya da üzerine gelince.", group: "Fotoğraf" },
+  { slug: "photo-editor", title: "Katmanlı fotoğraf düzenleyici", name: "PhotoEditor", desc: "Katmanlar, maskeler, seçimler, basınca duyarlı fırça, dönüştürme, yazı, ayar katmanları, geçmiş; PSD ve PNG/JPEG/WebP dışa aktarma.", group: "Fotoğraf" },
   { slug: "zoom-pan", title: "Yakınlaştır ve kaydır", name: "ZoomPan", desc: "Fotoğrafı tekerlekle, parmakla ya da tuşlarla yakınlaştır ve kaydır; çift tıkla sığdır ↔ %100, 8× üstünde piksel ızgarası.", group: "Fotoğraf" },
   { slug: "easing", title: "Hareket eğrisi", name: "EasingCurveEditor", desc: "cubic-bezier tutamakları, hazır eğriler, canlı önizleme.", group: "Hareket" },
   { slug: "keyframes", title: "Zaman çizelgesi", name: "KeyframeTimeline", desc: "Anahtar kareler, sürükleyerek zamanlama, kare başına eğri.", group: "Hareket" },

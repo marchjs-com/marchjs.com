@@ -51,6 +51,8 @@ export const PENDING = new Set([
   "march/git",
   // file-type editors for an IDE: shown live in MarchIDE's layout "project"; examples follow the first release
   "march/editors", "march/editors/form", "march/editors/types",
+  // the layered photo editor and its document core, transforms and PSD: its pages are in; the API examples come next
+  "march/photo-editor", "march/image/doc", "march/image/doc/transform", "march/image/psd", "march/components/photo/photo-editor",
   // the player family (components, engine, captions and their formats, AudioManager): its pages are in; the API
   // examples come next
   "march/player", "march/av", "march/av/palette", "march/av/pitch", "march/av/playback", "march/av/podcast",
