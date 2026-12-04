@@ -32,6 +32,19 @@ export async function dataFile(rel) {
   return at;
 }
 
+/** The path of one of the release's pages for AI agents (ai/<rel>, March's tools/ai-docs.mjs), cached like data. */
+export async function aiFile(rel) {
+  const v = await marchVersion();
+  const at = join(SITE, "node_modules", ".cache", "march-ai", v, rel);
+  if (!existsSync(at)) { mkdirSync(dirname(at), { recursive: true }); writeFileSync(at, await fetchText(`${CDN}/${v}/ai/${rel}`)); }
+  return at;
+}
+
+/** The release's AI pages (ai/index.json › files, the index itself included). */
+export async function aiFiles() {
+  return ["index.json", ...JSON.parse(readFileSync(await aiFile("index.json"), "utf8")).files];
+}
+
 /** The release's data file list (data/index.json › files). */
 export async function dataFiles() {
   return JSON.parse(readFileSync(await dataFile("index.json"), "utf8")).files;

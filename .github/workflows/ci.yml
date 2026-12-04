@@ -35,6 +35,11 @@ jobs:
       - run: node --test test/bench-libs.test.js
       - run: node --test test/preview-host.test.js
       - run: node --test test/project-text.test.js
+      # the pages for AI agents are published: /llms.txt, /llms-full.txt, /docs/… complete, every llms.txt link resolves
+      # (a release from before March published them has none: a warning)
+      - run: node tools/ai-pages.mjs --check
+        env:
+          MARCH_VERSION: ${{ steps.march.outputs.version }}
       # the generated sources follow March's newest release: a new one may change them (a count, a prop table); that
       # is not this change's fault, so it is a warning that asks for a commit of them
       - name: generated sources up to date
