@@ -23,6 +23,7 @@ const sig: Record<string, Record<string, string>> = {
   "todayIso": "const todayIso = (): IsoDate =>",
   "tokenLines": "function tokenLines(src: string, lang = \"\"): Token[][]",
   "tokenize": "function tokenize(src: string, lang = \"\"): Token[]",
+  "transferText": "function transferText(labels: TransferRowLabels | undefined, loaded: number, total: number, speed: number, eta: number): string[]",
   "typeOf": "const typeOf = (v: unknown): Exclude<JsonType, \"integer\"> =>",
   "typingText": "function typingText(names: readonly string[]): string",
   "updateAt": "function updateAt(root: unknown, p: JsonPath, fn: (old: unknown) => unknown): unknown",

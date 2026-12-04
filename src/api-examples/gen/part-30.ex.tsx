@@ -24,6 +24,7 @@ import e19 from "./ui-a2/ui--chat-composer.x.tsx";
 import e20 from "./ui-a2/ui--chat-thread.x.tsx";
 import e21 from "./ui-a2/ui--checkbox.x.tsx";
 import e22 from "./ui-a2/ui--checkbox-group.x.tsx";
+import e23 from "./ui-a2/ui--chip.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/theme#voyage": e0,
   "march/ui#ACCENT_CHOICES": e1,
@@ -48,5 +49,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/ui#ChatThread": e20,
   "march/ui#Checkbox": e21,
   "march/ui#CheckboxGroup": e22,
+  "march/ui#Chip": e23,
 };
 export default examples;

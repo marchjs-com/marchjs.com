@@ -25,6 +25,7 @@ import e20 from "./managers-a/managers--configure-device.x.tsx";
 import e21 from "./managers-a/managers--configure-dirty.x.tsx";
 import e22 from "./managers-a/managers--configure-flags.x.tsx";
 import e23 from "./managers-a/managers--configure-focus.x.tsx";
+import e24 from "./managers-a/managers--configure-hotkeys.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/managers#appConfig": e0,
   "march/managers#appWindow": e1,
@@ -50,5 +51,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/managers#configureDirty": e21,
   "march/managers#configureFlags": e22,
   "march/managers#configureFocus": e23,
+  "march/managers#configureHotkeys": e24,
 };
 export default examples;

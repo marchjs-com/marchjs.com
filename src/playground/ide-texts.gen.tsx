@@ -115,6 +115,8 @@ export const IDE_TEXTS = (): string[] => [
   t`N satıra katlanır; sığmıyorsa "devamı", açılınca "daha az".`,
   // components/code-view/ide.json
   t`Salt okunur kod, satır numarası, renkler.`,
+  // components/codec-support/ide.json
+  t`Bu cihaz hangi kodeği oynatır, çözer, kodlar ve kaydeder: donanım işaretli tablo, en iyi seçim, kopyalanabilir rapor.`,
   // components/color/ide.json
   t`HSV alanı, saydamlık, göz damlası, paletler.`,
   // components/color-input/ide.json
@@ -173,6 +175,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sekmeyi bir grubun kenarına, ortasına ya da alanın kenarına bırak; kapatınca şeride daralır, açınca eski boyutuyla döner`,
   // components/dot-matrix/ide.json
   t`LED nokta matris ekranı: 5×7 yazı, sayılar, kayan metin, silme / dağılma geçişi, kendi glifleriniz.`,
+  // components/download-queue/ide.json
+  t`Çevrimdışı kitaplık: süren indirmeler, cihazdaki medya, sıralama, kota çubuğu ve kalıcı depolama.`,
   // components/drawer/ide.json
   t`Dört kenar, sürükle, durma noktaları`,
   // components/easing/ide.json
@@ -205,6 +209,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sürükle bırak, ilerleme, önizleme.`,
   // components/filter-strip/ide.json
   t`Fotoğrafının canlı küçük resimleriyle filtre seç; üstüne gel, önizle.`,
+  // components/flash-report/ide.json
+  t`Video ya da tuval animasyonunu nöbet riski taşıyan yanıp sönmelere karşı denetler (WCAG 2.3.1): risk şeridi, saniyedeki en yüksek yanıp sönme, canlı gösterge ve riskli klipten önce uyarı (yine de oynat / güvenli sürüm).`,
   // components/flip-clock/ide.json
   t`Yaprak saat: saat, dakika, saniye kartları, yanıp sönen ayraç, 12 saatte ÖÖ/ÖS kanadı, saat dilimi ya da kendi zaman kaynağınız.`,
   // components/focus-reticle/ide.json
@@ -333,6 +339,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Klasör ağacı, akıllı koleksiyonlar, yazım hatasını affeden arama, renk etiketleri, alt klipler ve zaman çizelgesine sürükleme.`,
   // components/media-grid/ide.json
   t`1, 2, 3, 4 ve daha fazla fotoğraf için ayrı yerleşim; fazlası son karede +N.`,
+  // components/media-inspector/ide.json
+  t`Bir videonun canlı istatistikleri: kodek, çözünürlük, kare hızı, tahmini bit hızı, tampon, düşen kareler; panel, videonun üstünde katman ya da Debugger bölümü.`,
+  // components/media-library/ide.json
+  t`Bütün editörlerin ortak medya kitaplığı: klasörler, etiketler, arama, kopya bulucu, sürükle-bırak içe aktarma.`,
   // components/media-timeline/ide.json
   t`Çok izli düzenleme zaman çizelgesi: klipleri sürükle, kes, kırp, yapıştır; her düzenleme tek geri alma adımı.`,
   // components/menu/ide.json
@@ -367,6 +377,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Adım, sınır, para birimi ve yerel biçim.`,
   // components/odometer/ide.json
   t`Sayı çarklarında sayaç: sabit hane, kırmızı kesir çarkı, birim; mekanik, dijital ya da yaprak saat.`,
+  // components/offline-button/ide.json
+  t`Tek dokunuşla çevrimdışı indirme: dolan halka, duraklat / sürdür, bitince çizilen onay, uzun basış menüsü.`,
   // components/option-list/ide.json
   t`Panel içinde seçenek satırları: tek ya da çoklu seçim, komut menüsü; ok tuşları ya da bir alanın tuşlarıyla.`,
   // components/oscilloscope/ide.json
@@ -439,6 +451,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Gruplu, aranabilir satırlar; her tür kendi form denetimiyle düzenlenir.`,
   // components/pull-to-refresh/ide.json
   t`Dokunmatikte aşağı çek, yenile.`,
+  // components/quality-compare/ide.json
+  t`Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; "aynı kalite, %40 daha küçük" önerisi.`,
   // components/quality-menu/ide.json
   t`Kaynaklar (HD / 4K) ve ağa göre seçen Otomatik; seçim zamanı ve oynatma durumunu korur.`,
   // components/radar-chart/ide.json
@@ -467,6 +481,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Kalıcı yerleşim, adlı outlet, modal rota, guard ve yönlendirme; önizlemede adres yönlendiricinin kendisinde kalır.`,
   // components/row-tools/ide.json
   t`Düzenlenebilir listede satır araçları: yukarı, aşağı, sil; uçlarda kapanır.`,
+  // components/safe-embed/ide.json
+  t`Gizlilik dostu video gömme: önce afiş ve uyarı, oynatıcı yalnız tıklayınca; izin yöneticisi ve CSP yedeği.`,
   // components/sampler/ide.json
   t`4×4 ped: kodla üretilen davul seti ya da kendi dosyan; kırp, kazanç, perde, döngü, susturma grubu.`,
   // components/sankey-chart/ide.json
@@ -501,12 +517,16 @@ export const IDE_TEXTS = (): string[] => [
   t`Yan yana düğmelerle tek seçim.`,
   // components/select/ide.json
   t`Tek seçim, gruplar, klavye.`,
+  // components/share-outputs/ide.json
+  t`Tek kaynaktan her paylaşım boyutu: odak noktası, kırpma kipi, güvenli alanlar.`,
   // components/site-footer/ide.json
   t`Marka, bağlantı sütunları, sosyal bağlantılar, bülten, yasal satır, başa dön ve büyük yazı.`,
   // components/site-nav/ide.json
   t`Saydamdan cama geçen, kaydırınca küçülen ya da yüzen hap görünümlü üst çubuk.`,
   // components/site-section/ide.json
   t`Her bloğun çerçevesi: genişlik, dikey ritim, ton ve beliren başlık grubu.`,
+  // components/size-target/ide.json
+  t`Fotoğraf, video ya da sesi seçtiğin boyuta sığdırır: hedef ölçer, canlı ilerleme, önce / sonra, kitaplığa kaydet.`,
   // components/skeleton/ide.json
   t`İçerik gelmeden düzen.`,
   // components/skip-button/ide.json
@@ -631,6 +651,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ses dilleri (sesli betimleme, yorum) ve altyazılar (SDH, zorunlu) iki sütunda, altında altyazı görünümü.`,
   // components/transcript-view/ide.json
   t`Kaydın tam dökümü: konuşana göre paragraflar, kelimeye tıklayınca sarma, okunan kelimede kayan vurgu, arama ve dışa aktarma.`,
+  // components/transfer-row/ide.json
+  t`Yolda olan bir dosya: küçük görsel, ad, ilerleme, hız, kalan süre ve duruma uyan düğmeler; yükleme ya da indirme.`,
   // components/tree-view/ide.json
   t`Binlerce düğüm, tembel yükleme, arama, sürükle bırak.`,
   // components/treemap/ide.json
@@ -647,6 +669,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Düzenleyicilerin geri al / yinele düğme çifti; ipucunda adımın adı ve kısayol.`,
   // components/up-next/ide.json
   t`Jenerikteki sonraki bölüm kartı: geri sayım çubuğu sıfırda oynatır; üstüne gelmek bekletir, Esc vazgeçer.`,
+  // components/upload-queue/ide.json
+  t`Yükleme kuyruğu: özet, toplu düğmeler ve dosya başına bir satır; liste, sıkı ya da köşede halkaya katlanan tepsi.`,
   // components/verified-mark/ide.json
   t`Adın yanındaki onay rozeti: ekran okuyucu adını okur; ikonu, rengi ve boyutu değişir.`,
   // components/video-360/ide.json

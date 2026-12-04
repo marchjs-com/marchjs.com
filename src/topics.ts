@@ -20,6 +20,7 @@ import { TOPICS as overlay } from "./topics/overlay.ts";
 import { TOPICS as player } from "./topics/player.ts";
 import { TOPICS as studio } from "./topics/studio.ts";
 import { TOPICS as video } from "./topics/video.ts";
+import { TOPICS as mediaTools } from "./topics/media-tools.ts";
 import { TOPICS as capture } from "./topics/capture.ts";
 import { TOPICS as motion } from "./topics/motion.ts";
 import { TOPICS as animation } from "./topics/animation.ts";
@@ -57,6 +58,7 @@ export const HUBS: Record<string, readonly Topic[]> = {
   "/player": player,
   "/studio": studio,
   "/video": video,
+  "/media-tools": mediaTools,
   "/capture": capture,
   "/motion": motion,
   "/animation": animation,

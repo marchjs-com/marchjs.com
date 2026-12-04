@@ -335,5 +335,17 @@
  "capture/level-indicator": "/capture/level-indicator",
  "capture/mode-dial": "/capture/mode-dial",
  "capture/viewfinder-grid": "/capture/viewfinder-grid",
- "capture/zoom-control": "/capture/zoom-control"
+ "capture/zoom-control": "/capture/zoom-control",
+ "library/media-library": "/media-tools/media-library",
+ "library/upload-queue": "/media-tools/upload-queue",
+ "library/safe-embed": "/media-tools/safe-embed",
+ "library/share-outputs": "/media-tools/share-outputs",
+ "library/media-inspector": "/media-tools/media-inspector",
+ "library/codec-support": "/media-tools/codec-support",
+ "library/size-target": "/media-tools/size-target",
+ "library/quality-compare": "/media-tools/quality-compare",
+ "library/flash-report": "/media-tools/flash-report",
+ "library/offline-button": "/media-tools/offline-button",
+ "library/download-queue": "/media-tools/download-queue",
+ "feedback/transfer-row": "/media-tools/transfer-row"
 }

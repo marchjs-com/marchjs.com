@@ -336,5 +336,17 @@
  "capture/level-indicator": {"page":"/capture"},
  "capture/mode-dial": {"page":"/capture"},
  "capture/viewfinder-grid": {"page":"/capture"},
- "capture/zoom-control": {"page":"/capture"}
+ "capture/zoom-control": {"page":"/capture"},
+ "library/media-library": {"page":"/media-tools"},
+ "library/upload-queue": {"page":"/media-tools"},
+ "library/safe-embed": {"page":"/media-tools"},
+ "library/share-outputs": {"page":"/media-tools"},
+ "library/media-inspector": {"page":"/media-tools"},
+ "library/codec-support": {"page":"/media-tools"},
+ "library/size-target": {"page":"/media-tools"},
+ "library/quality-compare": {"page":"/media-tools"},
+ "library/flash-report": {"page":"/media-tools"},
+ "library/offline-button": {"page":"/media-tools"},
+ "library/download-queue": {"page":"/media-tools"},
+ "feedback/transfer-row": {"page":"/media-tools"}
 }

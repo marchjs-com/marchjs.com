@@ -32,6 +32,7 @@ import e27 from "./managers-b/managers--presence.x.tsx";
 import e28 from "./managers-b/managers--presence-manager.x.tsx";
 import e29 from "./managers-b/managers--publisher.x.tsx";
 import e30 from "./managers-b/managers--rate-limit.x.tsx";
+import e31 from "./managers-b/managers--rate-manager.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/managers#focus": e0,
   "march/managers#focusManager": e1,
@@ -64,5 +65,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/managers#presenceManager": e28,
   "march/managers#publisher": e29,
   "march/managers#rateLimit": e30,
+  "march/managers#rateManager": e31,
 };
 export default examples;

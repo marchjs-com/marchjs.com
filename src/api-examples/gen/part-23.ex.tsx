@@ -34,6 +34,7 @@ import e29 from "./text/motion.text--rise.x.tsx";
 import e30 from "./text/motion.text--rotate-in.x.tsx";
 import e31 from "./text/motion.text--scramble.x.tsx";
 import e32 from "./text/motion.text--shake.x.tsx";
+import e33 from "./text/motion.text--shimmer.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/motion/text#elastic": e0,
   "march/motion/text#explode": e1,
@@ -68,5 +69,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/motion/text#rotateIn": e30,
   "march/motion/text#scramble": e31,
   "march/motion/text#shake": e32,
+  "march/motion/text#shimmer": e33,
 };
 export default examples;

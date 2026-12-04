@@ -14,21 +14,22 @@ import e9 from "./ui-d3/ui--toast-host.x.tsx";
 import e10 from "./ui-d3/ui--toggle.x.tsx";
 import e11 from "./ui-d3/ui--toolbar.x.tsx";
 import e12 from "./ui-d3/ui--tooltip.x.tsx";
-import e13 from "./ui-d3/ui--tree-editor.x.tsx";
-import e14 from "./ui-d3/ui--typing-indicator.x.tsx";
-import e15 from "./ui-d3/ui--update-banner.x.tsx";
-import e16 from "./ui-d3/ui--url-input.x.tsx";
-import e17 from "./ui-d3/ui--user-menu.x.tsx";
-import e18 from "./ui-d3/ui--widget.x.tsx";
-import e19 from "./ui-d3/ui--wizard.x.tsx";
-import e20 from "./ui-e/ui--accent.x.tsx";
-import e21 from "./ui-e/ui--accepts.x.tsx";
-import e22 from "./ui-e/ui--action.x.tsx";
-import e23 from "./ui-e/ui--add-days.x.tsx";
-import e24 from "./ui-e/ui--add-months.x.tsx";
-import e25 from "./ui-e/ui--ask-reason.x.tsx";
-import e26 from "./ui-e/ui--bezier-css.x.tsx";
-import e27 from "./ui-e/ui--boot-loader.x.tsx";
+import e13 from "./ui-d3/ui--transfer-row.x.tsx";
+import e14 from "./ui-d3/ui--tree-editor.x.tsx";
+import e15 from "./ui-d3/ui--typing-indicator.x.tsx";
+import e16 from "./ui-d3/ui--update-banner.x.tsx";
+import e17 from "./ui-d3/ui--url-input.x.tsx";
+import e18 from "./ui-d3/ui--user-menu.x.tsx";
+import e19 from "./ui-d3/ui--widget.x.tsx";
+import e20 from "./ui-d3/ui--wizard.x.tsx";
+import e21 from "./ui-e/ui--accent.x.tsx";
+import e22 from "./ui-e/ui--accepts.x.tsx";
+import e23 from "./ui-e/ui--action.x.tsx";
+import e24 from "./ui-e/ui--add-days.x.tsx";
+import e25 from "./ui-e/ui--add-months.x.tsx";
+import e26 from "./ui-e/ui--ask-reason.x.tsx";
+import e27 from "./ui-e/ui--bezier-css.x.tsx";
+import e28 from "./ui-e/ui--boot-loader.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/ui#Tab": e0,
   "march/ui#Tabs": e1,
@@ -43,20 +44,21 @@ const examples: Record<string, ApiExample<any>> = {
   "march/ui#Toggle": e10,
   "march/ui#Toolbar": e11,
   "march/ui#Tooltip": e12,
-  "march/ui#TreeEditor": e13,
-  "march/ui#TypingIndicator": e14,
-  "march/ui#UpdateBanner": e15,
-  "march/ui#UrlInput": e16,
-  "march/ui#UserMenu": e17,
-  "march/ui#Widget": e18,
-  "march/ui#Wizard": e19,
-  "march/ui#accent": e20,
-  "march/ui#accepts": e21,
-  "march/ui#action": e22,
-  "march/ui#addDays": e23,
-  "march/ui#addMonths": e24,
-  "march/ui#askReason": e25,
-  "march/ui#bezierCss": e26,
-  "march/ui#bootLoader": e27,
+  "march/ui#TransferRow": e13,
+  "march/ui#TreeEditor": e14,
+  "march/ui#TypingIndicator": e15,
+  "march/ui#UpdateBanner": e16,
+  "march/ui#UrlInput": e17,
+  "march/ui#UserMenu": e18,
+  "march/ui#Widget": e19,
+  "march/ui#Wizard": e20,
+  "march/ui#accent": e21,
+  "march/ui#accepts": e22,
+  "march/ui#action": e23,
+  "march/ui#addDays": e24,
+  "march/ui#addMonths": e25,
+  "march/ui#askReason": e26,
+  "march/ui#bezierCss": e27,
+  "march/ui#bootLoader": e28,
 };
 export default examples;
