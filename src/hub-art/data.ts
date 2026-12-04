@@ -30,4 +30,6 @@ export const art: ArtSet = {
   "link-card": [["box", 24, 8, 102, 64, 10], ["fill", 34, 17, 20, 20, 6, { o: 0.22 }], ["ln", 34, 46, 50, { o: 0.7 }], ["ln", 34, 57, 72], ["path", "M102 27h12m-5-5 5 5-5 5", { w: 2, mv: { x: 5 } }]],
   // Ticks with labels and a playhead.
   "time-ruler": [["path", "M10 54h130", { o: 0.5 }], ["path", "M10 44v10M36 44v10M62 44v10M88 44v10M114 44v10M140 44v10", { o: 0.6 }], ["path", "M23 49v5M49 49v5M75 49v5M101 49v5M127 49v5", { o: 0.35, w: 1.2 }], ["ln", 30, 34, 12], ["ln", 82, 34, 12], ["ln", 108, 34, 12], ["path", "M62 22v42", { color: "orange", w: 2, mv: { x: 18 } }], ["shape", "M56 14h12v5l-6 6-6-6z", { color: "orange", mv: { x: 18 } }]],
+  // A QR code: three corner eyes and a few modules.
+  "qr-code": [["box", 50, 8, 64, 64, 6], ["box", 56, 14, 16, 16, 3], ["fill", 61, 19, 6, 6, 1], ["box", 92, 14, 16, 16, 3], ["fill", 97, 19, 6, 6, 1], ["box", 56, 50, 16, 16, 3], ["fill", 61, 55, 6, 6, 1], ["fill", 78, 36, 6, 6, 1, { mv: { scale: 1.3 } }], ["fill", 88, 46, 6, 6, 1, { o: 0.6 }], ["fill", 96, 56, 6, 6, 1], ["fill", 80, 58, 6, 6, 1, { o: 0.6 }]],
 };

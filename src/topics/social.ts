@@ -23,4 +23,11 @@ export const TOPICS: readonly Topic[] = [
   { slug: "follow-button", title: "Takip düğmesi", name: "FollowButton",desc: "Takip et → Takip ediliyor: genişlik yaylanır, dolgu çerçeveye döner, + tike çevrilir, dört renk parlar.", group: "Sosyal" },
   { slug: "avatar", title: "Avatar", name: "Avatar", desc: "Resim yoksa ya da yüklenemezse baş harfler; renk addan gelir. Hazır metin, ikon, sabit renk ve biçim.", group: "Sosyal" },
   { slug: "avatar-group", title: "Avatar grubu", name: "AvatarGroup", desc: "Üst üste binen avatarlar; sığmayanlar +N balonunda.", group: "Sosyal" },
+  { slug: "comment", title: "Yorum", name: "Comment", desc: "Tek yorum: yazarın rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve ⋯ menüsü.", group: "Sosyal" },
+  { slug: "comment-thread", title: "Yorum dizisi", name: "CommentThread", desc: "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.", group: "Karmaşık bileşenler" },
+  { slug: "poll-card", title: "Anket kartı", name: "PollCard", desc: "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim, bitiş zamanı, test modu.", group: "Sosyal" },
+  { slug: "presence-stack", title: "Burada olanlar", name: "PresenceStack", desc: "Renkli avatarlar, durum halkaları, yazıyor balonu; katılan büyüyerek girer, ayrılan küçülerek çıkar.", group: "Sosyal" },
+  { slug: "live-cursors", title: "Canlı imleçler", name: "LiveCursors", desc: "Ötekilerin imleçleri yayla süzülür: ad etiketi, seçim, tıklama halkası ve imleç sohbeti.", group: "Sosyal" },
+  { slug: "notification-center", title: "Bildirim merkezi", name: "NotificationCenter", desc: "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma eylemleri ve bildirim ayarları.", group: "Karmaşık bileşenler" },
+  { slug: "inbox", title: "Gelen kutusu", name: "Inbox", desc: "Sanal konuşma listesi, etiketler, toplu işlemler, kaydırma ve sohbet bölmesi.", group: "Karmaşık bileşenler" },
 ];

@@ -125,6 +125,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Yazdıkça süzülen seçenekler, eşzamansız arama.`,
   // components/command-palette/ide.json
   t`Karmaşık bileşen: uygulamanın tek paleti; bu kart ekranda olduğu sürece kendi komutlarını ekler, kart…`,
+  // components/comment/ide.json
+  t`Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.`,
+  // components/comment-thread/ide.json
+  t`İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.`,
   // components/compare-video/ide.json
   t`İki video adım adım: sürüklenen bölücü, yan yana ya da A/B, tek çubuk ikisini de oynatır.`,
   // components/compass/ide.json
@@ -261,6 +265,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Fotoğrafın tonları: RGB, parlaklık, kırpılma uyarıları.`,
   // components/image-view/ide.json
   t`Düzenleme listesini GPU'da canlı gösterir; basılı tut, aslını gör.`,
+  // components/inbox/ide.json
+  t`Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.`,
   // components/jog-wheel/ide.json
   t`Çevirerek ileri geri sar; bırakınca atalet ile yavaşlar.`,
   // components/joined/ide.json
@@ -313,6 +319,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Birlikte dinle: sekmeler ya da cihazlar arasında aynı anda çalma; dinleyiciler, eşzamanlama durumu, davet ve tepkiler.`,
   // components/live-counter/ide.json
   t`Sen bakarken büyüyen sayı: bir sinyalden ya da dakikadaki artışla; odometre basamakları ve canlı noktası.`,
+  // components/live-cursors/ide.json
+  t`Ötekilerin imleçleri yayla süzülür: ad etiketi, seçim, tıklama halkası ve imleç sohbeti.`,
   // components/live-feed/ide.json
   t`Yeni etkinlik üstten kayarak gelir, en eskisi gider; üstüne gelince ya da düğmeyle durur.`,
   // components/live-player/ide.json
@@ -373,6 +381,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Doğrulama, bekleme düğmesi, başarıda beliren onay, hatada sallanan alan ve okunan ileti.`,
   // components/not-for-you/ide.json
   t`Ürünün kimin için olmadığı (ve kimin için olduğu); ziyaretçi uyanları işaretler, dürüst bir sonuç görür.`,
+  // components/notification-center/ide.json
+  t`Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.`,
   // components/number/ide.json
   t`Adım, sınır, para birimi ve yerel biçim.`,
   // components/odometer/ide.json
@@ -425,10 +435,14 @@ export const IDE_TEXTS = (): string[] => [
   t`Çalma sırası: sürükleyerek sırala, karıştır, tekrar, A-B döngüsü, aralıklı tekrar, uyku zamanlayıcısı ve geçiş.`,
   // components/podcast-app/ide.json
   t`Eksiksiz podcast uygulaması: kütüphane, program ve bölüm sayfaları, döküm, bölüm başlıkları, sıradakiler ve mini oynatıcı.`,
+  // components/poll-card/ide.json
+  t`Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.`,
   // components/popover/ide.json
   t`Tetikleyici ve yanında yüzen panel: dışarı tıkla ya da Esc ile kapanır, odak içeri girer ve geri döner.`,
   // components/post-card/ide.json
   t`Fotoğraflara çift dokunun: büyük kalp belirir ve dört HADİ rengiyle patlar.`,
+  // components/presence-stack/ide.json
+  t`Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.`,
   // components/presentation/ide.json
   t`Ok tuşları, boşluk, kaydırma, dokunma; adım adım maddeler; konuşmacı görünümü (sonraki slayt, notlar, süre).`,
   // components/pricing/ide.json
@@ -451,6 +465,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Gruplu, aranabilir satırlar; her tür kendi form denetimiyle düzenlenir.`,
   // components/pull-to-refresh/ide.json
   t`Dokunmatikte aşağı çek, yenile.`,
+  // components/qr-code/ide.json
+  t`QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.`,
   // components/quality-compare/ide.json
   t`Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; "aynı kalite, %40 daha küçük" önerisi.`,
   // components/quality-menu/ide.json

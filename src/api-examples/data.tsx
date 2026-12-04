@@ -14,6 +14,7 @@ import {
   FlipClock, Gauge, glyphOf, LevelMeter, normHeading, Odometer, SplitFlap, Stopwatch, textColumns, Thermometer, toCelsius,
   toFahrenheit, unwrap,
 } from "march/data";
+import { QrCode } from "march/data";
 import { Card, countLabel, IconTile, JsonView, Kanban, KeyValue, ListRow, StatTile, timePercent, TimeRuler, timeTicks, Timeline, Tree, type KanbanColumn, type TimelineItem, type TreeNode } from "march/data";
 import { bell, zap, star, trash, settings, users, globe, shieldCheck, search } from "march/icons";
 import { useLog } from "./_ui-b.tsx";
@@ -823,6 +824,17 @@ textColumns("HI", 2)   // 12`,
           <Stopwatch size={200} decimals={1} onLap={(l: { lap: number; total: number }) => log.update((x) => [...x, `tur: ${(l.lap / 1000).toFixed(1)} sn, toplam ${(l.total / 1000).toFixed(1)} sn`])}
             texts={{ start: "Başlat", stop: "Durdur", resume: "Sürdür", lap: "Tur", reset: "Sıfırla", lapName: (n: number) => `Tur ${n}` }} />
           <Log lines={log} />
+        </div>
+      },
+    },
+    QrCode: {
+      code: `<QrCode value="https://hadi.app/i/7Q2" />
+<QrCode value={$link} logo="/logo.svg" shape="rounded" eyes="rounded" caption="Okut, katıl" />`,
+      run: () => {
+        const n = signal(1)
+        return <div class="sc-ex-data-stack">
+          <QrCode value={() => `https://hadi.app/i/${n()}`} shape="rounded" eyes="rounded" caption={() => `Davet ${n()}`} size={160} />
+          <Button size="sm" variant="secondary" on:click={() => n.set(n() + 1)}>Yeni davet</Button>
         </div>
       },
     },

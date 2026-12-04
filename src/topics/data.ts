@@ -17,4 +17,5 @@ export const TOPICS: readonly Topic[] = [
   { slug: "icon-tile", title: "İkon karosu", name: "IconTile", desc: "Renkli zeminli yuvarlak köşeli karede ikon: dokuz ton ya da herhangi bir tema rengi.", group: "Yapı taşları" },
   { slug: "link-card", title: "Bağlantı kartı", name: "LinkCard", desc: "Tamamı bağlantı olan kart: ikon karosu, başlık, açıklama, sondaki metin ve üstüne gelince ok.", group: "Yapı taşları" },
   { slug: "time-ruler", title: "Zaman cetveli", name: "TimeRuler", desc: "Tikler, zaman etiketleri ve oynatma başı; sürüklenebilir ya da yalnız gösterge.", group: "Yapı taşları" },
+  { slug: "qr-code", title: "QR kodu", name: "QrCode", desc: "Merkezden dalga gibi belirir; logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.", group: "Yapı taşları" },
 ];

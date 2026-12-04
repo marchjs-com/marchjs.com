@@ -47,7 +47,7 @@ const MENU = "the side menu with every page's manifest and search: loaded when i
 // the sections its cards belong to (wb-topics.ts); folded into one file they were 28 KB (4 Dec 2026)
 const TOPIC_TABLES = Object.fromEntries(readdirSync(new URL("./src/topics/", import.meta.url)).filter((f) => f.endsWith(".ts") && f !== "types.ts")
   .map((f) => [`src/topics/${f}`, "one section's topic table: loaded by its section page and by the Parçalar tab of a card in that section"]));
-const NAV_PAGES = "every page's menu metadata (section descriptions, each topic's one sentence and March name: topics.ts) for the side menu and the home page, loaded with the menu; it grows by one line per topic (26.9 KB with the capture pages, 4 Dec 2026)";
+const NAV_PAGES = "every page's menu metadata (section descriptions, each topic's one sentence and March name: topics.ts) for the side menu and the home page, loaded with the menu; it grows by one line per topic (26.9 KB with the capture pages, 4 Dec 2026; 32.3 KB with the media library and comms pages, 4 Dec 2026: the descriptions are the menu's search keywords, so they ride with it)";
 const LATE = "command palette, toasts, commands: loaded when idle after the first paint";
 const SECTIONS = "Ctrl+K's index of every demo section: loaded when idle";
 const BENCH = "a benchmark's scenarios or a compared library: loaded only on /bench when it runs";
@@ -91,7 +91,7 @@ const SHOWCASE_PARTS = argued({
   "src/router-demo/_layout.tsx": [75, ROUTER_DEMO],
   "src/sections.gen.ts": [30, SECTIONS],
   "src/shell-menu.tsx": [30, MENU],
-  "src/nav-pages.ts": [32, NAV_PAGES],
+  "src/nav-pages.ts": [33, NAV_PAGES],
   "src/web/product.tsx": [30, SAMPLE],
 });
 

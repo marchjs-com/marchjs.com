@@ -42,4 +42,18 @@ export const art: ArtSet = {
   avatar: [["dot", 32, 40, 16, { o: 0.4 }], ["dot", 43, 52, 5, { color: "green" }], ["dot", 75, 40, 16, { o: 0.22, color: "orange", mv: { scale: 1.1 } }], ["ln", 67, 37.5, 16, { o: 0.9, color: "orange" }], ["fill", 102, 24, 32, 32, 9, { o: 0.2 }], ["path", "M118 38a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM110 50c0-5 4-8 8-8s8 3 8 8"]],
   // Overlapping avatars; the last bubble counts the rest.
   "avatar-group": [["box", 26, 24, 32, 32, 16], ["dot", 42, 40, 11, { o: 0.3 }], ["box", 48, 24, 32, 32, 16], ["dot", 64, 40, 11, { o: 0.4, color: "orange" }], ["box", 70, 24, 32, 32, 16], ["dot", 86, 40, 11, { o: 0.3 }], ["box", 92, 24, 32, 32, 16, { mv: { x: 6 } }], ["ln", 102, 37.5, 12, { o: 0.8, mv: { x: 6 } }]],
+  // One comment: avatar, name and text lines, a reaction chip.
+  "comment": [["dot", 30, 22, 9, { color: "purple" }], ["ln", 46, 18, 34], ["ln", 46, 30, 80, { o: 0.25 }], ["ln", 46, 40, 64, { o: 0.25 }], ["box", 46, 52, 26, 14, 7], ["dot", 54, 59, 3, { color: "pink", mv: { scale: 1.4 } }], ["ln", 80, 59, 18, { o: 0.4 }]],
+  // A thread: a comment with two indented replies on a guide line.
+  "comment-thread": [["dot", 22, 16, 7, { color: "blue" }], ["ln", 34, 16, 60], ["path", "M22 28v40", { o: 0.35 }], ["dot", 40, 40, 5.5, { color: "green", mv: { x: 4 } }], ["ln", 50, 40, 54, { o: 0.3 }], ["dot", 40, 62, 5.5, { color: "orange" }], ["ln", 50, 62, 44, { o: 0.3 }]],
+  // A poll: three bars of different lengths, the leader filled.
+  "poll-card": [["ln", 24, 12, 70], ["box", 24, 22, 102, 12, 6], ["fill", 24, 22, 72, 12, 6, { mv: { scale: 1.05 } }], ["box", 24, 40, 102, 12, 6], ["fill", 24, 40, 40, 12, 6, { o: 0.35 }], ["box", 24, 58, 102, 12, 6], ["fill", 24, 58, 22, 12, 6, { o: 0.2 }]],
+  // Who is here: overlapping avatars with state rings and a typing bubble.
+  "presence-stack": [["ring", 40, 44, 15, { color: "green" }], ["dot", 40, 44, 11, { color: "blue" }], ["ring", 62, 44, 15, { color: "green" }], ["dot", 62, 44, 11, { color: "orange" }], ["ring", 84, 44, 15, { o: 0.4, dash: true }], ["dot", 84, 44, 11, { color: "purple" }], ["box", 92, 16, 26, 14, 7, { mv: { y: -3 } }], ["dot", 99, 23, 1.6], ["dot", 105, 23, 1.6], ["dot", 111, 23, 1.6]],
+  // Remote cursors with name tags and a selection.
+  "live-cursors": [["fill", 18, 18, 46, 26, 3, { o: 0.15, color: "pink" }], ["shape", "M60 40v15l4-4 3 7 3-1-3-7 6 0z", { color: "pink" }], ["fill", 68, 54, 26, 9, 4, { color: "pink" }], ["shape", "M104 18v15l4-4 3 7 3-1-3-7 6 0z", { color: "blue", mv: { x: -8, y: 6 } }], ["fill", 112, 32, 24, 9, 4, { color: "blue" }]],
+  // A bell with a badge over a list of notifications.
+  "notification-center": [["path", "M30 40c0-12 5-18 11-18s11 6 11 18l3 6H27z", { mv: { rotate: 12 } }], ["dot", 52, 22, 5, { color: "orange" }], ["box", 68, 14, 66, 18, 5], ["dot", 76, 23, 4, { color: "pink" }], ["ln", 84, 23, 40, { o: 0.3 }], ["box", 68, 38, 66, 18, 5], ["dot", 76, 47, 4, { color: "blue" }], ["ln", 84, 47, 32, { o: 0.3 }]],
+  // An inbox: the list on the left, the open thread on the right.
+  "inbox": [["box", 12, 10, 52, 62, 6], ["ln", 20, 22, 30], ["ln", 20, 36, 36, { o: 0.3 }], ["fill", 14, 44, 48, 14, 3, { o: 0.15 }], ["ln", 20, 51, 30, { o: 0.3 }], ["box", 70, 10, 68, 62, 6], ["fill", 78, 20, 36, 10, 5, { o: 0.2 }], ["fill", 96, 38, 34, 10, 5, { mv: { x: -4 } }], ["box", 78, 56, 52, 10, 5]],
 };

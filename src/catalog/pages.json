@@ -336,6 +336,8 @@
  "capture/mode-dial": "/capture/mode-dial",
  "capture/viewfinder-grid": "/capture/viewfinder-grid",
  "capture/zoom-control": "/capture/zoom-control",
+ "composite/inbox": "/social/inbox",
+ "data/qr-code": "/data/qr-code",
  "library/media-library": "/media-tools/media-library",
  "library/upload-queue": "/media-tools/upload-queue",
  "library/safe-embed": "/media-tools/safe-embed",
@@ -347,5 +349,11 @@
  "library/flash-report": "/media-tools/flash-report",
  "library/offline-button": "/media-tools/offline-button",
  "library/download-queue": "/media-tools/download-queue",
- "feedback/transfer-row": "/media-tools/transfer-row"
+ "feedback/transfer-row": "/media-tools/transfer-row",
+ "social/comment": "/social/comment",
+ "social/comment-thread": "/social/comment-thread",
+ "social/live-cursors": "/social/live-cursors",
+ "social/notification-center": "/social/notification-center",
+ "social/poll-card": "/social/poll-card",
+ "social/presence-stack": "/social/presence-stack"
 }
