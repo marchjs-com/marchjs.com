@@ -387,7 +387,7 @@
  "entry/mention-input": {"page":"/entry"},
  "entry/emoji-picker": {"page":"/entry"},
  "entry/calc-input": {"page":"/entry"},
- "entry/palette-builder": {"page":"/entry"},
+ "entry/palette-builder": {"page":"/entry","group":"palette"},
  "entry/bulk-edit-table": {"page":"/entry"},
  "touch/swipe-actions": {"page":"/touch"},
  "touch/one-handed": {"page":"/touch"},
