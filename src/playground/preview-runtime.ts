@@ -512,6 +512,21 @@ const LOCATION_TIME_PARTS: readonly (readonly [string, () => Promise<unknown>])[
   ["march/components/time/time-zone-converter", () => import("march/components/time/time-zone-converter")],
   ["march/components/time/recurrence-editor", () => import("march/components/time/recurrence-editor")],
 ];
+// the app family (march/app: offline band, error page, update prompt, usage meter, the AI assistant's chat, prompt editor,
+// ghost text and approvals, the accessibility panel, unit pickers) and each component's own entry: outside the ui barrel
+const APP_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/app", () => import("march/app")],
+  ["march/components/app/accessibility-panel", () => import("march/components/app/accessibility-panel")],
+  ["march/components/app/action-approval", () => import("march/components/app/action-approval")],
+  ["march/components/app/ai-chat", () => import("march/components/app/ai-chat")],
+  ["march/components/app/error-page", () => import("march/components/app/error-page")],
+  ["march/components/app/ghost-text", () => import("march/components/app/ghost-text")],
+  ["march/components/app/offline-band", () => import("march/components/app/offline-band")],
+  ["march/components/app/prompt-editor", () => import("march/components/app/prompt-editor")],
+  ["march/components/app/unit-picker", () => import("march/components/app/unit-picker")],
+  ["march/components/app/update-prompt", () => import("march/components/app/update-prompt")],
+  ["march/components/app/usage-meter", () => import("march/components/app/usage-meter")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -715,6 +730,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of OFFICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of CAPTURE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of LOCATION_TIME_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of APP_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

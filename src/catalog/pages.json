@@ -371,5 +371,15 @@
  "time/availability-grid": "/time/availability-grid",
  "time/free-slot-finder": "/time/free-slot-finder",
  "time/time-zone-converter": "/time/time-zone-converter",
- "time/recurrence-editor": "/time/recurrence-editor"
+ "time/recurrence-editor": "/time/recurrence-editor",
+ "app/offline-band": "/app/offline-band",
+ "app/error-page": "/app/error-page",
+ "app/update-prompt": "/app/update-prompt",
+ "app/usage-meter": "/app/usage-meter",
+ "app/ai-chat": "/app/ai-chat",
+ "app/prompt-editor": "/app/prompt-editor",
+ "app/ghost-text": "/app/ghost-text",
+ "app/action-approval": "/app/action-approval",
+ "app/accessibility-panel": "/app/accessibility-panel",
+ "app/unit-picker": "/app/unit-picker"
 }

@@ -372,5 +372,15 @@
  "time/availability-grid": {"page":"/time"},
  "time/free-slot-finder": {"page":"/time"},
  "time/time-zone-converter": {"page":"/time"},
- "time/recurrence-editor": {"page":"/time"}
+ "time/recurrence-editor": {"page":"/time"},
+ "app/offline-band": {"page":"/app"},
+ "app/error-page": {"page":"/app"},
+ "app/update-prompt": {"page":"/app"},
+ "app/usage-meter": {"page":"/app"},
+ "app/ai-chat": {"page":"/app"},
+ "app/prompt-editor": {"page":"/app"},
+ "app/ghost-text": {"page":"/app"},
+ "app/action-approval": {"page":"/app"},
+ "app/accessibility-panel": {"page":"/app"},
+ "app/unit-picker": {"page":"/app"}
 }
