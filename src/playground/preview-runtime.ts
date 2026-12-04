@@ -384,6 +384,34 @@ const PLAYER_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
 // the studio components (march/studio) and their engines: video filters (march/vfx, each filter and transition its own
 // module), audio effects (march/afx, each effect its own module), media out: outside the ui barrel, each read on its
 // first import, so an example loads only the filters and effects it uses
+// the video components (march/video: streaming players and browse screens) and each component's own entry: outside the
+// ui barrel, read on their first import
+const VIDEO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/video", () => import("march/video")],
+  ["march/components/video/stream-player", () => import("march/components/video/stream-player")],
+  ["march/components/video/theater-player", () => import("march/components/video/theater-player")],
+  ["march/components/video/course-player", () => import("march/components/video/course-player")],
+  ["march/components/video/live-player", () => import("march/components/video/live-player")],
+  ["march/components/video/reels-feed", () => import("march/components/video/reels-feed")],
+  ["march/components/video/compare-video", () => import("march/components/video/compare-video")],
+  ["march/components/video/video-360", () => import("march/components/video/video-360")],
+  ["march/components/video/skip-button", () => import("march/components/video/skip-button")],
+  ["march/components/video/up-next", () => import("march/components/video/up-next")],
+  ["march/components/video/still-watching", () => import("march/components/video/still-watching")],
+  ["march/components/video/resume-prompt", () => import("march/components/video/resume-prompt")],
+  ["march/components/video/buffering-veil", () => import("march/components/video/buffering-veil")],
+  ["march/components/video/episode-list", () => import("march/components/video/episode-list")],
+  ["march/components/video/track-panel", () => import("march/components/video/track-panel")],
+  ["march/components/video/quality-menu", () => import("march/components/video/quality-menu")],
+  ["march/components/video/cast-button", () => import("march/components/video/cast-button")],
+  ["march/components/video/age-badge", () => import("march/components/video/age-badge")],
+  ["march/components/video/billboard", () => import("march/components/video/billboard")],
+  ["march/components/video/title-card", () => import("march/components/video/title-card")],
+  ["march/components/video/title-row", () => import("march/components/video/title-row")],
+  ["march/components/video/title-detail", () => import("march/components/video/title-detail")],
+  ["march/components/video/profile-picker", () => import("march/components/video/profile-picker")],
+  ["march/components/video/title-search", () => import("march/components/video/title-search")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -582,6 +610,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of IMAGE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of PLAYER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of STUDIO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of VIDEO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

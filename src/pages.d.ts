@@ -47,8 +47,9 @@ export interface PageParams {
   "/themes": {  };
   "/tokens": {  };
   "/transitions": {  };
+  "/video": {  };
   "/web": {  };
 }
 declare module "march/router" {
-  interface Register { routes: "/animation" | "/api" | "/bench" | "/big-data" | "/buttons" | "/charts" | "/data" | "/editors" | "/feedback" | "/flow" | "/forms" | "/home" | "/icons" | "/ide-live" | "/ide-shell" | "/ide" | "/language" | "/layout" | "/managers-a11y" | "/managers-data" | "/managers-env" | "/managers-ops" | "/managers" | "/messaging" | "/motion" | "/motion/lists" | "/motion/micro" | "/motion/morph" | "/motion/pages" | "/motion/scroll" | "/motion/svg" | "/navigation" | "/network" | "/overlay" | "/overlays" | "/player" | "/seo" | "/sites" | "/social" | "/speed" | "/start" | "/studio" | "/text-motion" | "/text" | "/themes" | "/tokens" | "/transitions" | "/web" }
+  interface Register { routes: "/animation" | "/api" | "/bench" | "/big-data" | "/buttons" | "/charts" | "/data" | "/editors" | "/feedback" | "/flow" | "/forms" | "/home" | "/icons" | "/ide-live" | "/ide-shell" | "/ide" | "/language" | "/layout" | "/managers-a11y" | "/managers-data" | "/managers-env" | "/managers-ops" | "/managers" | "/messaging" | "/motion" | "/motion/lists" | "/motion/micro" | "/motion/morph" | "/motion/pages" | "/motion/scroll" | "/motion/svg" | "/navigation" | "/network" | "/overlay" | "/overlays" | "/player" | "/seo" | "/sites" | "/social" | "/speed" | "/start" | "/studio" | "/text-motion" | "/text" | "/themes" | "/tokens" | "/transitions" | "/video" | "/web" }
 }

@@ -47,5 +47,6 @@ export default {
   "/themes": () => import("./pages/themes.tsx"),
   "/tokens": () => import("./pages/tokens.tsx"),
   "/transitions": () => import("./pages/transitions.tsx"),
+  "/video": () => import("./pages/video.tsx"),
   "/web": () => import("./pages/web.tsx"),
 };
