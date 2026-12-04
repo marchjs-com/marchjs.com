@@ -11279,5 +11279,13 @@
  "İç içe düzey (maxDepth)": "Глубина вложенности (maxDepth)",
  "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.": "Вложенные ответы, закреплённые, решённые обсуждения, сортировка и поле ввода с @упоминаниями.",
  "Şehirde müze turu": "Экскурсия по музею в городе",
- "⋯ menüsü (menu)": "Меню ⋯ (menu)"
+ "⋯ menüsü (menu)": "Меню ⋯ (menu)",
+ "Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.": "Кто здесь: цветные аватары, кольца статуса, пузырь набора и подписка.",
+ "Library": "Библиотека",
+ "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.": "При голосовании полосы растут до своей доли, проценты прокручиваются; множественный выбор и режим теста.",
+ "QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.": "QR-код появляется волной: модули с логотипом, точечные или круглые, читаются и в тёмной теме.",
+ "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.": "Качающийся колокольчик, прокручивающийся значок, группы по дням, стопки, смахивание и настройки уведомлений.",
+ "Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.": "Входящие с виртуальным списком, метками, массовыми действиями, смахиванием и панелью чата.",
+ "Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.": "Один комментарий: цвет автора, @упоминания, прокручивающиеся счётчики реакций, ответ и меню.",
+ "İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.": "Раздел комментариев с вложенными ответами, закреплением, «решено», сортировкой и полем ввода с @упоминаниями."
 }

@@ -11279,5 +11279,13 @@
  "İç içe düzey (maxDepth)": "Verschachtelungstiefe (maxDepth)",
  "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.": "Verschachtelte Antworten, angeheftete, gelöste Threads, Sortierung und ein Eingabefeld mit @Erwähnungen.",
  "Şehirde müze turu": "Museumstour in der Stadt",
- "⋯ menüsü (menu)": "⋯-Menü (menu)"
+ "⋯ menüsü (menu)": "⋯-Menü (menu)",
+ "Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.": "Wer ist hier: bunte Avatare, Statusringe, eine Tippblase und Folgen.",
+ "Library": "Bibliothek",
+ "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.": "Beim Abstimmen wachsen die Balken auf ihren Anteil, die Prozente rollen; Mehrfachauswahl und Quizmodus.",
+ "QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.": "Der QR-Code erscheint wie eine Welle: Module mit Logo, gepunktet oder rund, auch im dunklen Design lesbar.",
+ "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.": "Eine schwingende Glocke, ein rollendes Abzeichen, Tagesgruppen, Stapel, Wischen und Benachrichtigungseinstellungen.",
+ "Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.": "Ein Posteingang mit virtueller Liste, Labels, Sammelaktionen, Wischen und Chatbereich.",
+ "Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.": "Ein einzelner Kommentar: Autorenfarbe, @Erwähnungen, rollende Reaktionszahlen, Antworten und ein Menü.",
+ "İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.": "Ein Kommentarbereich mit verschachtelten Antworten, Anheften, Gelöst, Sortierung und einem Eingabefeld mit @Erwähnungen."
 }

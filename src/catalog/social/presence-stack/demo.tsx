@@ -35,7 +35,7 @@ export default function PresenceStackDemo(props: { values: Values }) {
     {() => {
       const v = props.values
       return <PresenceStack peers={() => $peers} max={v.max} size={v.size as "md"} layout={v.layout as "stack"} ring={v.ring} dot={v.dot} typing={v.typing}
-        following={() => $follow} onFollow={v.follow ? (p) => $follow = p?.id ?? null : undefined} motion={v.motion} />
+        following={() => $follow} onFollow={v.follow ? (p) => { $follow = p?.id ?? null } : undefined} motion={v.motion} />
     }}
     <span class="sc-strip-label">{() => ($follow ? `${$peers.find((p) => p.id === $follow)?.name ?? ""} takip ediliyor` : props.values.follow ? "Bir avatara basın: takip edin" : "")}</span>
   </div>

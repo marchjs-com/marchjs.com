@@ -11279,5 +11279,13 @@
  "İç içe düzey (maxDepth)": "ネストの深さ (maxDepth)",
  "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.": "ネストした返信、固定、解決済みスレッド、並べ替え、@メンション付きの入力欄。",
  "Şehirde müze turu": "街の美術館ツアー",
- "⋯ menüsü (menu)": "⋯メニュー (menu)"
+ "⋯ menüsü (menu)": "⋯メニュー (menu)",
+ "Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.": "ここにいるのは誰：カラフルなアバター、ステータスリング、入力中の吹き出し、フォロー。",
+ "Library": "ライブラリ",
+ "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.": "投票するとバーが割合まで伸び、パーセントが回転する。複数選択とテストモード。",
+ "QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.": "QRコードが波のように現れる：ロゴ入り、ドット、丸型のモジュールで、ダークテーマでも読み取れる。",
+ "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.": "揺れるベル、回転するバッジ、日ごとのグループ、スタック、スワイプ、通知設定。",
+ "Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.": "仮想リスト、ラベル、一括操作、スワイプ、チャットパネルを備えた受信トレイ。",
+ "Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.": "1件のコメント：投稿者の色、@メンション、回転するリアクション数、返信、メニュー。",
+ "İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.": "ネストした返信、固定、解決済み、並べ替え、@メンション付き入力欄を備えたコメントセクション。"
 }

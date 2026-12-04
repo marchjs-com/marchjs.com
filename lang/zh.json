@@ -11279,5 +11279,13 @@
  "İç içe düzey (maxDepth)": "嵌套层级 (maxDepth)",
  "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.": "嵌套回复、置顶、已解决的话题、排序，以及支持 @提及 的输入框。",
  "Şehirde müze turu": "城市博物馆之旅",
- "⋯ menüsü (menu)": "⋯ 菜单 (menu)"
+ "⋯ menüsü (menu)": "⋯ 菜单 (menu)",
+ "Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.": "谁在这里：彩色头像、状态环、输入气泡和关注。",
+ "Library": "资源库",
+ "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.": "投票后，进度条会增长到各自占比，百分比滚动变化；支持多选和测验模式。",
+ "QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.": "二维码如波纹般浮现：带标志、圆点或圆形的模块，在深色主题下同样清晰可读。",
+ "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.": "摇晃的铃铛、滚动的徽章、按天分组、堆叠、滑动和通知设置。",
+ "Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.": "带虚拟列表、标签、批量操作、滑动和聊天面板的收件箱。",
+ "Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.": "单条评论：作者颜色、@提及、滚动的回应数、回复和菜单。",
+ "İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.": "评论区，支持嵌套回复、置顶、已解决、排序，以及带 @提及 的输入框。"
 }

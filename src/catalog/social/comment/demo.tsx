@@ -25,7 +25,7 @@ export default function CommentDemo(props: { values: Values }) {
       const v = props.values
       return <Comment author={{ id: "ayse", name: "Ayşe Kaya", verified: v.verified, role: v.role ? "Yazar" : undefined }} time={new Date(Date.now() - 7 * 60_000)}
         body={v.body} edited={v.edited} mentions={["Mert", "Ece"]} reactions={() => $reactions} onReact={toggle}
-        onReply={v.reply ? () => $log = "Yanıtla'ya basıldı" : undefined} menu={v.menu ? [{ label: "Sabitle", onSelect: () => $log = "Sabitlendi" }, { label: "Bildir", onSelect: () => $log = "Bildirildi" }] : undefined}
+        onReply={v.reply ? () => { $log = "Yanıtla'ya basıldı" } : undefined} menu={v.menu ? [{ label: "Sabitle", onSelect: () => $log = "Sabitlendi" }, { label: "Bildir", onSelect: () => $log = "Bildirildi" }] : undefined}
         pending={v.state === "pending"} failed={v.state === "failed"} onRetry={() => $log = "Yeniden deneniyor"}
         size={v.size as "md"} avatar={v.avatar} highlight={() => $flash} motion={v.motion} />
     }}

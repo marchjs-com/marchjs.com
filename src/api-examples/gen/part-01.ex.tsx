@@ -34,14 +34,6 @@ import e29 from "./core/main--effect.x.tsx";
 import e30 from "./core/main--extend.x.tsx";
 import e31 from "./core/main--extensions.x.tsx";
 import e32 from "./core/main--generator.x.tsx";
-import e33 from "./core/main--get-owner.x.tsx";
-import e34 from "./core/main--h.x.tsx";
-import e35 from "./core/main--insert.x.tsx";
-import e36 from "./core/main--inside.x.tsx";
-import e37 from "./core/main--intercept.x.tsx";
-import e38 from "./core/main--is-reactive.x.tsx";
-import e39 from "./core/main--layers.x.tsx";
-import e40 from "./core/main--lazy-children.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march#Await": e0,
   "march#DEV": e1,
@@ -76,13 +68,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march#extend": e30,
   "march#extensions": e31,
   "march#generator": e32,
-  "march#getOwner": e33,
-  "march#h": e34,
-  "march#insert": e35,
-  "march#inside": e36,
-  "march#intercept": e37,
-  "march#isReactive": e38,
-  "march#layers": e39,
-  "march#lazyChildren": e40,
 };
 export default examples;

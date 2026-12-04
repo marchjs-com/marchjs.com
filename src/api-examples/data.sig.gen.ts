@@ -22,6 +22,7 @@ const sig: Record<string, Record<string, string>> = {
   "LevelMeter": "function LevelMeter(props: LevelMeterProps): Element",
   "ListRow": "function ListRow(props: ListRowProps): Element",
   "Odometer": "function Odometer(props: OdometerProps): Element",
+  "QrCode": "function QrCode(props: QrCodeProps): Element",
   "SplitFlap": "function SplitFlap(props: SplitFlapProps): Element",
   "StatTile": "function StatTile(props: StatTileProps): Element",
   "Stopwatch": "function Stopwatch(props: StopwatchProps): Element",

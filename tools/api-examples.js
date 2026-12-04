@@ -121,8 +121,8 @@ const GEN = `${DIR}/gen`;
 export const EX = ".ex.tsx";
 /** Suffix of a per-example module (statically imported by its part, so it never becomes a file of its own). */
 export const ONE = ".x.tsx";
-/** Source bytes per part (examples and the helpers they use; library code not counted): ~12–14 KB gzip once built (64 KB since 26 Nov 2026: the parts with chart and mask examples compiled past their budget at 86; 48 KB since 1 Dec 2026: at 64 two parts went past it on CI when the packer grouped the shared code another way, so a part keeps room whatever the grouping; 40 KB since 4 Dec 2026: the studio examples took two parts to 29 KB at 48). */
-export const PART_SOURCE = 40 * 1024;
+/** Source bytes per part (examples and the helpers they use; library code not counted): ~12–14 KB gzip once built (64 KB since 26 Nov 2026: the parts with chart and mask examples compiled past their budget at 86; 48 KB since 1 Dec 2026: at 64 two parts went past it on CI when the packer grouped the shared code another way, so a part keeps room whatever the grouping; 40 KB since 4 Dec 2026: the studio examples took two parts to 29 KB at 48; 32 KB since 4 Dec 2026: with the QrCode example the two parts of march/data's meters and dials (Odometer, LevelMeter, Stopwatch, Thermometer, SplitFlap) compiled to 30 KB at 40, their library code being most of it). */
+export const PART_SOURCE = 32 * 1024;
 /** File names for identifiers, distinct on case-insensitive file systems: kebab-case ("createRouter" → "create-router",
  *  "MOTION_DEFAULTS" → "motion_defaults"); names that differ only in case get "-" before each uppercase letter instead. */
 export function fileKeys(names) {

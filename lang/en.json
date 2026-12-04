@@ -11279,5 +11279,13 @@
  "İç içe düzey (maxDepth)": "Nesting depth (maxDepth)",
  "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.": "Nested replies, pinned ones, resolved threads, sorting and a composer with @mentions.",
  "Şehirde müze turu": "Museum tour in the city",
- "⋯ menüsü (menu)": "⋯ menu (menu)"
+ "⋯ menüsü (menu)": "⋯ menu (menu)",
+ "Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.": "Who's here: colorful avatars, status rings, a typing bubble and follow.",
+ "Library": "Library",
+ "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.": "On voting the bars grow to their share and the percentages roll; multiple choice and quiz mode.",
+ "QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.": "The QR code appears like a wave: logo, dotted or round modules, readable in the dark theme too.",
+ "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.": "A swinging bell, a rolling badge, day groups, stacks, swiping and notification settings.",
+ "Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.": "An inbox with a virtual list, labels, bulk actions, swiping and a chat pane.",
+ "Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.": "A single comment: author color, @mentions, rolling reaction counts, reply and a menu.",
+ "İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.": "A comment section with nested replies, pinning, resolved, sorting and a composer with @mentions."
 }

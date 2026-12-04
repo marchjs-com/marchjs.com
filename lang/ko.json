@@ -11279,5 +11279,13 @@
  "İç içe düzey (maxDepth)": "중첩 깊이 (maxDepth)",
  "İç içe yanıtlar, sabitlenenler, çözülen konular, sıralama ve @bahsetmeli yazma alanı.": "중첩 답글, 고정, 해결된 스레드, 정렬, @멘션 입력창.",
  "Şehirde müze turu": "도시 박물관 투어",
- "⋯ menüsü (menu)": "⋯ 메뉴 (menu)"
+ "⋯ menüsü (menu)": "⋯ 메뉴 (menu)",
+ "Kim burada: renkli avatarlar, durum halkaları, yazıyor balonu ve takip et.": "누가 여기 있나: 알록달록한 아바타, 상태 링, 입력 중 말풍선, 팔로우.",
+ "Library": "라이브러리",
+ "Oy verince çubuklar payına doğru büyür, yüzdeler yuvarlanır; çoklu seçim ve test modu.": "투표하면 막대가 비율만큼 늘어나고 퍼센트가 굴러가요. 복수 선택과 테스트 모드.",
+ "QR kodu dalga gibi belirir: logolu, noktalı ya da yuvarlak modüller, karanlık temada da okunur.": "QR 코드가 물결처럼 나타나요. 로고, 점, 둥근 모듈 모두 다크 테마에서도 읽혀요.",
+ "Sallanan zil, yuvarlanan rozet, gün grupları, yığınlar, kaydırma ve bildirim ayarları.": "흔들리는 종, 굴러가는 배지, 날짜별 그룹, 스택, 스와이프, 알림 설정.",
+ "Sanal liste, etiketler, toplu işlemler, kaydırma ve sohbet bölmesiyle gelen kutusu.": "가상 목록, 라벨, 일괄 작업, 스와이프, 채팅 패널을 갖춘 받은편지함.",
+ "Tek yorum: yazar rengi, @bahsetmeler, yuvarlanan tepki sayıları, yanıtla ve menü.": "댓글 하나: 작성자 색, @멘션, 굴러가는 반응 수, 답글, 메뉴.",
+ "İç içe yanıtlar, sabitleme, çözüldü, sıralama ve @bahsetmeli yazma alanıyla yorum bölümü.": "중첩 답글, 고정, 해결됨, 정렬, @멘션 입력창을 갖춘 댓글 섹션."
 }
