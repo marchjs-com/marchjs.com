@@ -9,6 +9,7 @@ export default {
   "/capture": () => import("./pages/capture.tsx"),
   "/charts": () => import("./pages/charts.tsx"),
   "/data": () => import("./pages/data.tsx"),
+  "/e": () => import("./pages/e.tsx"),
   "/editors": () => import("./pages/editors.tsx"),
   "/entry": () => import("./pages/entry.tsx"),
   "/feedback": () => import("./pages/feedback.tsx"),

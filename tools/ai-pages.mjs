@@ -2,14 +2,16 @@
 // The site's pages for AI agents: /llms.txt, /llms-full.txt and /docs/… (the rules, the guide, the guides, one page per
 // component and per module, as Markdown). March publishes them with each release (cdn.marchjs.com/<version>/ai/,
 // listed in ai/index.json, made by March's tools/ai-docs.mjs from its sources); here their links move to this site and
-// each component page gets a link to its live page (the API reference's `demo`, tools/api-data.mjs).
+// each component page gets a link to its live page (the API reference's `demo`, tools/api-data.mjs). The release's error
+// catalog (<version>/errors.json, March's errors/catalog.js) is published as e/errors.json: the page /e/<code> (the
+// link in every March error message, src/pages/e.tsx) reads it; its Markdown form is docs/errors.md.
 //   node tools/ai-pages.mjs [dist]           write them into dist/ (build.mjs runs it after the build)
 //   node tools/ai-pages.mjs --check [dist]   exit 1 when dist/ misses one of them or llms.txt links to a page it lacks
 //                                            (a release from before March published them: a warning, exit 0)
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE as ROOT, CDN, aiFile, aiFiles, marchVersion } from "./march.mjs";
+import { SITE as ROOT, CDN, aiFile, aiFiles, marchVersion, fetchText } from "./march.mjs";
 
 export const SITE = "https://marchjs.com";
 
@@ -24,6 +26,18 @@ function livePages() {
     for (const d of Object.values(JSON.parse(readFileSync(join(dir, f), "utf8")))) if (d.demo && !out.has(d.name)) out.set(d.name, d.demo);
   }
   return out;
+}
+
+/** The release's errors.json (cached like the AI pages), or null for a release from before March published it. */
+async function errorsJson(v) {
+  const at = join(ROOT, "node_modules", ".cache", "march-ai", v, "_errors.json");
+  if (!existsSync(at)) {
+    let text;
+    try { text = await fetchText(`${CDN}/${v}/errors.json`); } catch (e) { if (/: 40[34]$/.test(e.message)) return null; throw e; }
+    mkdirSync(dirname(at), { recursive: true });
+    writeFileSync(at, text);
+  }
+  return readFileSync(at, "utf8");
 }
 
 /** The files as the site serves them: site path → text. */
@@ -44,6 +58,8 @@ export async function generate() {
     if (name && live.has(name)) text = text.replace(/^(- Status: .*)$/m, `$1\n- Live page with editable examples: ${SITE}${live.get(name).split("#")[0]}`);
     out[sitePath(rel)] = text;
   }
+  const errors = await errorsJson(v);
+  if (errors) out["e/errors.json"] = errors;
   return out;
 }
 
