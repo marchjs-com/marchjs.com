@@ -323,6 +323,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Çok izli düzenleme zaman çizelgesi: klipleri sürükle, kes, kırp, yapıştır; her düzenleme tek geri alma adımı.`,
   // components/menu/ide.json
   t`Ok tuşları, Home/End, Esc; kısayollar platforma göre yazılır, action() onaylı silme ve bildirimi getirir.`,
+  // components/menu-bar/ide.json
+  t`Dosya, Düzen, Görünüm: menüler, istediğin kadar derin alt menüler, tek sekme durağı, ok tuşları, Alt + harf.`,
   // components/metronome/ide.json
   t`Ses saatinde tempo: düğme ve vurarak tempo, 2/4'ten aksak 9/8'e ölçüler, alt bölümler, sarkaç, hız antrenörü.`,
   // components/mixer/ide.json
@@ -375,6 +377,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Önceki, bugün, sonraki; istenirse okların arasında dönemin adı.`,
   // components/phone/ide.json
   t`Ülke seçimi ve biçimli numara.`,
+  // components/photo-editor/ide.json
+  t`Katmanlar, maskeler, seçimler, fırça motoru, dönüştürme, yazı, ayar katmanları, geçmiş; PSD ve dışa aktarma: tam bir fotoğraf düzenleyici.`,
   // components/piano-keys/ide.json
   t`Gerçek oranlı çalınabilir klavye: basılan yerden hız, glissando, bilgisayar tuşları, işaretli notalar.`,
   // components/picture/ide.json

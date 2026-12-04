@@ -310,6 +310,11 @@ const MASK_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
 // (march/image/ops/<name>), each read on its first import, so an ImageEditor or a samplePhotoUrl is never undefined
 const IMAGE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/photo", () => import("march/photo")],
+  // the layered photo editor (its own entry) and its document core, transforms and PSD reader / writer
+  ["march/photo-editor", () => import("march/photo-editor")],
+  ["march/image/doc", () => import("march/image/doc")],
+  ["march/image/doc/transform", () => import("march/image/doc/transform")],
+  ["march/image/psd", () => import("march/image/psd")],
   ["march/image", () => import("march/image")],
   ["march/image/looks", () => import("march/image/looks")],
   ["march/image/samples", () => import("march/image/samples")],
