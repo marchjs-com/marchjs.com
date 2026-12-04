@@ -53,6 +53,9 @@ export const PENDING = new Set([
   "march/editors", "march/editors/form", "march/editors/types",
   // the layered photo editor and its document core, transforms and PSD: its pages are in; the API examples come next
   "march/photo-editor", "march/image/doc", "march/image/doc/transform", "march/image/psd", "march/components/photo/photo-editor",
+  // professional video editing (the pro editor and its parts, each its own entry): its pages are in; the API examples come next
+  "march/components/video/pro-video-editor", "march/components/video/media-bins", "march/components/video/video-monitor",
+  "march/components/video/trim-monitor", "march/components/video/time-remap-editor",
   // the player family (components, engine, captions and their formats, AudioManager): its pages are in; the API
   // examples come next
   "march/player", "march/av", "march/av/palette", "march/av/pitch", "march/av/playback", "march/av/podcast",

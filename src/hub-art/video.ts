@@ -63,4 +63,20 @@ export const art: ArtSet = {
   // A search box over a grid of result cards sliding into place.
   "title-search": [["box", 10, 6, 130, 14, 7], ["ring", 20, 13, 3.5], ["ln", 28, 10.5, 30, { o: 0.6 }], ["fill", 10, 28, 40, 22, 4, { o: 0.3 }], ["fill", 55, 28, 40, 22, 4, { o: 0.3, mv: { x: -45 } }],
     ["fill", 100, 28, 40, 22, 4, { o: 0.3 }], ["fill", 10, 56, 40, 18, 4, { o: 0.2 }], ["fill", 55, 56, 40, 18, 4, { o: 0.2, mv: { y: -28 } }]],
+  // The pro editor: a source and a program monitor over a timeline with clips, a speed badge and a grade dot.
+  "pro-video-editor": [["box", 8, 6, 64, 36, 5], ["box", 78, 6, 64, 36, 5], ["shape", "M82 38l14-12 10 8 8-6 24 10z", { o: 0.16 }], ["fill", 12, 30, 20, 3, 1.5, { color: "orange" }],
+    ["fill", 8, 50, 50, 9, 3, { o: 0.35 }], ["fill", 60, 50, 40, 9, 3, { color: "blue", o: 0.5 }], ["fill", 102, 50, 40, 9, 3, { o: 0.35 }], ["dot", 96, 54.5, 2, { color: "pink" }],
+    ["fill", 8, 64, 92, 7, 3, { o: 0.2 }], ["fill", 80, 46, 1.5, 28, 1, { color: "orange", mv: { x: 18 } }]],
+  // Bins: a folder tree beside a grid of clip cards, one of them lifting off.
+  "media-bins": [["path", "M10 14h10l3 3h12v10H10z", { color: "orange" }], ["ln", 16, 34, 22, { o: 0.6 }], ["ln", 16, 44, 18, { o: 0.6 }], ["ln", 16, 54, 24, { o: 0.4 }],
+    ["fill", 52, 10, 26, 18, 3, { o: 0.35 }], ["fill", 82, 10, 26, 18, 3, { o: 0.35 }], ["fill", 112, 10, 26, 18, 3, { color: "blue", o: 0.5, mv: { y: -4 } }],
+    ["fill", 52, 36, 26, 18, 3, { o: 0.35 }], ["fill", 82, 36, 26, 18, 3, { o: 0.35 }], ["box", 112, 36, 26, 18, 3], ["ln", 52, 62, 86, { o: 0.4 }]],
+  // A monitor with in / out marks on its bar and the timecode above.
+  "video-monitor": frame([["ln", 16, 16, 40, { o: 0.7 }], ["fill", 44, 58, 3, 10, 1, { color: "orange" }], ["fill", 96, 58, 3, 10, 1, { color: "orange" }], ["fill", 46, 61, 50, 4, 2, { color: "orange", o: 0.3 }]]),
+  // Two frames side by side with the cut between them rolling.
+  "trim-monitor": [["box", 8, 10, 62, 40, 5], ["box", 80, 10, 62, 40, 5, { color: "blue" }], ["shape", "M12 46l16-12 10 8 8-5 20 9z", { o: 0.16 }],
+    ["fill", 74, 6, 2, 50, 1, { color: "orange", mv: { x: 4 } }], ["ln", 20, 58, 30, { o: 0.6 }], ["ln", 92, 58, 30, { o: 0.6 }], ["fill", 50, 66, 50, 8, 4, { o: 0.25 }]],
+  // A speed curve that dips into slow motion and comes back, a pill on the slow part.
+  "time-remap-editor": [["box", 8, 8, 134, 60, 6], ["path", "M12 26h34c10 0 10 24 20 24h18c10 0 10-24 20-24h34", { color: "orange" }], ["path", "M12 26h126", { o: 0.2 }],
+    ["fill", 64, 44, 24, 10, 5, { o: 0.3, mv: { y: -6 } }], ["dot", 46, 26, 3, { mv: { x: 4 } }], ["dot", 104, 26, 3]],
 };

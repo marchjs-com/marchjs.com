@@ -1,5 +1,6 @@
 // The topics of /video (one page each, /video/<slug>): streaming-style video players and browse screens on march/av and
-// the player family: the players (stream, theater, course, live), their streaming parts and the browse screens.
+// the player family: the players (stream, theater, course, live), their streaming parts and the browse screens; and
+// professional editing (march/video/pro on march/studio): the pro editor, its bins, monitors and speed panel.
 import type { Topic } from "./types.ts";
 
 export const TOPICS: readonly Topic[] = [
@@ -26,4 +27,9 @@ export const TOPICS: readonly Topic[] = [
   { slug: "title-detail", title: "Yapım ayrıntısı", name: "TitleDetail", desc: "Karttan büyüyüp ona dönen ayrıntı penceresi: fragman, bölümler, benzerleri, oyuncular.", group: "Göz atma" },
   { slug: "profile-picker", title: "Kim izliyor?", name: "ProfilePicker", desc: "Profil ekranı: renkli avatarlar, çocuk profili, PIN kilidi, profilleri yönet.", group: "Göz atma" },
   { slug: "title-search", title: "Yapım araması", name: "TitleSearch", desc: "Katalog araması: Türkçe katlamalı bulanık sıralama, tür çipleri, yerine kayan sonuç kartları.", group: "Göz atma" },
+  { slug: "pro-video-editor", title: "Profesyonel video düzenleyici", name: "ProVideoEditor", desc: "Klasörler, kaynak monitörü ve üç noktalı ekle / üzerine yaz, hız eğrileri, renk düzeltme ve kırpma monitörü; her düzenleme geri alınabilir.", group: "Profesyonel düzenleme" },
+  { slug: "media-bins", title: "Proje klasörleri", name: "MediaBins", desc: "Klasör ağacı, akıllı koleksiyonlar, yazım hatasını affeden arama, renk etiketleri, alt klipler ve zaman çizelgesine sürükleme.", group: "Profesyonel düzenleme" },
+  { slug: "video-monitor", title: "Kaynak ve program monitörü", name: "VideoMonitor", desc: "SMPTE zaman kodu, giriş / çıkış işaretleri, J-K-L ve shuttle, güvenli alan kılavuzları, ekle ve üzerine yaz.", group: "Profesyonel düzenleme" },
+  { slug: "trim-monitor", title: "Kırpma monitörü", name: "TrimMonitor", desc: "Kesmenin iki yanı yan yana: zaman kodu ve fark, ripple ve roll düğmeleri, [ ] \ tuşları.", group: "Profesyonel düzenleme" },
+  { slug: "time-remap-editor", title: "Hız ve zaman eşleme", name: "TimeRemapEditor", desc: "Hız grafiğinde sürüklenen bölümler, rampalar, mermi zamanı, kare dondurma, ters oynatma ve kare harmanlama.", group: "Profesyonel düzenleme" },
 ];
