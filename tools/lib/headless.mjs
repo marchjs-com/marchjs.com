@@ -79,16 +79,22 @@ export async function openHeadless({ base = null, serve = "static", prefix = "",
     "C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/microsoft-edge"].filter(Boolean);
   const exe = CANDIDATES.find((p) => existsSync(p));
   if (!exe) { console.error("✖ Edge/Chrome not found (set BROWSER_PATH)"); process.exit(2); }
-  const port = 9300 + Math.floor(Math.random() * 500);
-  const profile = mkdtempSync(join(tmpdir(), "march-audit-"));
-  const browser = spawn(exe, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions", "--hide-scrollbars", ...(process.env.CI ? ["--no-sandbox"] : []), ...(files ? ["--allow-file-access-from-files"] : []), ...args, "about:blank"], { stdio: "ignore" });
-  let target;
-  // the browser answers before its first page exists on a busy machine (CI): wait after every miss, not only when the
-  // port is still closed; then ask it for a page itself
-  const list = async () => { try { return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { return undefined; } };
-  for (let i = 0; i < 100 && !target; i++) { target = await list(); if (!target) await sleep(200); }
-  if (!target) { try { target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json(); } catch { /* reported below */ } }
-  if (!target?.webSocketDebuggerUrl) { browser.kill(); server?.close(); throw new Error(`headless: ${exe} opened no page on port ${port} within 20 s`); }
+  // A CI runner sometimes starts the browser but never gives it a page (or the random port is taken): try up to three
+  // browsers, each on a fresh port and profile, waiting up to 30 s for a page each time
+  let browser, target, port, profile;
+  for (let attempt = 1; attempt <= 3 && !target?.webSocketDebuggerUrl; attempt++) {
+    port = 9300 + Math.floor(Math.random() * 500);
+    profile = mkdtempSync(join(tmpdir(), "march-audit-"));
+    browser = spawn(exe, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run", "--disable-extensions", "--hide-scrollbars", ...(process.env.CI ? ["--no-sandbox"] : []), ...(files ? ["--allow-file-access-from-files"] : []), ...args, "about:blank"], { stdio: "ignore" });
+    target = undefined;
+    // the browser answers before its first page exists on a busy machine (CI): wait after every miss, not only when the
+    // port is still closed; then ask it for a page itself
+    const list = async () => { try { return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page"); } catch { return undefined; } };
+    for (let i = 0; i < 150 && !target; i++) { target = await list(); if (!target) await sleep(200); }
+    if (!target) { try { target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json(); } catch { /* next attempt */ } }
+    if (!target?.webSocketDebuggerUrl) { browser.kill(); if (attempt < 3) console.warn(`headless: no page on port ${port}, starting the browser again (${attempt}/3)`); }
+  }
+  if (!target?.webSocketDebuggerUrl) { server?.close(); throw new Error(`headless: ${exe} opened no page in three tries of 30 s`); }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0; const wait = new Map(); const errs = [];
