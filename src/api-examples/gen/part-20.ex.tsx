@@ -29,6 +29,7 @@ import e24 from "./motion-a/motion--keyframe-names.x.tsx";
 import e25 from "./motion-a/motion--keyframes.x.tsx";
 import e26 from "./motion-a/motion--keyframes-css.x.tsx";
 import e27 from "./motion-a/motion--magnet.x.tsx";
+import e28 from "./motion-b/motion--measure.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/motion#definePageTransition": e0,
   "march/motion#defineTransition": e1,
@@ -58,5 +59,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/motion#keyframes": e25,
   "march/motion#keyframesCss": e26,
   "march/motion#magnet": e27,
+  "march/motion#measure": e28,
 };
 export default examples;

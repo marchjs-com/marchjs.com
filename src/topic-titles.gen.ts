@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/motion","/animation","/charts","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -253,6 +253,18 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/video/video-monitor","Kaynak ve program monitörü"],
   ["/video/trim-monitor","Kırpma monitörü"],
   ["/video/time-remap-editor","Hız ve zaman eşleme"],
+  ["/media-tools/media-library","Medya kitaplığı"],
+  ["/media-tools/upload-queue","Yükleme kuyruğu"],
+  ["/media-tools/transfer-row","Aktarım satırı"],
+  ["/media-tools/safe-embed","Güvenli video gömme"],
+  ["/media-tools/share-outputs","Paylaşım boyutları"],
+  ["/media-tools/media-inspector","Medya denetçisi"],
+  ["/media-tools/codec-support","Kodek desteği"],
+  ["/media-tools/size-target","Boyuta sıkıştır"],
+  ["/media-tools/quality-compare","Kalite karşılaştırma"],
+  ["/media-tools/flash-report","Flaş güvenliği"],
+  ["/media-tools/offline-button","Çevrimdışı indir"],
+  ["/media-tools/download-queue","İndirilenler"],
   ["/motion/basics","Hareketin temelleri"],
   ["/motion/svg","SVG animasyonları"],
   ["/motion/morph","Morph"],

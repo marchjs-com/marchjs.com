@@ -29,6 +29,7 @@ import e24 from "./mock/errors--set-error-sink.x.tsx";
 import e25 from "./flow/flow--flow_node.x.tsx";
 import e26 from "./flow/flow--flow_schema.x.tsx";
 import e27 from "./flow/flow--flow-canvas.x.tsx";
+import e28 from "./flow/flow--flow-controls.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/data#mutation": e0,
   "march/data#normHeading": e1,
@@ -58,5 +59,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/flow#FLOW_NODE": e25,
   "march/flow#FLOW_SCHEMA": e26,
   "march/flow#FlowCanvas": e27,
+  "march/flow#FlowControls": e28,
 };
 export default examples;

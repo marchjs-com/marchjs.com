@@ -323,5 +323,17 @@
  "data/chord-chart": {"page":"/charts"},
  "data/candlestick-chart": {"page":"/charts"},
  "data/network-graph": {"page":"/charts"},
- "data/choropleth-map": {"page":"/charts"}
+ "data/choropleth-map": {"page":"/charts"},
+ "library/media-library": {"page":"/media-tools"},
+ "library/upload-queue": {"page":"/media-tools"},
+ "library/safe-embed": {"page":"/media-tools"},
+ "library/share-outputs": {"page":"/media-tools"},
+ "library/media-inspector": {"page":"/media-tools"},
+ "library/codec-support": {"page":"/media-tools"},
+ "library/size-target": {"page":"/media-tools"},
+ "library/quality-compare": {"page":"/media-tools"},
+ "library/flash-report": {"page":"/media-tools"},
+ "library/offline-button": {"page":"/media-tools"},
+ "library/download-queue": {"page":"/media-tools"},
+ "feedback/transfer-row": {"page":"/media-tools"}
 }

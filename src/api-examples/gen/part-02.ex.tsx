@@ -47,6 +47,7 @@ import e42 from "./platform/behaviors.drag--draggable.x.tsx";
 import e43 from "./platform/behaviors.drag--track.x.tsx";
 import e44 from "./platform/behaviors.dropzone--dropzone.x.tsx";
 import e45 from "./platform/behaviors.list-nav--list-nav.x.tsx";
+import e46 from "./platform/behaviors.list-nav--move-cursor.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march#locale": e0,
   "march#messages": e1,
@@ -94,5 +95,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/behaviors/drag#track": e43,
   "march/behaviors/dropzone#dropzone": e44,
   "march/behaviors/list-nav#listNav": e45,
+  "march/behaviors/list-nav#moveCursor": e46,
 };
 export default examples;

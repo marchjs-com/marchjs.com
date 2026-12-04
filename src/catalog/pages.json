@@ -322,5 +322,17 @@
  "video/video-monitor": "/video/video-monitor",
  "video/trim-monitor": "/video/trim-monitor",
  "video/time-remap-editor": "/video/time-remap-editor",
- "video/pro-video-editor": "/video/pro-video-editor"
+ "video/pro-video-editor": "/video/pro-video-editor",
+ "library/media-library": "/media-tools/media-library",
+ "library/upload-queue": "/media-tools/upload-queue",
+ "library/safe-embed": "/media-tools/safe-embed",
+ "library/share-outputs": "/media-tools/share-outputs",
+ "library/media-inspector": "/media-tools/media-inspector",
+ "library/codec-support": "/media-tools/codec-support",
+ "library/size-target": "/media-tools/size-target",
+ "library/quality-compare": "/media-tools/quality-compare",
+ "library/flash-report": "/media-tools/flash-report",
+ "library/offline-button": "/media-tools/offline-button",
+ "library/download-queue": "/media-tools/download-queue",
+ "feedback/transfer-row": "/media-tools/transfer-row"
 }

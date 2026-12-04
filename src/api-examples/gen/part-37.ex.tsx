@@ -37,7 +37,6 @@ import e32 from "./ui-f/ui--register-input.x.tsx";
 import e33 from "./ui-f/ui--register-pages.x.tsx";
 import e34 from "./ui-f/ui--register-themes.x.tsx";
 import e35 from "./ui-f/ui--remove-at.x.tsx";
-import e36 from "./ui-f/ui--rename-at.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/ui#isMac": e0,
   "march/ui#isSafeLink": e1,
@@ -75,6 +74,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march/ui#registerPages": e33,
   "march/ui#registerThemes": e34,
   "march/ui#removeAt": e35,
-  "march/ui#renameAt": e36,
 };
 export default examples;

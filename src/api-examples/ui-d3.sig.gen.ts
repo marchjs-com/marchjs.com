@@ -6,6 +6,7 @@ const sig: Record<string, Record<string, string>> = {
   "Toggle": "function Toggle(props: ToggleProps): unknown",
   "Toolbar": "function Toolbar(props: ToolbarProps): Element",
   "Tooltip": "function Tooltip(props: TooltipProps): unknown[]",
+  "TransferRow": "function TransferRow(props: TransferRowProps): Element",
   "TreeEditor": "function TreeEditor(props: TreeEditorProps): unknown",
   "TypingIndicator": "function TypingIndicator(props: TypingIndicatorProps): Element",
   "UpdateBanner": "function UpdateBanner(props: UpdateBannerProps = {}): () => unknown",

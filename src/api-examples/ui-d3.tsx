@@ -1,7 +1,7 @@
 // API examples of march/ui, Timeline … Wizard.
 // Layout and rules: tools/api-examples.js. Each `run` is a small live demo of its `code`.
 import { signal, computed, effect, untrack, onCleanup } from "march";
-import { Timeline, ToastHost, Toggle, Toolbar, Tooltip, Tree, TreeEditor, TypingIndicator, UpdateBanner, UrlInput, UserMenu, Widget, Wizard, Button, Badge, Divider, toast, widgetPoint, type ColorToken, type TreeNode, type TimelineItem } from "march/ui";
+import { Timeline, ToastHost, Toggle, Toolbar, Tooltip, TransferRow, Tree, TreeEditor, TypingIndicator, UpdateBanner, UrlInput, UserMenu, Widget, Wizard, Button, Badge, Divider, toast, widgetPoint, type ColorToken, type TreeNode, type TimelineItem } from "march/ui";
 import { schema } from "march/schema";
 import { examples } from "./types.ts";
 import { Out, Log, Row } from "./_kit.tsx";
@@ -69,6 +69,24 @@ toast("Kaydedildi", { kind: "success" })`,
           </Tooltip> }}
           <span class="m-muted">Üzerine gelin ya da Tab ile odaklayın</span>
         </Row>
+      },
+    },
+    TransferRow: {
+      code: `<TransferRow task={uploads().upload(file)} />
+<TransferRow direction="down" task={{ name: "ders.mp4", kind: "video", state: () => $state, progress: () => $p }}
+  onPause={pause} onResume={resume} onCancel={stop} />`,
+      play: { options: [{ key: "direction", label: "Yön", default: "up", options: [{ value: "up", label: "yükleme" }, { value: "down", label: "indirme" }] }, { key: "compact", label: "Sıkı", default: false }] },
+      run: (p: { values: { direction: string; compact: boolean } }) => {
+        // a transfer of our own: 8 MB at 1.6 MB/s, moved on a timer the buttons pause and resume
+        const total = 8_000_000, loaded = signal(0), state = signal<"uploading" | "paused" | "done" | "canceled">("uploading")
+        const timer = setInterval(() => { if (state.peek() !== "uploading") return; const n = Math.min(total, loaded.peek() + 160_000); loaded.set(n); if (n >= total) state.set("done") }, 100)
+        onCleanup(() => clearInterval(timer))
+        const task = { name: "tatil-albumu.zip", state, loaded, total, progress: () => loaded() / total, speed: () => (state() === "uploading" ? 1_600_000 : 0), eta: () => (total - loaded()) / 1_600_000,
+          pause: () => state.set("paused"), resume: () => state.set("uploading"), cancel: () => state.set("canceled") }
+        return <div class="sc-ex-stack">
+          {() => { const { direction, compact } = p.values; return <TransferRow task={task} direction={direction as "up"} variant={compact ? "compact" : "row"} /> }}
+          <Row><Button size="sm" variant="ghost" onClick={() => { loaded.set(0); state.set("uploading") }}>Baştan</Button><Out label="durum" value={state} /></Row>
+        </div>
       },
     },
     TreeEditor: {

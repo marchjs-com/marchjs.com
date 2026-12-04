@@ -2,7 +2,7 @@
 // Layout and rules: tools/api-examples.js. Each `run` is a small live demo of its `code`.
 import { signal, computed, effect, onCleanup, untrack } from "march";
 import {
-  Button, Textarea, key, parse, parseJson, resolveColor, theme, toast, typeOf, Form, colorTheme, pointer, renderFields, resolvedTheme, rgbToHsv, sample, sampleTrack, schemaAt, score, setTheme, todayIso, useForm, Kbd, Widget, accent, addDays, getAt, insertAfter, setAccent, setColorTheme, setThemeBase, shapesFor, shortcuts, sorter, targetVars, timelineCode, tokenize, tokenLines, typingText, updateAt, useFormContext, validateJson,
+  Button, Textarea, key, parse, parseJson, resolveColor, theme, toast, typeOf, Form, colorTheme, pointer, renderFields, resolvedTheme, rgbToHsv, sample, sampleTrack, schemaAt, score, setTheme, todayIso, useForm, Kbd, Widget, accent, addDays, getAt, insertAfter, setAccent, setColorTheme, setThemeBase, shapesFor, shortcuts, sorter, targetVars, timelineCode, tokenize, tokenLines, transferText, typingText, updateAt, useFormContext, validateJson,
 } from "march/ui";
 import { examples } from "./types.ts";
 import { Out, Log, Row } from "./_kit.tsx";
@@ -290,6 +290,19 @@ addDays(todayIso(), 7)     // bir hafta sonrası`,
         return <div class="sc-ex-stack">
           <Textarea value={src} rows={3} aria-label="Kaynak kod" />
           <pre class="sc-ex-ui-f-code">{() => tokenLines(src(), "ts").map((line, i) => <div><span class="m-muted">{`${i + 1}  `}</span>{line.length ? line.map(([k, t]) => <span class={k ? `m-tok-${k}` : ""}>{t}</span>) : " "}</div>)}</pre>
+        </div>
+      },
+    },
+    transferText: {
+      code: `transferText(undefined, 12e6, 40e6, 3.2e6, 9).join(" · ")   // "12 MB of 40 MB · 3.2 MB/s · 0:09 left" (dilde)
+transferText({ left: (t) => \`yaklaşık \${t}\` }, loaded, total, speed, eta)`,
+      run: () => {
+        const loaded = signal("12"), speed = signal("3.2")
+        const line = () => { const l = Number(loaded()), v = Number(speed()); return transferText(undefined, l * 1e6, 40e6, v * 1e6, v ? (40 - l) / v : 0).join(" · ") }
+        return <div class="sc-ex-stack">
+          <Pick sig={loaded} label="Aktarılan (MB)" options={[["0", "0"], ["12", "12"], ["39", "39"]]} />
+          <Pick sig={speed} label="Hız (MB/sn)" options={[["0", "duraklatıldı"], ["0.4", "0,4"], ["3.2", "3,2"]]} />
+          <Out label="satır" value={line} />
         </div>
       },
     },

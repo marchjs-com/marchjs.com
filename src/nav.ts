@@ -35,6 +35,7 @@ export const PAGES: PageInfo[] = [
   { path: "/player", title: "Oynatıcı ve altyazı" },
   { path: "/video", title: "Video deneyimleri" },
   { path: "/studio", title: "Stüdyo" },
+  { path: "/media-tools", title: "Medya kitaplığı ve araçları" },
   { path: "/managers", title: "Yöneticiler" },
   { path: "/web", title: "Web bileşenleri" },
   { path: "/sites", title: "Örnek uygulamalar" },

@@ -430,6 +430,34 @@ const VIDEO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/video/pro/ops", () => import("march/video/pro/ops")],
   ["march/video/pro/color/grade", () => import("march/video/pro/color/grade")],
 ];
+// the media library family (march/library, outside the ui barrel): its barrel, each component's own entry, and the
+// engines the examples import (the library and storage, embeds, share sizes, the media tools, uploads, offline)
+const LIBRARY_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/library", () => import("march/library")],
+  ["march/components/library/media-library", () => import("march/components/library/media-library")],
+  ["march/components/library/share-outputs", () => import("march/components/library/share-outputs")],
+  ["march/components/library/upload-queue", () => import("march/components/library/upload-queue")],
+  ["march/components/library/safe-embed", () => import("march/components/library/safe-embed")],
+  ["march/components/library/media-inspector", () => import("march/components/library/media-inspector")],
+  ["march/components/library/codec-support", () => import("march/components/library/codec-support")],
+  ["march/components/library/size-target", () => import("march/components/library/size-target")],
+  ["march/components/library/quality-compare", () => import("march/components/library/quality-compare")],
+  ["march/components/library/flash-report", () => import("march/components/library/flash-report")],
+  ["march/components/library/offline-button", () => import("march/components/library/offline-button")],
+  ["march/components/library/download-queue", () => import("march/components/library/download-queue")],
+  ["march/media-lib", () => import("march/media-lib")],
+  ["march/media-lib/storage", () => import("march/media-lib/storage")],
+  ["march/media-lib/embed", () => import("march/media-lib/embed")],
+  ["march/media-lib/share", () => import("march/media-lib/share")],
+  ["march/media-tools/codecs", () => import("march/media-tools/codecs")],
+  ["march/media-tools/compress", () => import("march/media-tools/compress")],
+  ["march/media-tools/quality", () => import("march/media-tools/quality")],
+  ["march/media-tools/flash", () => import("march/media-tools/flash")],
+  ["march/media-tools/stats", () => import("march/media-tools/stats")],
+  ["march/managers/upload", () => import("march/managers/upload")],
+  ["march/managers/offline", () => import("march/managers/offline")],
+  ["march/managers/offline/simulate", () => import("march/managers/offline/simulate")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -629,6 +657,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of PLAYER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of STUDIO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of VIDEO_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of LIBRARY_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

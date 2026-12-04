@@ -2,7 +2,7 @@
 // the Debugger beside it. The program below is written with the calls the instrumenter (march-app-ui, instrument.js)
 // writes in, so the stage needs no compiler: Start runs it, the breakpoint on line 4 stops in the loop, Continue goes
 // to the next round, the watch `sum * 2` follows.
-import { Debugger, createDebugSession, type DebugMeta, type DebuggerSection } from "march/components/composite/debugger";
+import { Debugger, createDebugSession, type DebugMeta, type DebuggerSectionId, type DebuggerPanel } from "march/components/composite/debugger";
 import { SourceEditor } from "march/components/composite/source-editor";
 import { star, sparkles } from "march/icons";
 
@@ -48,20 +48,25 @@ function run(): void {
 const session = createDebugSession({ persist: "sc.debugger.demo" })
 if (!session.breakpoints().length) session.setBreakpoint(FILE, 4)
 if (!session.watches().length) session.addWatch("sum * 2")
+// a section of the card's own (panels): the cart the program sums, its line count as the badge
+const CART = [{ name: "Kalem", price: 12, qty: 2 }, { name: "Defter", price: 30, qty: 1 }]
+const PANELS: DebuggerPanel[] = [{ id: "cart", title: "Sepet", count: () => CART.length,
+  body: () => <ul class="m-dbg-list">{CART.map((it) => <li class="m-dbg-row"><code class="m-dbg-name">{it.name}</code><span>{it.qty} × {it.price} ₺</span></li>)}</ul> }]
 const OWN = { title: "Böcek avı", resume: "Sürdür", over: "Atla", into: "Gir", out: "Çık", back: "Geri sar", stop: "Bitir", start: "Koş", restart: "Baştan koş", watch: "Gözlem", scope: "Değişkenler", stack: "Yığın", breakpoints: "Duraklar", output: "Günlük" }
 
-export default function DebuggerDemo(props: { values: { watch: boolean; scope: boolean; stack: boolean; breakpoints: boolean; output: boolean; timeline: boolean; options: boolean; depth: number; side: boolean; outputLines: number; ownLabels: boolean; ownIcons: boolean } }) {
+export default function DebuggerDemo(props: { values: { watch: boolean; scope: boolean; stack: boolean; breakpoints: boolean; output: boolean; timeline: boolean; options: boolean; depth: number; side: boolean; outputLines: number; ownLabels: boolean; ownIcons: boolean; ownPanel: boolean } }) {
   const v = props.values
-  const sections = (): DebuggerSection[] => [v.watch && "watch", v.scope && "scope", v.stack && "stack", v.breakpoints && "breakpoints", v.output && "output"].filter((k): k is DebuggerSection => !!k)
+  const sections = (): DebuggerSectionId[] => [v.ownPanel && "cart", v.watch && "watch", v.scope && "scope", v.stack && "stack", v.breakpoints && "breakpoints", v.output && "output"].filter((k): k is DebuggerSectionId => !!k)
   return <div class="sc-dbg-demo">
     <SourceEditor class="sc-dbg-code" value={SOURCE} language="js" readonly label="cart.js" height="22rem" options={{ minimap: false }}
       lineMarks={() => session.breakpoints().map((b) => ({ line: b.line, kind: !b.enabled ? "off" : b.log ? "log" : b.condition ? "conditional" : "breakpoint" }))}
       activeLine={() => session.litLine(FILE)} onGutter={(line: number) => session.toggleBreakpoint(FILE, line)} />
     {() => {
       const labels = v.ownLabels ? OWN : undefined, icons = v.ownIcons ? { start: sparkles, resume: star } : undefined, depth = v.depth
-      const layout = v.side ? undefined : (["watch", "scope", "breakpoints", "stack", "output"] as DebuggerSection[]), outputLines = v.outputLines
+      const layout = v.side ? undefined : (["watch", "scope", "breakpoints", "stack", "output"] as DebuggerSectionId[]), outputLines = v.outputLines
+      const panels = v.ownPanel ? PANELS : undefined
       return <Debugger class="sc-dbg-panel" session={session} sections={sections} timeline={() => v.timeline} options={() => v.options} depth={depth} layout={layout} outputLines={outputLines}
-        labels={labels} icons={icons} onStart={() => { session.begin([META]); run() }} />
+        labels={labels} icons={icons} panels={panels} onStart={() => { session.begin([META]); run() }} />
     }}
   </div>
 }

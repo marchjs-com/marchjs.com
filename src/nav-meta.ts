@@ -1,7 +1,7 @@
 // The menu manifest: page descriptions, groups and icons for the side menu and the home page (kept out of start-up:
 // the side menu loads it on first idle, test/boot-pages.test.js checks that no start-up piece imports it). A group is one of
 // MENU_GROUPS (below): İlk Adımlar, Temel, the component categories, Yöneticiler, Altyapı.
-import { activity, appWindow, film, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap } from "march/icons";
+import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap } from "march/icons";
 import { HOME_STATS } from "./home-stats.gen.ts";
 
 export interface PageMeta { desc: string; group?: string; icon: unknown; /** The day the page first appeared (YYYY-MM-DD), for a page that is not a
@@ -40,6 +40,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/overlay": { desc: "Video, resim, SVG, canvas, cam katmanları ve LED pano", group: "Medya", icon: layers },
   "/player": { desc: "Ses ve video oynatıcı, denetimler, şarkı sözleri, altyazı, döküm", group: "Medya", icon: music },
   "/video": { desc: "Dizi, film, ders ve canlı yayın oynatıcıları; girişi atla, sıradaki bölüm, vitrin, yapım kartları ve arama", group: "Medya", icon: video },
+  "/media-tools": { desc: "Ortak medya kitaplığı, yükleme ve çevrimdışı indirme, güvenli video gömme, paylaşım boyutları; medya denetçisi, kodek desteği, boyuta sıkıştırma, kalite karşılaştırma, flaş güvenliği", group: "Medya", icon: folder },
   "/studio": { desc: "Video ve ses düzenleme, mikser ve müzik araçları: zaman çizelgesi, video düzenleyici, efektler, synth, sıralayıcı, akort", group: "Medya", icon: film },
   "/social": { desc: "Gönderi, akış, hikâye, sohbet, profil, etkinlik", group: "Sosyal", icon: heart },
   "/managers": { desc: "Viewport, rıza (KVKK/GDPR) ve komut yöneticileri", group: "Yöneticiler", icon: cpu },

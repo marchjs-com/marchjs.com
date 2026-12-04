@@ -60,6 +60,8 @@ import e55 from "./mask/mask.presets--vkn-no.x.tsx";
 import e56 from "./mask/mask.presets--web-url.x.tsx";
 import e57 from "./mask/mask.validators--email.x.tsx";
 import e58 from "./mask/mask.validators--iban.x.tsx";
+import e59 from "./mask/mask.validators--iban-length.x.tsx";
+import e60 from "./mask/mask.validators--ipv4.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/managers/consent/ui#hideConsentBanner": e0,
   "march/managers/consent/ui#openConsentPreferences": e1,
@@ -120,5 +122,7 @@ const examples: Record<string, ApiExample<any>> = {
   "march/mask/presets#webUrl": e56,
   "march/mask/validators#email": e57,
   "march/mask/validators#iban": e58,
+  "march/mask/validators#ibanLength": e59,
+  "march/mask/validators#ipv4": e60,
 };
 export default examples;
