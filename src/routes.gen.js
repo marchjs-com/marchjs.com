@@ -24,6 +24,7 @@ export default {
   "/managers-env": () => import("./pages/managers-env.tsx"),
   "/managers-ops": () => import("./pages/managers-ops.tsx"),
   "/managers": () => import("./pages/managers.tsx"),
+  "/media-tools": () => import("./pages/media-tools.tsx"),
   "/messaging": () => import("./pages/messaging.tsx"),
   "/motion": () => import("./pages/motion.tsx"),
   "/motion/lists": () => import("./pages/motion/lists.tsx"),

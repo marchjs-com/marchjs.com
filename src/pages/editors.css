@@ -36,3 +36,9 @@
 .sc-dbg-code, .sc-dbg-panel { min-block-size: 0; overflow: auto; border-radius: var(--m-radius-3); }
 .sc-dbg-panel { border: var(--m-border-w, 1px) solid var(--m-border); }
 @media (max-width: 720px) { .sc-dbg-demo { grid-template-columns: 1fr; block-size: auto; } .sc-dbg-panel { block-size: 26rem; } }
+/* office cards: a small action row over the component, two editors side by side when they work together */
+.sc-office { display: grid; gap: var(--m-space-3); min-inline-size: 0; }
+.sc-office-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--m-space-2); }
+.sc-office-note { color: var(--m-text-2); font-size: var(--m-text-sm); }
+.sc-ss-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--m-space-4); min-inline-size: 0; }
+@media (max-width: 52rem) { .sc-ss-two { grid-template-columns: minmax(0, 1fr); } }

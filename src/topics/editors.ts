@@ -29,4 +29,8 @@ export const TOPICS: readonly Topic[] = [
   { slug: "zoom-pan", title: "Yakınlaştır ve kaydır", name: "ZoomPan", desc: "Fotoğrafı tekerlekle, parmakla ya da tuşlarla yakınlaştır ve kaydır; çift tıkla sığdır ↔ %100, 8× üstünde piksel ızgarası.", group: "Fotoğraf" },
   { slug: "easing", title: "Hareket eğrisi", name: "EasingCurveEditor", desc: "cubic-bezier tutamakları, hazır eğriler, canlı önizleme.", group: "Hareket" },
   { slug: "keyframes", title: "Zaman çizelgesi", name: "KeyframeTimeline", desc: "Anahtar kareler, sürükleyerek zamanlama, kare başına eğri.", group: "Hareket" },
+  { slug: "spreadsheet", title: "Hesap tablosu", name: "Spreadsheet", desc: "Formüller, biçimler, formül çubuğu, doldurma tutamacı, kopyala-yapıştır; march/collab ile birlikte düzenleme.", group: "Ofis" },
+  { slug: "block-notes", title: "Blok notlar", name: "BlockNotes", desc: "Bloklarla not sayfası: \"/\" komutları, Markdown kısayolları, sürükleyerek sıralama; birlikte yazma.", group: "Ofis" },
+  { slug: "diff-viewer", title: "Fark görüntüleyici", name: "DiffViewer", desc: "İki metin ya da JSON arasındaki fark: yan yana, kelime vurgusu, katlama, değişiklik değişiklik inceleme.", group: "Ofis" },
+  { slug: "merge-resolver", title: "Birleştirme çözücü", name: "MergeResolver", desc: "Üç yollu birleştirmenin çakışmaları: bizimki, onlarınki, ikisi ya da kendi metniniz.", group: "Ofis" },
 ];

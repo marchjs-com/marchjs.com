@@ -47,6 +47,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Sürüklenen ayırıcıyla iki katmanı karşılaştırır; basınca oraya atlar, klavyeyle ve imleci izleyerek de çalışır; yatay ya da dikey.`,
   // components/billboard/ide.json
   t`Göz atma ekranının büyük vitrini: Ken Burns kapak, sessiz fragman, özet, Oynat ve Daha fazla bilgi.`,
+  // components/block-notes/ide.json
+  t`Bloklarla not sayfası: "/" komutları, Markdown kısayolları, sürükleyerek sıralama; birlikte yazma.`,
   // components/bottom-nav/ide.json
   t`Mobil sekmeler, orta eylem.`,
   // components/bottom-right-controls/ide.json
@@ -173,6 +175,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Telefon, tablet ya da masaüstü penceresi, gerçek ekran boyu, dönme; fare 1–3 parmak: gerçek dokunma olayları, kıstırma, döndürme; kumandada salla, eğ, çevrimdışı, pil, klavye`,
   // components/dialog/ide.json
   t`Odak pencerenin içinde döner, Escape en üsttekini kapatır, kapanınca odak açan düğmeye döner.`,
+  // components/diff-viewer/ide.json
+  t`İki metin ya da JSON arasındaki fark: yan yana, kelime vurgusu, katlama, değişiklik değişiklik inceleme.`,
   // components/disclosure/ide.json
   t`Yerel details / summary üzerinde: klavye ve ekran okuyucu desteği hazır, açılıp kapanma animasyonlu.`,
   // components/dock-layout/ide.json
@@ -357,6 +361,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ok tuşları, Home/End, Esc; kısayollar platforma göre yazılır, action() onaylı silme ve bildirimi getirir.`,
   // components/menu-bar/ide.json
   t`Dosya, Düzen, Görünüm: menüler, istediğin kadar derin alt menüler, tek sekme durağı, ok tuşları, Alt + harf.`,
+  // components/merge-resolver/ide.json
+  t`Üç yollu birleştirmenin çakışmaları: bizimki, onlarınki, ikisi ya da kendi metniniz.`,
   // components/metronome/ide.json
   t`Ses saatinde tempo: düğme ve vurarak tempo, 2/4'ten aksak 9/8'e ölçüler, alt bölümler, sarkaç, hız antrenörü.`,
   // components/mixer/ide.json
@@ -569,6 +575,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yaprak tabela (split-flap): her hücre harf makarasını kanat kanat çevirir; kalkış panosu, Türkçe büyük harf, kendi makaranız.`,
   // components/splitter/ide.json
   t`Tutamacı sürükleyin ya da odaklayıp ← → (RTL'de aynalı), Home / End; Enter başlangıç payına döndürür.`,
+  // components/spreadsheet/ide.json
+  t`Formüller, biçimler, formül çubuğu, doldurma tutamacı, kopyala-yapıştır; march/collab ile birlikte düzenleme.`,
   // components/stack/ide.json
   t`Satır ya da sütun, boşluk belirteçleri (0–8), hizalama ve satır kaydırma; etiketli araç çubuğu ve ayraçlar.`,
   // components/stat/ide.json

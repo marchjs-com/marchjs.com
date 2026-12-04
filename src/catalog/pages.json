@@ -355,5 +355,9 @@
  "social/live-cursors": "/social/live-cursors",
  "social/notification-center": "/social/notification-center",
  "social/poll-card": "/social/poll-card",
- "social/presence-stack": "/social/presence-stack"
+ "social/presence-stack": "/social/presence-stack",
+ "office/spreadsheet": "/editors/spreadsheet",
+ "office/block-notes": "/editors/block-notes",
+ "office/diff-viewer": "/editors/diff-viewer",
+ "office/merge-resolver": "/editors/merge-resolver"
 }
