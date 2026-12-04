@@ -33,6 +33,9 @@ export const ROUTES = {
   "/ide": { load: LOADERS["/ide"], layouts: [SHELL, MARCH_IDE], title: "MarchIDE" },
   "/ide/*": { load: LOADERS["/ide"], layouts: [SHELL, MARCH_IDE], title: "MarchIDE" },
   ...Object.fromEntries(Object.keys(IDE_PAGES).map((p) => [p, { load: LOADERS["/ide"], layouts: [SHELL, MARCH_IDE] }])),
+  // error codes: /e lists them, /e/<code> explains one (the link in every March error message; pages/e.tsx)
+  "/e": { load: LOADERS["/e"], layouts: [SHELL], title: "Hata kodları" },
+  "/e/*": { load: LOADERS["/e"], layouts: [SHELL], title: "Hata kodları" },
   // API page: /api/<subpath>/<name> opens one export (the same page module)
   "/api/*": { load: LOADERS["/api"], layouts: [SHELL], title: "API", keep: true },
   // sections with one page per topic (topics.ts): the section's page module draws the overview and each topic

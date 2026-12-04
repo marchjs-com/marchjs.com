@@ -1,0 +1,29 @@
+/* /e and /e/<code>: March's error codes (src/pages/e.tsx). The list reuses the hub's head and groups (hub.css). */
+.sc-e-note { margin: 0; color: var(--m-muted); }
+.sc-e-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--m-space-2); margin: 0; padding: 0; list-style: none; }
+.sc-e-row { display: flex; align-items: center; gap: var(--m-space-3); min-inline-size: 0; padding: var(--m-space-2) var(--m-space-3);
+  border: var(--m-border-w, 1px) solid var(--m-border); border-radius: var(--m-radius-3); background: var(--m-surface); color: var(--m-text); text-decoration: none;
+  transition: border-color var(--m-dur) var(--m-ease), translate var(--m-dur) var(--m-ease-out); }
+.sc-e-row:hover { border-color: var(--m-accent); translate: 0 -1px; }
+.sc-e-row:focus-visible { outline: 2px solid var(--m-focus, var(--m-primary)); outline-offset: 2px; }
+.sc-e-title { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-e-code { font: 600 var(--m-text-sm) / 1.4 var(--m-font-mono); color: var(--m-accent-text, var(--m-primary)); }
+.sc-e-q { inline-size: min(22rem, 100%); }
+
+.sc-e-entry { display: flex; flex-direction: column; gap: var(--m-space-4); max-inline-size: 52rem; }
+.sc-e-back { align-self: flex-start; color: var(--m-muted); text-decoration: none; font-size: var(--m-text-sm); }
+.sc-e-back:hover { color: var(--m-text); }
+.sc-e-head { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.sc-e-head .sc-h1 { margin: 0; font-size: clamp(1.75rem, 3.4vw, 2.6rem); }
+.sc-e-head .sc-e-code { font-size: inherit; }
+.sc-e-tags { display: flex; flex-wrap: wrap; gap: var(--m-space-2); }
+.sc-e-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--m-space-2) var(--m-space-4); margin: 0; }
+.sc-e-facts dt { font-weight: 700; color: var(--m-muted); }
+.sc-e-facts dd { margin: 0; line-height: 1.55; }
+.sc-e-fix { font-weight: 600; }
+.sc-e-code-block { display: flex; flex-direction: column; gap: var(--m-space-2); }
+.sc-e-code-block h2 { margin: 0; font-size: var(--m-text-sm); }
+.sc-e-bad h2 { color: var(--m-danger-text, var(--m-danger)); }
+.sc-e-good h2 { color: var(--m-success-text, var(--m-success)); }
+.sc-e-cli { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-2); margin: 0; color: var(--m-muted); }
+@media (max-width: 40rem) { .sc-e-facts { grid-template-columns: minmax(0, 1fr); } .sc-e-facts dd { margin-block-end: var(--m-space-2); } }
