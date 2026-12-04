@@ -382,5 +382,14 @@
  "app/ghost-text": {"page":"/app"},
  "app/action-approval": {"page":"/app"},
  "app/accessibility-panel": {"page":"/app"},
- "app/unit-picker": {"page":"/app"}
+ "app/unit-picker": {"page":"/app"},
+ "entry/tag-input": {"page":"/entry"},
+ "entry/mention-input": {"page":"/entry"},
+ "entry/emoji-picker": {"page":"/entry"},
+ "entry/calc-input": {"page":"/entry"},
+ "entry/palette-builder": {"page":"/entry"},
+ "entry/bulk-edit-table": {"page":"/entry"},
+ "touch/swipe-actions": {"page":"/touch"},
+ "touch/one-handed": {"page":"/touch"},
+ "touch/gesture-hint": {"page":"/touch"}
 }

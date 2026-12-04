@@ -1,7 +1,7 @@
 // The menu manifest: page descriptions, groups and icons for the side menu and the home page (kept out of start-up:
 // the side menu loads it on first idle, test/boot-pages.test.js checks that no start-up piece imports it). A group is one of
 // MENU_GROUPS (below): İlk Adımlar, Temel, the component categories, Yöneticiler, Altyapı.
-import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap, radio, mapPin, clock, bot } from "march/icons";
+import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap, radio, mapPin, clock, bot, tag, phone } from "march/icons";
 import { HOME_STATS } from "./home-stats.gen.ts";
 
 export interface PageMeta { desc: string; group?: string; icon: unknown; /** The day the page first appeared (YYYY-MM-DD), for a page that is not a
@@ -15,6 +15,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/buttons": { desc: "Button, menü, çip, kopyala, geri al", group: "Eylemler", icon: zap },
   "/text": { desc: "Klavye tuşu, katlanan metin, bölüm etiketi, ipucu", group: "Tipografi", icon: edit },
   "/forms": { desc: "Alanlar, seçiciler, doğrulama, sihirbaz", group: "Formlar", icon: edit },
+  "/entry": { desc: "Etiket, @ bahsetme, emoji, hesap makineli sayı, renk paleti, toplu düzenleme tablosu", group: "Formlar", icon: tag },
   "/editors": { desc: "Zengin metin, Markdown, JSON, renk, eğri, zaman çizelgesi, kırpma", group: "Formlar", icon: edit },
   "/data": { desc: "10.000 satırlık tablo, ağaç, pano, adımlar", group: "Veri gösterimi", icon: layers },
   "/big-data": { desc: "DataGrid, TreeView, takvim, Gantt, dosya yöneticisi", group: "Veri gösterimi", icon: grid },
@@ -40,6 +41,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/network": { desc: "İstek politikaları, middleware, mock, WebSocket, hata kuralları", group: "Altyapı", icon: server },
   "/layout": { desc: "Grid: taşmasız sütunlar, fill ve balance", group: "Yerleşim", icon: grid },
   "/navigation": { desc: "NavSidebar: arama, son kullanılanlar, kategoriler", group: "Gezinme", icon: menu },
+  "/touch": { desc: "Kaydırınca eylemler, tek el kipi, hareket ipucu, dokunsal geri bildirim", group: "Gezinme", icon: phone },
   "/overlay": { desc: "Video, resim, SVG, canvas, cam katmanları ve LED pano", group: "Medya", icon: layers },
   "/player": { desc: "Ses ve video oynatıcı, denetimler, şarkı sözleri, altyazı, döküm", group: "Medya", icon: music },
   "/video": { desc: "Dizi, film, ders ve canlı yayın oynatıcıları; girişi atla, sıradaki bölüm, vitrin, yapım kartları ve arama", group: "Medya", icon: video },

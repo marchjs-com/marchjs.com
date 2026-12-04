@@ -89,7 +89,7 @@ const SHOWCASE_PARTS = argued({
   "src/playground/layouts/component.tsx": [110, MARCH_IDE],
   "src/playground/march-ide.tsx": [75, MARCH_IDE],
   "src/router-demo/_layout.tsx": [75, ROUTER_DEMO],
-  "src/sections.gen.ts": [30, SECTIONS],
+  "src/sections.gen.ts": [31, `${SECTIONS} (30.2 KB measured 4 Dec 2026 with the entry and touch pages)`],
   "src/shell-menu.tsx": [30, MENU],
   "src/nav-pages.ts": [33, NAV_PAGES],
   "src/web/product.tsx": [30, SAMPLE],

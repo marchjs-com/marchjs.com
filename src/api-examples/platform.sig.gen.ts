@@ -40,6 +40,14 @@ const sig: Record<string, Record<string, string>> = {
  "march/behaviors/dismiss": {
   "dismiss": "function dismiss(el: Element | (() => Element | null | undefined) | null | undefined, o: DismissOptions): () => void"
  },
+ "march/behaviors/haptic": {
+  "HAPTIC_PATTERNS": "const HAPTIC_PATTERNS: Readonly<Record<HapticKind, number | readonly number[]>>",
+  "haptic": "function haptic(kind?: HapticKind): boolean",
+  "hapticOf": "const hapticOf = (prop: boolean | HapticKind | undefined, fallback: HapticKind): HapticKind | null =>",
+  "hapticsEnabled": "function hapticsEnabled(): boolean",
+  "setHapticDriver": "function setHapticDriver(fn: HapticDriver | null): void",
+  "setHaptics": "function setHaptics(on: boolean): void"
+ },
  "march/theme": {
   "COLOR_TOKENS": "const COLOR_TOKENS",
   "DEFAULT_THEME": "const DEFAULT_THEME",
@@ -102,7 +110,7 @@ const sig: Record<string, Record<string, string>> = {
   "create": "function create(cfg: UndoConfig, pub: (type: string, detail?: unknown) => void = () => {}): UndoStack"
  },
  "march/managers/accessibility/ui": {
-  "AccessibilitySettings": "function AccessibilitySettings(): unknown",
+  "AccessibilitySettings": "function AccessibilitySettings(props: Omit<AccessibilityPanelProps, \"view\"> = {}): unknown",
   "openAccessibilityPanel": "function openAccessibilityPanel(): Promise<unknown>"
  },
  "march/managers/shortcut-hint": {

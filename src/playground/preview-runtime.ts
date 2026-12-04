@@ -527,6 +527,23 @@ const APP_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/components/app/update-prompt", () => import("march/components/app/update-prompt")],
   ["march/components/app/usage-meter", () => import("march/components/app/usage-meter")],
 ];
+// the entry and touch family (march/entry: tags, mentions, emoji, the calculator field, palettes; BulkEditTable on
+// DataGrid; march/touch: swipe actions, one-handed mode, gesture hints; the haptic behavior) and each component's own
+// entry: outside the ui barrel, read on their first import
+const ENTRY_TOUCH_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/entry", () => import("march/entry")],
+  ["march/touch", () => import("march/touch")],
+  ["march/behaviors/haptic", () => import("march/behaviors/haptic")],
+  ["march/components/entry/tag-input", () => import("march/components/entry/tag-input")],
+  ["march/components/entry/mention-input", () => import("march/components/entry/mention-input")],
+  ["march/components/entry/emoji-picker", () => import("march/components/entry/emoji-picker")],
+  ["march/components/entry/calc-input", () => import("march/components/entry/calc-input")],
+  ["march/components/entry/palette-builder", () => import("march/components/entry/palette-builder")],
+  ["march/components/entry/bulk-edit-table", () => import("march/components/entry/bulk-edit-table")],
+  ["march/components/touch/swipe-actions", () => import("march/components/touch/swipe-actions")],
+  ["march/components/touch/one-handed", () => import("march/components/touch/one-handed")],
+  ["march/components/touch/gesture-hint", () => import("march/components/touch/gesture-hint")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -731,6 +748,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of CAPTURE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of LOCATION_TIME_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of APP_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of ENTRY_TOUCH_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

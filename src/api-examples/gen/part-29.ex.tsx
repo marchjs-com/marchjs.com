@@ -26,6 +26,7 @@ import e21 from "./text/motion.text--parse-number.x.tsx";
 import e22 from "./text/motion.text--perspective.x.tsx";
 import e23 from "./text/motion.text--pixelate.x.tsx";
 import e24 from "./text/motion.text--pop.x.tsx";
+import e25 from "./text/motion.text--pulse.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/motion/text#explode": e0,
   "march/motion/text#fade": e1,
@@ -52,5 +53,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/motion/text#perspective": e22,
   "march/motion/text#pixelate": e23,
   "march/motion/text#pop": e24,
+  "march/motion/text#pulse": e25,
 };
 export default examples;

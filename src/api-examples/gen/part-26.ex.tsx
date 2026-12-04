@@ -25,6 +25,7 @@ import e20 from "./motion-b/motion--next-frame.x.tsx";
 import e21 from "./motion-b/motion--normalize.x.tsx";
 import e22 from "./motion-b/motion--on-frame.x.tsx";
 import e23 from "./motion-b/motion--page-transitions.x.tsx";
+import e24 from "./motion-b/motion--parallax.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/motion#hoverParallax": e0,
   "march/motion#inView": e1,
@@ -50,5 +51,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/motion#normalize": e21,
   "march/motion#onFrame": e22,
   "march/motion#pageTransitions": e23,
+  "march/motion#parallax": e24,
 };
 export default examples;
