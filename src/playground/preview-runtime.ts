@@ -457,6 +457,7 @@ const LIBRARY_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/managers/upload", () => import("march/managers/upload")],
   ["march/managers/offline", () => import("march/managers/offline")],
   ["march/managers/offline/simulate", () => import("march/managers/offline/simulate")],
+];
 // the capture components (march/capture: camera, screen recording, broadcast studio) with their engine entries and
 // each component's own entry: outside the ui barrel, read on their first import
 const CAPTURE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [

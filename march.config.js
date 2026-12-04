@@ -1,7 +1,7 @@
 // marchjs.com: `node build.mjs` (static, relative paths → dist/). March runs from cdn.marchjs.com, like on any site made
 // with it: the release build.mjs picked (the newest, MARCH_VERSION), its version folder (immutable, one release per
 // page). node_modules/march is only the build's tools (CLI, compiler, prerender) and its types.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 // every page of the menu (nav.ts), also the ones under a wildcard route (/motion/svg…): each gets its own index.html
 const NAV_PATHS = [...readFileSync(new URL("./src/nav.ts", import.meta.url), "utf8").matchAll(/path: "([^"]+)"/g)].map((m) => m[1]);
@@ -43,6 +43,10 @@ const SAMPLE = "a sample website (a whole page made of real components): loaded 
 const HOME = "a lower section of the start page with live demos: loaded as it comes near the viewport";
 const MARCH_IDE = "MarchIDE's component workspace (editor, preview, panels): loaded on a MarchIDE page only";
 const MENU = "the side menu with every page's manifest and search: loaded when idle after the first paint";
+// Each section's topic table (src/topics/<section>.ts) stays a file of its own: the workbench's Parçalar tab loads only
+// the sections its cards belong to (wb-topics.ts); folded into one file they were 28 KB (4 Dec 2026)
+const TOPIC_TABLES = Object.fromEntries(readdirSync(new URL("./src/topics/", import.meta.url)).filter((f) => f.endsWith(".ts") && f !== "types.ts")
+  .map((f) => [`src/topics/${f}`, "one section's topic table: loaded by its section page and by the Parçalar tab of a card in that section"]));
 const NAV_PAGES = "every page's menu metadata (section descriptions, each topic's one sentence and March name: topics.ts) for the side menu and the home page, loaded with the menu; it grows by one line per topic (26.9 KB with the capture pages, 4 Dec 2026)";
 const LATE = "command palette, toasts, commands: loaded when idle after the first paint";
 const SECTIONS = "Ctrl+K's index of every demo section: loaded when idle";
@@ -171,6 +175,7 @@ export default {
   // 5 (26 Nov 2026): with the chart pages' 16 more lazy demos the third build still left groups past their budget; two more
   // passes let the planner split and re-check them.
   chunks: { minSize: 10 * 1024, fail: false, maxBuilds: 5, commonRoom: 6 * 1024, allow: {
+    ...TOPIC_TABLES,
     ...CHART_DEMOS,
     "src/nav-pages.ts": "the menu's page metadata with every topic list (topics.ts): the side menu (shell-menu.tsx) awaits it, so the topic chunks, hosts of any small shared code, stay out of the menu's file",
     // lazy catalog modules of components with their own entry (no demo group): folded, they rode in the menu's and

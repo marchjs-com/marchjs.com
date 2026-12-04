@@ -11157,5 +11157,6 @@
  "Video ya da tuval animasyonunu nöbet riski taşıyan yanıp sönmelere karşı denetler (WCAG 2.3.1): risk şeridi, saniyedeki en yüksek yanıp sönme, canlı gösterge ve riskli klipten önce uyarı (yine de oynat / güvenli sürüm).": "동영상이나 캔버스 애니메이션에서 발작 위험이 있는 깜박임을 검사합니다 (WCAG 2.3.1): 위험 띠, 초당 최대 깜박임, 실시간 게이지, 위험한 클립 앞의 경고 (그래도 재생 / 안전한 버전).",
  "Yükleme kuyruğu: özet, toplu düğmeler ve dosya başına bir satır; liste, sıkı ya da köşede halkaya katlanan tepsi.": "업로드 대기열: 요약, 일괄 버튼, 파일별 한 행. 목록, 촘촘한 목록, 또는 모서리에서 링으로 접히는 트레이로 표시합니다.",
  "Çevrimdışı kitaplık: süren indirmeler, cihazdaki medya, sıralama, kota çubuğu ve kalıcı depolama.": "오프라인 라이브러리: 진행 중인 다운로드, 기기에 있는 미디어, 정렬, 용량 막대, 영구 저장소.",
- "Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; \"aynı kalite, %40 daha küçük\" önerisi.": "원본과 복사본을 비교합니다: PSNR / SSIM, 오디오는 SNR, 판정 라벨과 움직이는 게이지. 분할, 나란히, 히트맵, 깜박임 보기와 “같은 화질, 40% 더 작게” 제안."
+ "Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; \"aynı kalite, %40 daha küçük\" önerisi.": "원본과 복사본을 비교합니다: PSNR / SSIM, 오디오는 SNR, 판정 라벨과 움직이는 게이지. 분할, 나란히, 히트맵, 깜박임 보기와 “같은 화질, 40% 더 작게” 제안.",
+ "Library": "라이브러리"
 }

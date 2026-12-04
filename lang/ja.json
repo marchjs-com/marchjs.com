@@ -11157,5 +11157,6 @@
  "Video ya da tuval animasyonunu nöbet riski taşıyan yanıp sönmelere karşı denetler (WCAG 2.3.1): risk şeridi, saniyedeki en yüksek yanıp sönme, canlı gösterge ve riskli klipten önce uyarı (yine de oynat / güvenli sürüm).": "動画やキャンバスのアニメーションに、発作の危険がある点滅がないか検査します (WCAG 2.3.1)：リスクの帯、毎秒の最大点滅回数、ライブゲージ、危険なクリップの前の警告（それでも再生 / 安全なバージョン）。",
  "Yükleme kuyruğu: özet, toplu düğmeler ve dosya başına bir satır; liste, sıkı ya da köşede halkaya katlanan tepsi.": "アップロードキュー：概要、一括ボタン、ファイルごとに 1 行。リスト、コンパクト、または隅でリングに折りたたまれるトレイとして表示します。",
  "Çevrimdışı kitaplık: süren indirmeler, cihazdaki medya, sıralama, kota çubuğu ve kalıcı depolama.": "オフラインライブラリ：進行中のダウンロード、端末内のメディア、並べ替え、容量バー、永続ストレージ。",
- "Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; \"aynı kalite, %40 daha küçük\" önerisi.": "元のファイルとコピーを比較します：PSNR / SSIM、音声は SNR、判定ラベルとスライドするゲージ。分割、並べて表示、ヒートマップ、フリッカーのビュー、そして「同じ画質で 40% 小さく」という提案。"
+ "Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; \"aynı kalite, %40 daha küçük\" önerisi.": "元のファイルとコピーを比較します：PSNR / SSIM、音声は SNR、判定ラベルとスライドするゲージ。分割、並べて表示、ヒートマップ、フリッカーのビュー、そして「同じ画質で 40% 小さく」という提案。",
+ "Library": "ライブラリ"
 }

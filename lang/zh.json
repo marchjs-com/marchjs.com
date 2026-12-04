@@ -11157,5 +11157,6 @@
  "Video ya da tuval animasyonunu nöbet riski taşıyan yanıp sönmelere karşı denetler (WCAG 2.3.1): risk şeridi, saniyedeki en yüksek yanıp sönme, canlı gösterge ve riskli klipten önce uyarı (yine de oynat / güvenli sürüm).": "检查视频或画布动画中是否有可能诱发癫痫的闪烁 (WCAG 2.3.1)：风险条、每秒最大闪烁次数、实时仪表，以及在有风险的片段前发出警告（仍然播放 / 安全版本）。",
  "Yükleme kuyruğu: özet, toplu düğmeler ve dosya başına bir satır; liste, sıkı ya da köşede halkaya katlanan tepsi.": "上传队列：摘要、批量按钮，每个文件一行；可显示为列表、紧凑列表，或在角落折叠成圆环的托盘。",
  "Çevrimdışı kitaplık: süren indirmeler, cihazdaki medya, sıralama, kota çubuğu ve kalıcı depolama.": "离线媒体库：进行中的下载、设备上的媒体、排序、配额条和持久存储。",
- "Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; \"aynı kalite, %40 daha küçük\" önerisi.": "对比原件与副本：PSNR / SSIM，音频用 SNR，判定标签和滑动仪表；分屏、并排、热力图和闪烁视图；以及“同样画质，小 40%”的建议。"
+ "Özgün ile kopyayı karşılaştırır: PSNR / SSIM ya da ses için SNR, karar etiketi ve kayan gösterge; bölünmüş, yan yana, ısı haritası ve titreşim görünümleri; \"aynı kalite, %40 daha küçük\" önerisi.": "对比原件与副本：PSNR / SSIM，音频用 SNR，判定标签和滑动仪表；分屏、并排、热力图和闪烁视图；以及“同样画质，小 40%”的建议。",
+ "Library": "媒体库"
 }
