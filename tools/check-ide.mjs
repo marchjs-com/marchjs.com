@@ -51,7 +51,11 @@ for (const name of pages) {
       // the Tests panel's summary (tests-panel.tsx): "4 geçti 4 test · 202 ms", or "1 kaldı 4 test · …"
       for (let k = 0; k < 45 && !tests; k++) { tests = /\d+ (geçti|kaldı) \d+ test · \d+ ms/.exec(await text())?.[0] ?? ""; if (!tests) await sleep(1000); }
       if (!tests) why.push("tests did not run");
-      else if (/kaldı/.test(tests)) why.push(`tests: ${tests}`);
+      else if (/kaldı/.test(tests)) {
+        // which test failed and why (the Tests panel's red rows), so a CI log says what to fix
+        const bad = ((await b.ev(`[...document.querySelectorAll(".sc-tests-list li.is-bad")].map((li) => li.innerText)`)) ?? []).map((x) => x.replace(/\s+/g, " ").trim()).join(" | ");
+        why.push(`tests: ${tests}${bad ? ` — ${bad.slice(0, 400)}` : ""}`);
+      }
     }
     await sleep(2500);
     const probs = await b.ev(`(() => { const t = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim().startsWith("Problemler")); if (!t) return ""; t.click(); return t.textContent.trim() })()`);
