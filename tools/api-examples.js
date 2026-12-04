@@ -79,6 +79,8 @@ export const PENDING = new Set([
   "march/location", "march/time",
   // the app family (offline, errors, updates, quotas; the AI assistant chat, prompts and approvals; the accessibility panel, unit pickers): its pages are in; the API examples come next
   "march/app",
+  // the accessibility manager's new preferences (COLOR_FILTERS, READABLE_FONT) and the panel (AccessibilityPanel, accessibilityIcon): their examples come next
+  "march/managers/accessibility", "march/managers/accessibility/ui",
   // the capture family (camera, screen recording, broadcast studio) and its engine: its pages are in; the API examples come next
   "march/capture", "march/capture/core", "march/capture/record", "march/capture/compose", "march/capture/peer", "march/capture/demo", "march/capture/filters",
   "march/studio", "march/vfx", "march/vfx/analysis", "march/vfx/demo", "march/vfx/stabilize", "march/vfx/time", "march/vfx/visualizer",

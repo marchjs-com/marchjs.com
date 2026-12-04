@@ -2,6 +2,7 @@
 export default {
   "/animation": () => import("./pages/animation.tsx"),
   "/api": () => import("./pages/api.tsx"),
+  "/app": () => import("./pages/app.tsx"),
   "/bench": () => import("./pages/bench.tsx"),
   "/big-data": () => import("./pages/big-data.tsx"),
   "/buttons": () => import("./pages/buttons.tsx"),
@@ -19,6 +20,7 @@ export default {
   "/ide": () => import("./pages/ide.tsx"),
   "/language": () => import("./pages/language.tsx"),
   "/layout": () => import("./pages/layout.tsx"),
+  "/location": () => import("./pages/location.tsx"),
   "/managers-a11y": () => import("./pages/managers-a11y.tsx"),
   "/managers-data": () => import("./pages/managers-data.tsx"),
   "/managers-env": () => import("./pages/managers-env.tsx"),
@@ -47,6 +49,7 @@ export default {
   "/text-motion": () => import("./pages/text-motion.tsx"),
   "/text": () => import("./pages/text.tsx"),
   "/themes": () => import("./pages/themes.tsx"),
+  "/time": () => import("./pages/time.tsx"),
   "/tokens": () => import("./pages/tokens.tsx"),
   "/transitions": () => import("./pages/transitions.tsx"),
   "/video": () => import("./pages/video.tsx"),
