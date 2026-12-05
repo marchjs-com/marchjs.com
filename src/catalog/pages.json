@@ -390,5 +390,16 @@
  "entry/bulk-edit-table": "/entry/bulk-edit-table",
  "touch/swipe-actions": "/touch/swipe-actions",
  "touch/one-handed": "/touch/one-handed",
- "touch/gesture-hint": "/touch/gesture-hint"
+ "touch/gesture-hint": "/touch/gesture-hint",
+ "text/kinetic-text": "/reading/kinetic-text",
+ "text/text-on-path": "/reading/text-on-path",
+ "text/hand-mark": "/reading/hand-mark",
+ "text/footnote": "/reading/footnote",
+ "text/glossary-term": "/reading/glossary-term",
+ "text/spoiler": "/reading/spoiler",
+ "text/translated-text": "/reading/translated-text",
+ "text/link-preview": "/reading/link-preview",
+ "text/consent-embed": "/reading/consent-embed",
+ "text/code-walkthrough": "/reading/code-walkthrough",
+ "text/terminal-demo": "/reading/terminal-demo"
 }

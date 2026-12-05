@@ -3,7 +3,7 @@
 // (immutable, a year); a new example reaches the site by moving this sha, which the examples-pin workflow does by itself within minutes of a merge into examples main (a pull request, ci, merge). connect-src in the CSP (build.mjs) allows
 // https://cdn.jsdelivr.net. Small on purpose: shell-late loads it on every page to start the ide.json download early.
 
-export const EXAMPLES = "https://cdn.jsdelivr.net/gh/marchjs-com/examples@c81b2d8981320496d8232918f0d3fb8d6c22175c/";
+export const EXAMPLES = "https://cdn.jsdelivr.net/gh/marchjs-com/examples@c025111af72c37f5cd7c0e704fbdc399af74056e/";
 /** A source's URL: examples:// becomes EXAMPLES; anything else is fetched as written. */
 export const sourceUrl = (src: string): string => (src.startsWith("examples://") ? EXAMPLES + src.slice("examples://".length) : src);
 

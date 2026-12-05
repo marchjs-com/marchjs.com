@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/reading","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -363,6 +363,17 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/touch/swipe-actions","Kaydırınca eylemler"],
   ["/touch/one-handed","Tek el kipi"],
   ["/touch/gesture-hint","Hareket ipucu"],
+  ["/reading/kinetic-text","Hareketli yazı"],
+  ["/reading/text-on-path","Yol üstünde metin"],
+  ["/reading/hand-mark","El çizimi işaret"],
+  ["/reading/footnote","Dipnot ve yan not"],
+  ["/reading/glossary-term","Sözlük terimi"],
+  ["/reading/spoiler","Sürpriz gizleyici"],
+  ["/reading/translated-text","Çevrilmiş metin"],
+  ["/reading/link-preview","Bağlantı önizleme"],
+  ["/reading/consent-embed","İzinli gömme"],
+  ["/reading/code-walkthrough","Adım adım kod turu"],
+  ["/reading/terminal-demo","Kendi yazan terminal"],
   ["/app/offline-band","Çevrimdışı şeridi"],
   ["/app/error-page","Hata sayfası"],
   ["/app/update-prompt","Güncelleme istemi"],

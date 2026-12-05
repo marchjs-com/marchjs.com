@@ -26,6 +26,7 @@ import { TOPICS as location } from "./topics/location.ts";
 import { TOPICS as time } from "./topics/time.ts";
 import { TOPICS as entry } from "./topics/entry.ts";
 import { TOPICS as touch } from "./topics/touch.ts";
+import { TOPICS as reading } from "./topics/reading.ts";
 import { TOPICS as app } from "./topics/app.ts";
 import { TOPICS as motion } from "./topics/motion.ts";
 import { TOPICS as animation } from "./topics/animation.ts";
@@ -72,6 +73,7 @@ export const HUBS: Record<string, readonly Topic[]> = {
   "/time": time,
   "/entry": entry,
   "/touch": touch,
+  "/reading": reading,
   "/app": app,
   "/speed": speed,
   "/network": network,

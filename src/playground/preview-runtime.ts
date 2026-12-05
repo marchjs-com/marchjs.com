@@ -544,6 +544,22 @@ const ENTRY_TOUCH_PARTS: readonly (readonly [string, () => Promise<unknown>])[] 
   ["march/components/touch/one-handed", () => import("march/components/touch/one-handed")],
   ["march/components/touch/gesture-hint", () => import("march/components/touch/gesture-hint")],
 ];
+// the text family (march/text: kinetic type, text on a path, hand-drawn marks, footnotes, glossary tips, spoilers,
+// translations, link previews, consent-gated embeds, code walkthroughs, terminal demos) and each component's own entry
+const TEXT_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/text", () => import("march/text")],
+  ["march/components/text/kinetic-text", () => import("march/components/text/kinetic-text")],
+  ["march/components/text/text-on-path", () => import("march/components/text/text-on-path")],
+  ["march/components/text/hand-mark", () => import("march/components/text/hand-mark")],
+  ["march/components/text/footnote", () => import("march/components/text/footnote")],
+  ["march/components/text/glossary-term", () => import("march/components/text/glossary-term")],
+  ["march/components/text/spoiler", () => import("march/components/text/spoiler")],
+  ["march/components/text/translated-text", () => import("march/components/text/translated-text")],
+  ["march/components/text/link-preview", () => import("march/components/text/link-preview")],
+  ["march/components/text/consent-embed", () => import("march/components/text/consent-embed")],
+  ["march/components/text/code-walkthrough", () => import("march/components/text/code-walkthrough")],
+  ["march/components/text/terminal-demo", () => import("march/components/text/terminal-demo")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -749,6 +765,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of LOCATION_TIME_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of APP_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of ENTRY_TOUCH_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of TEXT_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

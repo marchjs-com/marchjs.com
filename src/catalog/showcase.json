@@ -391,5 +391,16 @@
  "entry/bulk-edit-table": {"page":"/entry"},
  "touch/swipe-actions": {"page":"/touch"},
  "touch/one-handed": {"page":"/touch"},
- "touch/gesture-hint": {"page":"/touch"}
+ "touch/gesture-hint": {"page":"/touch"},
+ "text/kinetic-text": {"page":"/reading"},
+ "text/text-on-path": {"page":"/reading"},
+ "text/hand-mark": {"page":"/reading"},
+ "text/footnote": {"page":"/reading"},
+ "text/glossary-term": {"page":"/reading"},
+ "text/spoiler": {"page":"/reading"},
+ "text/translated-text": {"page":"/reading"},
+ "text/link-preview": {"page":"/reading"},
+ "text/consent-embed": {"page":"/reading"},
+ "text/code-walkthrough": {"page":"/reading"},
+ "text/terminal-demo": {"page":"/reading"}
 }
