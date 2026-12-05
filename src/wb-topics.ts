@@ -31,6 +31,8 @@ const LOAD: Record<string, () => Promise<{ TOPICS: readonly Topic[] }>> = {
   "/touch": () => import("./topics/touch.ts"),
   "/reading": () => import("./topics/reading.ts"),
   "/workspace": () => import("./topics/workspace.ts"),
+  "/account": () => import("./topics/account.ts"),
+  "/settings": () => import("./topics/settings.ts"),
   "/app": () => import("./topics/app.ts"),
   "/speed": () => import("./topics/speed.ts"),
   "/network": () => import("./topics/network.ts"),

@@ -511,6 +511,10 @@ const LOCATION_TIME_PARTS: readonly (readonly [string, () => Promise<unknown>])[
   ["march/components/time/free-slot-finder", () => import("march/components/time/free-slot-finder")],
   ["march/components/time/time-zone-converter", () => import("march/components/time/time-zone-converter")],
   ["march/components/time/recurrence-editor", () => import("march/components/time/recurrence-editor")],
+  ["march/components/time/month-picker", () => import("march/components/time/month-picker")],
+  ["march/components/time/week-picker", () => import("march/components/time/week-picker")],
+  ["march/components/time/time-zone-picker", () => import("march/components/time/time-zone-picker")],
+  ["march/components/time/relative-time", () => import("march/components/time/relative-time")],
 ];
 // the app family (march/app: offline band, error page, update prompt, usage meter, the AI assistant's chat, prompt editor,
 // ghost text and approvals, the accessibility panel, unit pickers) and each component's own entry: outside the ui barrel
@@ -543,6 +547,14 @@ const ENTRY_TOUCH_PARTS: readonly (readonly [string, () => Promise<unknown>])[] 
   ["march/components/touch/swipe-actions", () => import("march/components/touch/swipe-actions")],
   ["march/components/touch/one-handed", () => import("march/components/touch/one-handed")],
   ["march/components/touch/gesture-hint", () => import("march/components/touch/gesture-hint")],
+  ["march/components/entry/transfer-list", () => import("march/components/entry/transfer-list")],
+  ["march/components/entry/cascader", () => import("march/components/entry/cascader")],
+  ["march/components/entry/tree-select", () => import("march/components/entry/tree-select")],
+  ["march/components/entry/inline-edit", () => import("march/components/entry/inline-edit")],
+  ["march/components/entry/shortcut-recorder", () => import("march/components/entry/shortcut-recorder")],
+  ["march/components/entry/char-counter", () => import("march/components/entry/char-counter")],
+  ["march/components/entry/autosave-indicator", () => import("march/components/entry/autosave-indicator")],
+  ["march/components/entry/field-repeater", () => import("march/components/entry/field-repeater")],
 ];
 // the text family (march/text: kinetic type, text on a path, hand-drawn marks, footnotes, glossary tips, spoilers,
 // translations, link previews, consent-gated embeds, code walkthroughs, terminal demos) and each component's own entry
@@ -580,6 +592,40 @@ const WORKSPACE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = 
   ["march/components/workspace/bento-grid", () => import("march/components/workspace/bento-grid")],
   ["march/behaviors/sortable", () => import("march/behaviors/sortable")],
   ["march/behaviors/lasso", () => import("march/behaviors/lasso")],
+];
+// the forms / account / settings family (march/confirm: hold, slide and popover confirms; march/settings: the settings
+// kit; march/account: sign-in screens, account management, privacy flows; march/guide: shortcuts, idle and session
+// screens, rate-limit countdown, onboarding) and each component's own entry: outside the ui barrel
+const ACCOUNT_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/confirm", () => import("march/confirm")],
+  ["march/settings", () => import("march/settings")],
+  ["march/account", () => import("march/account")],
+  ["march/guide", () => import("march/guide")],
+  ["march/components/confirm/hold-button", () => import("march/components/confirm/hold-button")],
+  ["march/components/confirm/slide-to-confirm", () => import("march/components/confirm/slide-to-confirm")],
+  ["march/components/confirm/popconfirm", () => import("march/components/confirm/popconfirm")],
+  ["march/components/account/sign-in-form", () => import("march/components/account/sign-in-form")],
+  ["march/components/account/sign-up-form", () => import("march/components/account/sign-up-form")],
+  ["march/components/account/forgot-password-form", () => import("march/components/account/forgot-password-form")],
+  ["march/components/account/verify-email", () => import("march/components/account/verify-email")],
+  ["march/components/account/magic-link-wait", () => import("march/components/account/magic-link-wait")],
+  ["march/components/account/account-switcher", () => import("march/components/account/account-switcher")],
+  ["march/components/account/invite-members", () => import("march/components/account/invite-members")],
+  ["march/components/account/profile-completion", () => import("march/components/account/profile-completion")],
+  ["march/components/account/data-export-request", () => import("march/components/account/data-export-request")],
+  ["march/components/account/delete-account", () => import("march/components/account/delete-account")],
+  ["march/components/account/age-gate", () => import("march/components/account/age-gate")],
+  ["march/components/account/terms-accept", () => import("march/components/account/terms-accept")],
+  ["march/components/settings/settings-page", () => import("march/components/settings/settings-page")],
+  ["march/components/settings/unsaved-changes-bar", () => import("march/components/settings/unsaved-changes-bar")],
+  ["march/components/settings/field-reset", () => import("march/components/settings/field-reset")],
+  ["march/components/settings/settings-transfer", () => import("march/components/settings/settings-transfer")],
+  ["march/components/guide/onboarding-checklist", () => import("march/components/guide/onboarding-checklist")],
+  ["march/components/guide/feature-beacon", () => import("march/components/guide/feature-beacon")],
+  ["march/components/guide/shortcut-sheet", () => import("march/components/guide/shortcut-sheet")],
+  ["march/components/guide/idle-warning", () => import("march/components/guide/idle-warning")],
+  ["march/components/guide/session-expired", () => import("march/components/guide/session-expired")],
+  ["march/components/guide/rate-limit-notice", () => import("march/components/guide/rate-limit-notice")],
 ];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
@@ -788,6 +834,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of ENTRY_TOUCH_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of TEXT_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of WORKSPACE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of ACCOUNT_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

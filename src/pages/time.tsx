@@ -24,6 +24,14 @@ export default function TimePage(props: { params?: { rest?: string } }) {
       view={lazy(() => import("../catalog/time/time-zone-converter/demo.tsx"), { placeholder: "card" })} />,
     "recurrence-editor": () => <ComponentDemo folder="time/recurrence-editor" title="RecurrenceEditor: Kordon'da Pazar Koşusu serisi" desc="Etkinliğin ne sıklıkla tekrarlanacağını seçin; cümle ve sıradaki tarihler anında değişir."
       view={lazy(() => import("../catalog/time/recurrence-editor/demo.tsx"), { placeholder: "card" })} />,
+    "month-picker": () => <ComponentDemo folder="time/month-picker" title="MonthPicker: ekstre ayı" desc="Ekstre ayını seçin; kapanmış aylar seçilmez. Başlıktaki yıla basınca yıllar açılır; oklar yılın sınırını aşar, PageUp / PageDown yılı değiştirir. Seçeneklerden yalnız yıl görünümüne, satır içine ya da başka dile geçin."
+      view={lazy(() => import("../catalog/time/month-picker/demo.tsx"), { placeholder: "card" })} />,
+    "week-picker": () => <ComponentDemo folder="time/week-picker" title="WeekPicker: vardiya haftası" desc="Alanı açıp bir satırın üstüne gelin: bütün hafta yanar, bir güne basmak haftayı seçer ve altında o haftanın vardiyaları çıkar. Haftanın ilk gününü, numara sütununu, aralığı ve kilitli haftayı seçeneklerden değiştirin."
+      view={lazy(() => import("../catalog/time/week-picker/demo.tsx"), { placeholder: "card" })} />,
+    "time-zone-picker": () => <ComponentDemo folder="time/time-zone-picker" title="TimeZonePicker: canlı yayın daveti" desc="Konuğun nerede olduğunu seçin: \"Tokyo\", \"Almanya\", \"PST\" ya da \"+9\" yazın veya iğneye basıp bu cihazın dilimini alın; kart etkinliğin oradaki saatini söyler."
+      view={lazy(() => import("../catalog/time/time-zone-picker/demo.tsx"), { placeholder: "card" })} />,
+    "relative-time": () => <ComponentDemo folder="time/relative-time" title="RelativeTime: topluluk akışı" desc="Akıştaki zamanlar kendi kendine yaşlanır. \"Zamanı ileri sar\" ile saati ilerletin: sayılar döner, \"59 dakika\" \"1 saat\" olur, eskiler tarihe dönüşür. Üzerine gelince tam tarih görünür."
+      view={lazy(() => import("../catalog/time/relative-time/demo.tsx"), { placeholder: "card" })} />,
   }
   return <Hub section="/time" topics={TOPICS} kicker="Bileşenler" title="Zaman ve rezervasyon" lead="Geri sayım, sahne zamanlayıcısı, pomodoro ve zaman takibi; uygunluk ızgarası, ortak boş saat bulucu, saat dilimi çevirici ve tekrar kuralı düzenleyici. Hepsi march/time üstünde: saat dilimleri tarayıcının kendi Intl verisiyle, her hareket March motorunda ve kapatılabilir. Her metin, parça ve hareket sizin." render={RENDER} params={props.params} />
 }

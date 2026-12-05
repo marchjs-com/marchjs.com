@@ -22,6 +22,8 @@ export const PAGES: PageInfo[] = [
   { path: "/location", title: "Konum ve harita" },
   { path: "/time", title: "Zaman ve rezervasyon" },
   { path: "/app", title: "Uygulama ve asistan" },
+  { path: "/account", title: "Hesap ve giriş" },
+  { path: "/settings", title: "Ayarlar ve rehberlik" },
   { path: "/overlays", title: "Pencereler ve bildirimler" },
   { path: "/feedback", title: "Durumlar" },
   { path: "/motion", title: "Hareket ve efektler" },

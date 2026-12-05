@@ -977,7 +977,7 @@ const editorComponent = async (name: string): Promise<{ sub?: string; summary?: 
   const entry = registry.find((e) => e.meta.name === name), slug = entry?.folder.split("/").pop()
   const path = slug ? TOPIC_ROWS.find((r) => r[0].endsWith(`/${slug}`))?.[0] : undefined
   const topic = untrack(pageLang) === "tr" && path ? (await (await import("../../wb-topics.ts")).topicsFor([path]))(path, name) : undefined
-  const own = topic?.desc ? topic.desc : entry?.meta.summary
+  const own = topic?.desc ? topic.desc : entry ? (await import("../../catalog/registry-summaries.gen.ts")).summaries[entry.meta.name] : undefined
   if (hit && own) hit.summary = own
   return hit
 }

@@ -21,7 +21,7 @@ const SETS: Record<string, () => Promise<{ art: ArtSet }>> = {
   "/video": () => import("./hub-art/video.ts"),
   "/capture": () => import("./hub-art/capture.ts"),
   "/location": () => import("./hub-art/location.ts"), "/time": () => import("./hub-art/time.ts"),
-  "/entry": () => import("./hub-art/entry.ts"), "/touch": () => import("./hub-art/touch.ts"), "/reading": () => import("./hub-art/reading.ts"), "/workspace": () => import("./hub-art/workspace.ts"), "/app": () => import("./hub-art/app.ts"),
+  "/entry": () => import("./hub-art/entry.ts"), "/touch": () => import("./hub-art/touch.ts"), "/reading": () => import("./hub-art/reading.ts"), "/workspace": () => import("./hub-art/workspace.ts"), "/app": () => import("./hub-art/app.ts"), "/account": () => import("./hub-art/account.ts"), "/settings": () => import("./hub-art/settings.ts"),
   "/overlays": () => import("./hub-art/overlays.ts"), "/seo": () => import("./hub-art/seo.ts"),
   "/sites": () => import("./hub-art/sites.ts"), "/social": () => import("./hub-art/social.ts"),
   "/speed": () => import("./hub-art/speed.ts"), "/themes": () => import("./hub-art/themes.ts"),

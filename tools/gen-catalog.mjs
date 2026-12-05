@@ -115,9 +115,17 @@ export async function generate() {
   // carrying the whole feature), the page imports demo.tsx and playground.ts itself (its option spec is plain data, so
   // MarchIDE still loads playground.ts lazily)
   const loader = (c, kind, file) => { if (c.meta?.entry && kind === "d") return `() => ownPage("${nameOf(c)}")`; if (c.meta?.entry) return `() => import("./${c.folder}/${file}")`; const g = groupOf.get(c.folder); return g ? `() => import("./${g.file}").then((m) => m.${kind}${g.j})` : `() => import("./${c.folder}/${file}")`; };
-  const metaOf = (c) => ({ name: nameOf(c), summary: c.meta?.summary ?? "", composedOf: c.meta?.composedOf ?? [] });
+  // the summaries are a lazy file of their own (registry-summaries.gen.ts): MarchIDE reads one only when a panel shows a
+  // component's description, so the list every MarchIDE page carries holds names and parts only
+  const metaOf = (c) => ({ name: nameOf(c), composedOf: c.meta?.composedOf ?? [] });
+  files["registry-summaries.gen.ts"] = HEAD + `/** Each component's summary (its meta, as written), by name: loaded when MarchIDE shows a description. */
+export const summaries: Readonly<Record<string, string>> = {
+` +
+    list.map((c) => `  ${JSON.stringify(nameOf(c))}: ${JSON.stringify(c.meta?.summary ?? "")},
+`).join("") + `};
+`;
   files["registry.gen.ts"] = HEAD + `import type { PlaygroundSpec } from "./spec.ts";\n` +
-    `\n/** A component as March publishes it (data/components.json): the fields the site reads. */\nexport interface CatalogMeta { name: string; summary: string; composedOf: readonly string[] }\n` +
+    `\n/** A component as March publishes it (data/components.json): the fields the site reads. */\nexport interface CatalogMeta { name: string; composedOf: readonly string[] }\n` +
     `export interface RegistryEntry { folder: string; meta: CatalogMeta; demo: () => Promise<{ default: (p: { values: never }) => unknown; code?: string }>; playground: () => Promise<{ default: PlaygroundSpec<never> }> }\n` +
     (list.some((c) => c.meta?.entry) ? `const ownPage = (name: string): Promise<never> => Promise.reject(new Error(\`\${name} has its own entry: its page imports the demo\`));\n` : "") +
     `/** Every component: meta and lazy demo / Options loaders (MarchIDE carries this list; the Code-tab snippets are cards-code-N.gen.ts, loaded lazily). */\nexport const registry: readonly RegistryEntry[] = [\n` +
