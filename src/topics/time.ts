@@ -10,4 +10,8 @@ export const TOPICS: readonly Topic[] = [
   { slug: "free-slot-finder", title: "Ortak boş saat bulucu", name: "FreeSlotFinder", desc: "Katılımcıların meşgul saatleri tek zaman çizelgesinde; herkesin boş olduğu saatler sıralı öneriler olarak.", group: "Rezervasyon" },
   { slug: "time-zone-converter", title: "Saat dilimi çevirici", name: "TimeZoneConverter", desc: "Saat dilimleri tek cetvelde: imleci kaydır, her şehrin saati, farkı ve +1 günü.", group: "Takvim ve saat" },
   { slug: "recurrence-editor", title: "Tekrar kuralı düzenleyici", name: "RecurrenceEditor", desc: "Tekrar kuralı (RRULE): hazır kalıplar, günler, bitiş, Türkçe cümle ve sıradaki tarihler.", group: "Takvim ve saat" },
+  { slug: "month-picker", title: "Ay seçici", name: "MonthPicker", desc: "Ay ya da yıl seçimi: yıl başlığı, on iki ay ızgarası, en erken / en geç ay, klavyeyle yıl değiştirme ve kayan ızgara.", group: "Tarih seçiciler" },
+  { slug: "week-picker", title: "Hafta seçici", name: "WeekPicker", desc: "Bütün bir haftayı seçen takvim: satır tek bant olur, hafta numaraları, ISO hafta değeri ve alanda \"24. hafta · 8–14 Haz\".", group: "Tarih seçiciler" },
+  { slug: "time-zone-picker", title: "Saat dilimi seçici", name: "TimeZonePicker", desc: "Bölgelere göre gruplanmış her saat dilimi: şehir, ülke bayrağı, UTC farkı ve şimdiki saat; şehir, ülke, kısaltma ya da farkla arama, Bul düğmesi.", group: "Tarih seçiciler" },
+  { slug: "relative-time", title: "Göreli zaman", name: "RelativeTime", desc: "Kendini güncel tutan \"3 dakika önce\": tüm sayfa için tek ortak saat, sekme gizliyken durur, eşikten sonra tarih, tam tarih ipucu ve dönen sayı.", group: "Canlı zaman" },
 ];

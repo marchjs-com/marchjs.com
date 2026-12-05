@@ -37,7 +37,7 @@ for (const file of walk(PAGES)) {
     const folder = m[1] === "ComponentDemo" ? attr(tag, "folder") : undefined;
     if (!title && !folder) continue;
     const id = attr(tag, "id") ?? (folder ? `c-${folder.split("/").join("-")}` : `d-${demoSlug(title)}`);
-    out.push({ path: key ? `${hub}/${key.slug}` : path, page, id, title: title ?? folder.split("/").pop(), desc: (attr(tag, "desc") ?? "").slice(0, 160), comp: folder ? folder.split("/").pop() : "", folder: folder ?? "" });
+    out.push({ path: key ? `${hub}/${key.slug}` : path, page, id, title: title ?? folder.split("/").pop(), desc: (attr(tag, "desc") ?? "").slice(0, 140), comp: folder ? folder.split("/").pop() : "", folder: folder ?? "" });
   }
 }
 out.sort((a, b) => a.path.localeCompare(b.path, "en"));
