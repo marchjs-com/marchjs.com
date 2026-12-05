@@ -21,6 +21,7 @@ import e16 from "./charts/charts--partition.x.tsx";
 import e17 from "./charts/charts--path-box.x.tsx";
 import e18 from "./charts/charts--pie-layout.x.tsx";
 import e19 from "./charts/charts--play-marks.x.tsx";
+import e20 from "./charts/charts--png-blob.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/charts#binsOf": e0,
   "march/charts#boxStats": e1,
@@ -42,5 +43,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/charts#pathBox": e17,
   "march/charts#pieLayout": e18,
   "march/charts#playMarks": e19,
+  "march/charts#pngBlob": e20,
 };
 export default examples;

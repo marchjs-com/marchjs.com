@@ -23,7 +23,6 @@ import e18 from "./ui-d3/ui--widget.x.tsx";
 import e19 from "./ui-d3/ui--wizard.x.tsx";
 import e20 from "./ui-e/ui--accent.x.tsx";
 import e21 from "./ui-e/ui--accepts.x.tsx";
-import e22 from "./ui-e/ui--action.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/ui#Tabs": e0,
   "march/ui#TextInput": e1,
@@ -47,6 +46,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march/ui#Wizard": e19,
   "march/ui#accent": e20,
   "march/ui#accepts": e21,
-  "march/ui#action": e22,
 };
 export default examples;

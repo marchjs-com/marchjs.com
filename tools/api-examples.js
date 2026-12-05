@@ -90,6 +90,8 @@ export const PENDING = new Set([
   "march/workspace", "march/behaviors/sortable", "march/behaviors/lasso",
   // the forms / account / settings family (confirm buttons, settings kit, account screens, guidance): its pages are in; the API examples come next
   "march/confirm", "march/settings", "march/account", "march/guide",
+  // the files / device / animation family: its pages are in; the API examples come next
+  "march/files", "march/device", "march/animation",
   // the accessibility manager's new preferences (COLOR_FILTERS, READABLE_FONT) and the panel (AccessibilityPanel, accessibilityIcon): their examples come next
   "march/managers/accessibility", "march/managers/accessibility/ui",
   // the capture family (camera, screen recording, broadcast studio) and its engine: its pages are in; the API examples come next

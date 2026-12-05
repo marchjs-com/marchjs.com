@@ -28,7 +28,6 @@ import e23 from "./motion-c/motion--steps.x.tsx";
 import e24 from "./motion-c/motion--supports-linear.x.tsx";
 import e25 from "./motion-c/motion--swipe.x.tsx";
 import e26 from "./motion-c/motion--tilt.x.tsx";
-import e27 from "./motion-c/motion--timeline.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/motion#parseColor": e0,
   "march/motion#parsePath": e1,
@@ -57,6 +56,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march/motion#supportsLinear": e24,
   "march/motion#swipe": e25,
   "march/motion#tilt": e26,
-  "march/motion#timeline": e27,
 };
 export default examples;

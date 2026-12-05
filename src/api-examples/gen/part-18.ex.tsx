@@ -18,6 +18,7 @@ import e13 from "./managers-a/managers--dirty-manager.x.tsx";
 import e14 from "./managers-a/managers--dirty-state.x.tsx";
 import e15 from "./managers-a/managers--dispose-a11y.x.tsx";
 import e16 from "./managers-a/managers--dispose-announcer.x.tsx";
+import e17 from "./managers-a/managers--dispose-app-config.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/managers#configureSession": e0,
   "march/managers#configureShortcutHints": e1,
@@ -36,5 +37,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/managers#dirtyState": e14,
   "march/managers#disposeA11y": e15,
   "march/managers#disposeAnnouncer": e16,
+  "march/managers#disposeAppConfig": e17,
 };
 export default examples;

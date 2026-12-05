@@ -30,6 +30,7 @@ import e25 from "./image/image--encode-preset.x.tsx";
 import e26 from "./image/image--ensure-ops.x.tsx";
 import e27 from "./image/image--export-image.x.tsx";
 import e28 from "./image/image--export-srcset.x.tsx";
+import e29 from "./image/image--from-pixels.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/i18n#matchLocale": e0,
   "march/i18n#removeMessages": e1,
@@ -60,5 +61,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/image#ensureOps": e26,
   "march/image#exportImage": e27,
   "march/image#exportSrcset": e28,
+  "march/image#fromPixels": e29,
 };
 export default examples;

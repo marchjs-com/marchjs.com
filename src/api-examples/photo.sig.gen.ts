@@ -10,6 +10,7 @@ const sig: Record<string, Record<string, string>> = {
   "FilterStrip": "function FilterStrip(props: FilterStripProps): Element",
   "ImageEditor": "function ImageEditor(props: ImageEditorProps): Element",
   "ImageHistogram": "function ImageHistogram(props: ImageHistogramProps): unknown",
+  "ImageHotspots": "function ImageHotspots(props: ImageHotspotsProps): Element",
   "ImageView": "function ImageView(props: ImageViewProps): Element",
   "QUICK_ADJUSTMENTS": "const QUICK_ADJUSTMENTS: readonly EditorAdjustment[]",
   "ToolRail": "function ToolRail(props: ToolRailProps): Element",

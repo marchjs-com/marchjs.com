@@ -5,64 +5,64 @@ import e0 from "./photo/photo--full_crop.x.tsx";
 import e1 from "./photo/photo--filter-strip.x.tsx";
 import e2 from "./photo/photo--image-editor.x.tsx";
 import e3 from "./photo/photo--image-histogram.x.tsx";
-import e4 from "./photo/photo--image-view.x.tsx";
-import e5 from "./photo/photo--quick_adjustments.x.tsx";
-import e6 from "./photo/photo--tool-rail.x.tsx";
-import e7 from "./photo/photo--zoom-pan.x.tsx";
-import e8 from "./photo/photo--crop-params.x.tsx";
-import e9 from "./photo/photo--curve-points.x.tsx";
-import e10 from "./photo/photo--editor-ops.x.tsx";
-import e11 from "./photo/photo--fit-crop.x.tsx";
-import e12 from "./photo/photo--format-adjust.x.tsx";
-import e13 from "./photo/photo--format-file-size.x.tsx";
-import e14 from "./photo/photo--frame-cover-scale.x.tsx";
-import e15 from "./photo/photo--histogram-of.x.tsx";
-import e16 from "./photo/photo--identity-curve.x.tsx";
-import e17 from "./photo/photo--identity-curves.x.tsx";
-import e18 from "./photo/photo--resize-crop.x.tsx";
-import e19 from "./photo/photo--split-ops.x.tsx";
-import e20 from "./photo/photo--summarize-histogram.x.tsx";
-import e21 from "./photo/photo--swatch.x.tsx";
-import e22 from "./photo/photo--thumb-of.x.tsx";
-import e23 from "./app/props--m-props.x.tsx";
-import e24 from "./app/props--register-mprop.x.tsx";
-import e25 from "./app/props--with-parts.x.tsx";
-import e26 from "./app-router/router--link.x.tsx";
-import e27 from "./app-router/router--outlet.x.tsx";
-import e28 from "./app-router/router--router.x.tsx";
-import e29 from "./app-router/router--_reset-router.x.tsx";
-import e30 from "./app-router/router--_router.x.tsx";
+import e4 from "./photo/photo--image-hotspots.x.tsx";
+import e5 from "./photo/photo--image-view.x.tsx";
+import e6 from "./photo/photo--quick_adjustments.x.tsx";
+import e7 from "./photo/photo--tool-rail.x.tsx";
+import e8 from "./photo/photo--zoom-pan.x.tsx";
+import e9 from "./photo/photo--crop-params.x.tsx";
+import e10 from "./photo/photo--curve-points.x.tsx";
+import e11 from "./photo/photo--editor-ops.x.tsx";
+import e12 from "./photo/photo--fit-crop.x.tsx";
+import e13 from "./photo/photo--format-adjust.x.tsx";
+import e14 from "./photo/photo--format-file-size.x.tsx";
+import e15 from "./photo/photo--frame-cover-scale.x.tsx";
+import e16 from "./photo/photo--histogram-of.x.tsx";
+import e17 from "./photo/photo--identity-curve.x.tsx";
+import e18 from "./photo/photo--identity-curves.x.tsx";
+import e19 from "./photo/photo--resize-crop.x.tsx";
+import e20 from "./photo/photo--split-ops.x.tsx";
+import e21 from "./photo/photo--summarize-histogram.x.tsx";
+import e22 from "./photo/photo--swatch.x.tsx";
+import e23 from "./photo/photo--thumb-of.x.tsx";
+import e24 from "./app/props--m-props.x.tsx";
+import e25 from "./app/props--register-mprop.x.tsx";
+import e26 from "./app/props--with-parts.x.tsx";
+import e27 from "./app-router/router--link.x.tsx";
+import e28 from "./app-router/router--outlet.x.tsx";
+import e29 from "./app-router/router--router.x.tsx";
+import e30 from "./app-router/router--_reset-router.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/photo#FULL_CROP": e0,
   "march/photo#FilterStrip": e1,
   "march/photo#ImageEditor": e2,
   "march/photo#ImageHistogram": e3,
-  "march/photo#ImageView": e4,
-  "march/photo#QUICK_ADJUSTMENTS": e5,
-  "march/photo#ToolRail": e6,
-  "march/photo#ZoomPan": e7,
-  "march/photo#cropParams": e8,
-  "march/photo#curvePoints": e9,
-  "march/photo#editorOps": e10,
-  "march/photo#fitCrop": e11,
-  "march/photo#formatAdjust": e12,
-  "march/photo#formatFileSize": e13,
-  "march/photo#frameCoverScale": e14,
-  "march/photo#histogramOf": e15,
-  "march/photo#identityCurve": e16,
-  "march/photo#identityCurves": e17,
-  "march/photo#resizeCrop": e18,
-  "march/photo#splitOps": e19,
-  "march/photo#summarizeHistogram": e20,
-  "march/photo#swatch": e21,
-  "march/photo#thumbOf": e22,
-  "march/props#mProps": e23,
-  "march/props#registerMProp": e24,
-  "march/props#withParts": e25,
-  "march/router#Link": e26,
-  "march/router#Outlet": e27,
-  "march/router#Router": e28,
-  "march/router#_resetRouter": e29,
-  "march/router#_router": e30,
+  "march/photo#ImageHotspots": e4,
+  "march/photo#ImageView": e5,
+  "march/photo#QUICK_ADJUSTMENTS": e6,
+  "march/photo#ToolRail": e7,
+  "march/photo#ZoomPan": e8,
+  "march/photo#cropParams": e9,
+  "march/photo#curvePoints": e10,
+  "march/photo#editorOps": e11,
+  "march/photo#fitCrop": e12,
+  "march/photo#formatAdjust": e13,
+  "march/photo#formatFileSize": e14,
+  "march/photo#frameCoverScale": e15,
+  "march/photo#histogramOf": e16,
+  "march/photo#identityCurve": e17,
+  "march/photo#identityCurves": e18,
+  "march/photo#resizeCrop": e19,
+  "march/photo#splitOps": e20,
+  "march/photo#summarizeHistogram": e21,
+  "march/photo#swatch": e22,
+  "march/photo#thumbOf": e23,
+  "march/props#mProps": e24,
+  "march/props#registerMProp": e25,
+  "march/props#withParts": e26,
+  "march/router#Link": e27,
+  "march/router#Outlet": e28,
+  "march/router#Router": e29,
+  "march/router#_resetRouter": e30,
 };
 export default examples;

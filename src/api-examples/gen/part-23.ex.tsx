@@ -57,6 +57,7 @@ import e52 from "./mask/mask.validators--tc-kimlik.x.tsx";
 import e53 from "./mask/mask.validators--url.x.tsx";
 import e54 from "./mask/mask.validators--vkn.x.tsx";
 import e55 from "./motion-a/motion--compositor.x.tsx";
+import e56 from "./motion-a/motion--driver.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/mask#compile": e0,
   "march/mask#date": e1,
@@ -114,5 +115,6 @@ const examples: Record<string, ApiExample<any>> = {
   "march/mask/validators#url": e53,
   "march/mask/validators#vkn": e54,
   "march/motion#COMPOSITOR": e55,
+  "march/motion#DRIVER": e56,
 };
 export default examples;

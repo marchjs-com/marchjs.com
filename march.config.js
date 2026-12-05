@@ -82,6 +82,7 @@ const SHOWCASE_ROUTES = Object.fromEntries(Object.entries(argued({
 const SHOWCASE_PARTS = argued({
   "src/playground/layouts/project.tsx": [48, "MarchIDE's project layout: the editor, explorer, tabs, preview and Console a project opens with (its hidden panels load later: project/late-panels.tsx; 25.1 KB measured 30 Nov 2026); 4 Dec 2026: 47.6 KB counted, its own code unchanged (29.9 KB): the packer no longer lets the parent page carry the preview code both layouts share (preview host, build, capture: ~19 KB), so it is counted here"],
   "src/api-examples/gen/part-12.ex.tsx": [30, API_EX],
+  "src/api-examples/gen/part-19.ex.tsx": [30, `${API_EX} (27.0 KB measured 5 Dec 2026 with ImageHotspots added to the photo examples)`],
   "src/bench/apps/react.ts": [85, BENCH],
   "src/bench/apps/svelte-app.ts": [30, BENCH],
   "src/bench/apps/vue.ts": [35, BENCH],
@@ -91,7 +92,7 @@ const SHOWCASE_PARTS = argued({
   "src/playground/march-ide.tsx": [75, MARCH_IDE],
   "src/router-demo/_layout.tsx": [75, ROUTER_DEMO],
   "src/catalog/registry-summaries.gen.ts": [45, "every component's summary for MarchIDE's description line (40.7 KB measured 5 Dec 2026): loaded only when a MarchIDE panel shows a component's description; it was part of the component layout before (layouts/component.tsx went down by as much)"],
-  "src/sections.gen.ts": [31, `${SECTIONS} (30.2 KB measured 4 Dec 2026 with the entry and touch pages)`],
+  "src/sections.gen.ts": [34, `${SECTIONS} (30.2 KB measured 4 Dec 2026 with the entry and touch pages; 31.7 KB on 5 Dec 2026 with the files, device and animated pages: 23 more rows)`],
   "src/shell-menu.tsx": [30, MENU],
   "src/nav-pages.ts": [33, NAV_PAGES],
   "src/web/product.tsx": [30, SAMPLE],

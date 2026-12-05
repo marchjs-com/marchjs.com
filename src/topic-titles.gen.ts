@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/reading","/workspace","/account","/settings","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/reading","/workspace","/account","/settings","/files","/device","/animated","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -358,6 +358,7 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/time/week-picker","Hafta seçici"],
   ["/time/time-zone-picker","Saat dilimi seçici"],
   ["/time/relative-time","Göreli zaman"],
+  ["/time/world-clock","Dünya saati"],
   ["/entry/tag-input","Etiket girişi"],
   ["/entry/mention-input","Bahsetme ve etiket (@ #)"],
   ["/entry/emoji-picker","Emoji seçici"],
@@ -424,6 +425,28 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/settings/idle-warning","Hareketsizlik uyarısı"],
   ["/settings/session-expired","Oturum sona erdi"],
   ["/settings/rate-limit-notice","Bekleme bildirimi"],
+  ["/files/file-explorer","Dosya gezgini"],
+  ["/files/file-preview","Dosya önizleme"],
+  ["/files/zip-viewer","Zip görüntüleyici"],
+  ["/files/drop-zone","Bırakma ve yapıştırma alanı"],
+  ["/files/print-preview","Yazdırma önizlemesi"],
+  ["/files/share-sheet","Paylaşım sayfası"],
+  ["/device/device-status","Pil ve bağlantı"],
+  ["/device/spirit-level","Su terazisi"],
+  ["/device/device-compass","Aygıt pusulası"],
+  ["/device/wake-lock-toggle","Ekranı açık tut"],
+  ["/device/fullscreen-button","Tam ekran düğmesi"],
+  ["/device/pip-button","Resim içinde resim düğmesi"],
+  ["/device/install-prompt","Uygulamayı yükle"],
+  ["/animated/morph-icon","Biçim değiştiren ikon"],
+  ["/animated/vector-player","Vektör animasyon oynatıcı"],
+  ["/animated/path-draw","Kendini çizen çizgi"],
+  ["/animated/shape-morph","Şekil dönüşümü"],
+  ["/animated/sprite-animation","Sprite animasyonu"],
+  ["/animated/cursor-trail","İmleç izi"],
+  ["/animated/emoji-burst","Emoji patlaması"],
+  ["/animated/theme-switch","Tema anahtarı"],
+  ["/animated/image-hotspots","Görsel üzerinde etiketler"],
   ["/app/offline-band","Çevrimdışı şeridi"],
   ["/app/error-page","Hata sayfası"],
   ["/app/update-prompt","Güncelleme istemi"],

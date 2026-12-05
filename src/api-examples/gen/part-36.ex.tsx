@@ -23,7 +23,6 @@ import e18 from "./table/table--format-value.x.tsx";
 import e19 from "./table/table--is-empty-filter.x.tsx";
 import e20 from "./table/table--map-params.x.tsx";
 import e21 from "./table/table--match-filter.x.tsx";
-import e22 from "./table/table--sort-rows.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march/store#persist": e0,
   "march/store#readonly": e1,
@@ -47,6 +46,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march/table#isEmptyFilter": e19,
   "march/table#mapParams": e20,
   "march/table#matchFilter": e21,
-  "march/table#sortRows": e22,
 };
 export default examples;

@@ -30,6 +30,9 @@ import { TOPICS as reading } from "./topics/reading.ts";
 import { TOPICS as workspace } from "./topics/workspace.ts";
 import { TOPICS as account } from "./topics/account.ts";
 import { TOPICS as settings } from "./topics/settings.ts";
+import { TOPICS as files } from "./topics/files.ts";
+import { TOPICS as device } from "./topics/device.ts";
+import { TOPICS as animated } from "./topics/animated.ts";
 import { TOPICS as app } from "./topics/app.ts";
 import { TOPICS as motion } from "./topics/motion.ts";
 import { TOPICS as animation } from "./topics/animation.ts";
@@ -80,6 +83,9 @@ export const HUBS: Record<string, readonly Topic[]> = {
   "/workspace": workspace,
   "/account": account,
   "/settings": settings,
+  "/files": files,
+  "/device": device,
+  "/animated": animated,
   "/app": app,
   "/speed": speed,
   "/network": network,
