@@ -9,6 +9,8 @@ import { saturation } from "march/image/ops/saturation";
 import { crop as cropOp } from "march/image/ops/crop";
 import { crop, sliders, sun, undo } from "march/icons";
 import { Picture } from "march/components/media/picture";
+import { ImageHotspots } from "march/components/photo/image-hotspots";
+import { appUrl } from "march/base";
 import { Slider } from "march/ui";
 import {
   AdjustSlider, CropBox, cropParams, CURVE_CHANNELS, CurveEditor, curvePoints, editorOps, FilterStrip, fitCrop, formatAdjust,
@@ -147,6 +149,10 @@ export default examples({
           {() => <ImageHistogram source={render(photo("landscape", 240), [exposure(ev())])} mode={p.values.mode} clipping={p.values.clipping} />}
         </div>
       },
+    },
+    ImageHotspots: {
+      code: `<ImageHotspots src="/room.jpg" alt="Salon" spots={[{ id: "lamp", x: 0.2, y: 0.3, title: "Lamba", price: "₺2.450" }]} />`,
+      run: () => <ImageHotspots src={appUrl("media/dusk.jpg")} alt="Akşam manzarası" spots={[{ id: "sky", x: 0.25, y: 0.3, title: "Gün batımı baskısı", price: "₺640" }, { id: "hill", x: 0.65, y: 0.65, title: "Çerçeve: meşe" }]} />,
     },
     ImageView: {
       code: `<ImageView src={raster} ops={doc.ops} compare="split" alt="Gün batımı" />`,

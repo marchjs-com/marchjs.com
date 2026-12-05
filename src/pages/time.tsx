@@ -32,6 +32,8 @@ export default function TimePage(props: { params?: { rest?: string } }) {
       view={lazy(() => import("../catalog/time/time-zone-picker/demo.tsx"), { placeholder: "card" })} />,
     "relative-time": () => <ComponentDemo folder="time/relative-time" title="RelativeTime: topluluk akışı" desc="Akıştaki zamanlar kendi kendine yaşlanır. \"Zamanı ileri sar\" ile saati ilerletin: sayılar döner, \"59 dakika\" \"1 saat\" olur, eskiler tarihe dönüşür. Üzerine gelince tam tarih görünür."
       view={lazy(() => import("../catalog/time/relative-time/demo.tsx"), { placeholder: "card" })} />,
+    "world-clock": () => <ComponentDemo folder="time/world-clock" title="WorldClock: destek masası" desc="Yüzü, yerleşimi ve saat biçimini değiştirin; \"Şehir ekle / kaldır\" açıkken bir şehir ekleyin ya da × ile kaldırın."
+      view={lazy(() => import("../catalog/time/world-clock/demo.tsx"), { placeholder: "card" })} />,
   }
   return <Hub section="/time" topics={TOPICS} kicker="Bileşenler" title="Zaman ve rezervasyon" lead="Geri sayım, sahne zamanlayıcısı, pomodoro ve zaman takibi; uygunluk ızgarası, ortak boş saat bulucu, saat dilimi çevirici ve tekrar kuralı düzenleyici. Hepsi march/time üstünde: saat dilimleri tarayıcının kendi Intl verisiyle, her hareket March motorunda ve kapatılabilir. Her metin, parça ve hareket sizin." render={RENDER} params={props.params} />
 }

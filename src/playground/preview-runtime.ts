@@ -593,6 +593,37 @@ const WORKSPACE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = 
   ["march/behaviors/sortable", () => import("march/behaviors/sortable")],
   ["march/behaviors/lasso", () => import("march/behaviors/lasso")],
 ];
+// the files / device / animation family (march/files: explorer, previews, drop zone, print, share; march/device:
+// sensors, wake lock, fullscreen, PiP, install; march/animation: animated icons and drawings) and each component's
+// own entry (ImageHotspots in march/photo, WorldClock in march/time): outside the ui barrel
+const FILES_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/files", () => import("march/files")],
+  ["march/device", () => import("march/device")],
+  ["march/animation", () => import("march/animation")],
+  ["march/components/files/file-explorer", () => import("march/components/files/file-explorer")],
+  ["march/components/files/file-preview", () => import("march/components/files/file-preview")],
+  ["march/components/files/zip-viewer", () => import("march/components/files/zip-viewer")],
+  ["march/components/files/drop-zone", () => import("march/components/files/drop-zone")],
+  ["march/components/files/print-preview", () => import("march/components/files/print-preview")],
+  ["march/components/files/share-sheet", () => import("march/components/files/share-sheet")],
+  ["march/components/device/device-status", () => import("march/components/device/device-status")],
+  ["march/components/device/spirit-level", () => import("march/components/device/spirit-level")],
+  ["march/components/device/device-compass", () => import("march/components/device/device-compass")],
+  ["march/components/device/wake-lock-toggle", () => import("march/components/device/wake-lock-toggle")],
+  ["march/components/device/fullscreen-button", () => import("march/components/device/fullscreen-button")],
+  ["march/components/device/pip-button", () => import("march/components/device/pip-button")],
+  ["march/components/device/install-prompt", () => import("march/components/device/install-prompt")],
+  ["march/components/animation/morph-icon", () => import("march/components/animation/morph-icon")],
+  ["march/components/animation/vector-player", () => import("march/components/animation/vector-player")],
+  ["march/components/animation/path-draw", () => import("march/components/animation/path-draw")],
+  ["march/components/animation/shape-morph", () => import("march/components/animation/shape-morph")],
+  ["march/components/animation/sprite-animation", () => import("march/components/animation/sprite-animation")],
+  ["march/components/animation/cursor-trail", () => import("march/components/animation/cursor-trail")],
+  ["march/components/animation/emoji-burst", () => import("march/components/animation/emoji-burst")],
+  ["march/components/animation/theme-switch", () => import("march/components/animation/theme-switch")],
+  ["march/components/photo/image-hotspots", () => import("march/components/photo/image-hotspots")],
+  ["march/components/time/world-clock", () => import("march/components/time/world-clock")],
+];
 // the forms / account / settings family (march/confirm: hold, slide and popover confirms; march/settings: the settings
 // kit; march/account: sign-in screens, account management, privacy flows; march/guide: shortcuts, idle and session
 // screens, rate-limit countdown, onboarding) and each component's own entry: outside the ui barrel
@@ -835,6 +866,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of TEXT_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of WORKSPACE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of ACCOUNT_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of FILES_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

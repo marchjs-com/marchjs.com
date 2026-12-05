@@ -14,4 +14,5 @@ export const TOPICS: readonly Topic[] = [
   { slug: "week-picker", title: "Hafta seçici", name: "WeekPicker", desc: "Bütün bir haftayı seçen takvim: satır tek bant olur, hafta numaraları, ISO hafta değeri ve alanda \"24. hafta · 8–14 Haz\".", group: "Tarih seçiciler" },
   { slug: "time-zone-picker", title: "Saat dilimi seçici", name: "TimeZonePicker", desc: "Bölgelere göre gruplanmış her saat dilimi: şehir, ülke bayrağı, UTC farkı ve şimdiki saat; şehir, ülke, kısaltma ya da farkla arama, Bul düğmesi.", group: "Tarih seçiciler" },
   { slug: "relative-time", title: "Göreli zaman", name: "RelativeTime", desc: "Kendini güncel tutan \"3 dakika önce\": tüm sayfa için tek ortak saat, sekme gizliyken durur, eşikten sonra tarih, tam tarih ipucu ve dönen sayı.", group: "Canlı zaman" },
+  { slug: "world-clock", title: "Dünya saati", name: "WorldClock", desc: "Birden çok şehrin saati: analog kadran, çevrilen kart ya da rakam; gündüz / gece, tarih ve size göre fark; şehir ekleme ve kaldırma.", group: "Saat dilimleri" },
 ];

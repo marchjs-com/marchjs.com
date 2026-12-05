@@ -189,6 +189,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Her içeriğin üstünde kırpma çerçevesi: oranlar, daire, kılavuzlar, ufku düzleme.`,
   // components/cta-band/ide.json
   t`Sayfa sonundaki çağrı paneli: gradyan, ağ, cam, sade ya da video arka plan; imleç ışığı.`,
+  // components/cursor-trail/ide.json
+  t`İmleci izleyen oyuncu bir iz: marka renklerinde noktalar, bir şerit ya da emojiler bir alanın ya da tüm sayfanın üzerinde süzülür; dokunmatikte ve azaltılmış harekette görünmez, yalnız süstür.`,
   // components/curve-editor/ide.json
   t`Ton eğrileri: RGB ve kanal kanal, sürüklenen noktalar, arkada histogram.`,
   // components/data-export-request/ide.json
@@ -209,10 +211,14 @@ export const IDE_TEXTS = (): string[] => [
   t`Hesap silmenin tehlike bölgesi: neyin silineceği, yasal olarak neyin kaldığı, isteğe bağlı neden ve geri bildirim, yazarak onay, son onay penceresi ve iptal edilebilen bekleme süresi.`,
   // components/dependency-tree/ide.json
   t`Bir paketin ya da işin bağımlılıkları kılavuz çizgili ağaçta: sürüm, durum, tekrarlar ve döngüler işaretli, süzgeç ve kökten gelen yol.`,
+  // components/device-compass/ide.json
+  t`Aygıtın baktığı yöne dönen pusula: yön hareket algılayıcılarından, sürükleyerek çevrilen bir denemeden ya da senin değerinden gelir; bir hedef yön verilince kadranda işaretler ve "40° sağa dönün", sonra "Rotada" diye yol gösterir.`,
   // components/device-picker/ide.json
   t`Onlarca telefon, tablet ve masaüstü ekranı; silüet, boyut, piksel oranı; arama, gruplar, dikey / yatay ve kendi cihazın`,
   // components/device-preview/ide.json
   t`Telefon, tablet ya da masaüstü penceresi, gerçek ekran boyu, dönme; fare 1–3 parmak: gerçek dokunma olayları, kıstırma, döndürme; kumandada salla, eğ, çevrimdışı, pil, klavye`,
+  // components/device-status/ide.json
+  t`Telefonun durum çubuğu gibi pil ve bağlantı bir bakışta: sinyal çubukları, bağlantı adı, veri tasarrufu işareti ve yaylı pil göstergesi; değerler aygıttan ya da senin verdiğin değerlerden gelir, tarayıcı söylemezse "bilinmiyor" der.`,
   // components/dialog/ide.json
   t`Odak pencerenin içinde döner, Escape en üsttekini kapatır, kapanınca odak açan düğmeye döner.`,
   // components/diff-viewer/ide.json
@@ -227,6 +233,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Çevrimdışı kitaplık: süren indirmeler, cihazdaki medya, sıralama, kota çubuğu ve kalıcı depolama.`,
   // components/drawer/ide.json
   t`Dört kenar, sürükle, durma noktaları; perde sürüklemeyi izler, göz atma, klavyeyle adım adım`,
+  // components/drop-zone/ide.json
+  t`Ne getirilirse alan tek bir yer: dosya bırakılır, Gözat ile seçilir ya da Ctrl + V ile ekran görüntüsü, metin veya bağlantı yapıştırılır; yanlış tür ve büyük dosya nedeniyle reddedilir, alınan şey sözle ve küçük bir hareketle onaylanır; istenirse tüm pencere hedef olur.`,
   // components/easing/ide.json
   t`cubic-bezier tutamakları, hazır eğriler, canlı önizleme.`,
   // components/editor-frame/ide.json
@@ -239,6 +247,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ses efektleri ya da video süzgeçleri sırayla: sürükle, kapat, kuru/ıslak, hazır ayarlar, A/B.`,
   // components/effect-panel/ide.json
   t`Bir efektin denetimleri tanımından kurulur: kaydırıcı, seçim, anahtar, renk; çift tıkla sıfırla.`,
+  // components/emoji-burst/ide.json
+  t`Bir beğeniden, gönderilen mesajdan ya da biten dersten fışkıran emojiler ve çıkartmalar: çocuğa basılınca, bir değer değişince ya da emojiBurst() ile koddan patlar; parçalar fx katmanında uçar ve kendini temizler.`,
   // components/emoji-picker/ide.json
   t`Tam emoji klavyesi: Türkçe ve İngilizce arama, kategoriler, ten rengi, son kullanılanlar.`,
   // components/empty/ide.json
@@ -267,6 +277,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Tekrarlanan alan grupları: "bir telefon daha ekle", adresler, misafirler; ekle, çoğalt, kaldır, sürükleyerek ya da oklarla sırala, en az / en çok ve boş durum.`,
   // components/field-reset/ide.json
   t`Tek bir alanın yanındaki küçük "varsayılana sıfırla" düğmesi: değer varsayılandan farklıyken görünür, ipucu varsayılanı söyler, basınca ikon dönerek varsayılanı geri koyar; istenirse geri al bildirimi.`,
+  // components/file-explorer/ide.json
+  t`Masaüstü dosya yöneticisi gibi klasörler ve dosyalar: kutucuk ya da satır görünümü, geri dönen yol, sürükleyip taşıma, yerinde yeniden adlandırma, Delete ile silme ve sistemden bırakılan dosyalar; veri senin düz listende kalır, her değişiklik bir kancayla gelir.`,
+  // components/file-preview/ide.json
+  t`Her dosyanın içine sayfadan çıkmadan bakış: tür addan ve tipten bulunur; resim, video ve ses oynatılır, metin ve kod renkli, JSON ağaç, CSV tablo, zip içerik listesi, yazı tipi örnek, PDF kart, gerisi onaltılık olarak gösterilir; kendi önizleyicini de ekleyebilirsin.`,
   // components/file-upload/ide.json
   t`Sürükle bırak, ilerleme, önizleme.`,
   // components/filter-chip-bar/ide.json
@@ -295,6 +309,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Doğrulama kodu kutuları, yapıştırma.`,
   // components/free-slot-finder/ide.json
   t`Katılımcıların meşgul saatleri tek zaman çizelgesinde; herkesin boş olduğu saatler sıralı öneriler olarak, seçilen bant halinde.`,
+  // components/fullscreen-button/ide.json
+  t`Herhangi bir öğeyi (oynatıcı, harita, oyun tahtası) ya da tüm sayfayı tam ekrana alıp geri getiren tek düğme; Escape ve sistem düğmelerini izler, tam ekran olmayan yerde nedenini söyleyerek kapanır ya da gizlenir.`,
   // components/funnel-chart/ide.json
   t`Adımlar ve dönüşüm: huni, çubuk ya da piramit; adımlar arasında kayıp, aşamalar yukarıdan dökülür.`,
   // components/gantt/ide.json
@@ -343,6 +359,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Kırp, filtre seç, ışığı ayarla, bitti: geri al, basılı tutunca asıl, tahmini dosya boyutu.`,
   // components/image-histogram/ide.json
   t`Fotoğrafın tonları: RGB, parlaklık, kırpılma uyarıları.`,
+  // components/image-hotspots/ide.json
+  t`Üzerinde dokunulabilir noktalar olan görsel: atan iğneler ya da hep görünen etiketler, basınca resim, başlık, fiyat ve bağlantılı bir kart açılır; "Etiketleri göster" hepsini birden gösterir, oklarla noktalar arasında gezilir.`,
   // components/image-view/ide.json
   t`Düzenleme listesini GPU'da canlı gösterir; basılı tut, aslını gör.`,
   // components/import-wizard/ide.json
@@ -353,6 +371,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Uzun listenin kenarındaki A–Z rayı: parmağı kaydırınca harfe atlar, balonda harfi gösterir, dokunsal tık verir; Türkçe alfabe, boş harfler soluk, kısa rayda noktalara katlanır.`,
   // components/inline-edit/ide.json
   t`Değer metin olarak görünür, tıklayınca yerinde düzenleyiciye dönüşür: Enter kaydeder, Esc vazgeçer; onSave sürerken meşgul, hata altında görünür, genişlik zıplamaz.`,
+  // components/install-prompt/ide.json
+  t`"Bu uygulamayı yükle" önerisi doğru anda: yüklenebilen sitede uygulamanın simgesi, adı ve yararlarıyla kart, şerit ya da tek düğme; iPhone'da iki adımı gösterir, yüklüyse hiç görünmez, "Şimdi değil" günlerce hatırlanır.`,
   // components/invite-members/ide.json
   t`Ekip arkadaşı davet etme: yazılan ya da yapıştırılan e-posta adresleri (geçersizler işaretli), açıklamalı rol, kişisel mesaj, boş koltuk sınırı, adres başına sonuç, bekleyen davetler ve süreli davet bağlantısı; her eylem bir kanca.`,
   // components/jog-wheel/ide.json
@@ -471,6 +491,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Bu anı paylaş: #t=1:23 bağlantısı, kopyala, sistem paylaşımı ve QR yeri; bağlantı açılınca o ana gider.`,
   // components/month-picker/ide.json
   t`Ay ya da yıl seçici: alan açılınca yıl başlığı ve on iki ay ızgarası; oklar yıl sınırını aşar, PageUp / PageDown yılı değiştirir, en erken / en geç ay ve kapalı aylar; yıl değişince ızgara kayar.`,
+  // components/morph-icon/ide.json
+  t`Bir ikonu değiştirmek yerine ötekine dönüştürür: menü çarpıya, oynat duraklata, artı onaya yay gibi akar; kendi şekillerini ekleyebilir, hareketi ayarlayıp kapatabilirsin.`,
   // components/multi-select/ide.json
   t`Çipli çoklu seçim.`,
   // components/nav-menu/ide.json
@@ -525,6 +547,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Her katman kendi hızında kayar; fare izleme açıkken derinliğine göre kayar.`,
   // components/password/ide.json
   t`Göster/gizle, güç göstergesi.`,
+  // components/path-draw/ide.json
+  t`Çizgilerin kendini çizdiği bir çizim: imza, rota, logo; görününce, açılışta, üzerine gelince ya da bir değer değişince sırayla çizer, ardından dolguyu belirginleştirir, istenirse döngüye girer.`,
   // components/period-nav/ide.json
   t`Önceki, bugün, sonraki; istenirse okların arasında dönemin adı.`,
   // components/phone/ide.json
@@ -539,6 +563,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Resim nesnesi (src, alt, width, height…) ya da hazır düğüm: biri img olur, öteki olduğu gibi çizilir.`,
   // components/pie-chart/ide.json
   t`Bütünün payları; dilimler açılır, yeni açılara döner, etkin dilim dışarı çıkar.`,
+  // components/pip-button/ide.json
+  t`Bir videoyu resim içinde resme alan düğme: video küçük, yüzen bir pencerede oynamayı sürdürür; gerçek durumu izler, tarayıcı, sayfa ya da video izin vermediğinde nedenini söyleyerek kapanır ya da gizlenir.`,
   // components/pixel-font/ide.json
   t`Tüm Türkçe harfli 5×7 ve kalın 8×8 piksel yazı tipi, satır içi :emoji: ile.`,
   // components/pixel-sprite/ide.json
@@ -565,6 +591,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Ok tuşları, boşluk, kaydırma, dokunma; adım adım maddeler; konuşmacı görünümü (sonraki slayt, notlar, süre).`,
   // components/pricing/ide.json
   t`Aylık / yıllık anahtarı: rakamlar odometre gibi döner, anahtarın başparmağı kayar, öne çıkan plan parlar.`,
+  // components/print-preview/ide.json
+  t`İçeriği yazdırmadan önce kâğıt üzerinde gösterir: kâğıt boyutu, yön ve kenar boşluğu sayfaları anında değiştirir, her sayfada üst ve alt bilgi (sayfa numarası) durur; Yazdır tam olarak görünen sayfaları basar.`,
   // components/pro-video-editor/ide.json
   t`Klasörler, kaynak monitörü ve üç noktalı ekle / üzerine yaz, hız eğrileri, renk düzeltme ve kırpma monitörü; her düzenleme geri alınabilir.`,
   // components/profile-completion/ide.json
@@ -671,8 +699,12 @@ export const IDE_TEXTS = (): string[] => [
   t`Veriden aranabilir ayarlar ekranı: kaydırmayı izleyen bölüm gezintisi, hazır ya da kendi denetimli satırlar, işaretli kelimelerle arama, bir ayara derin bağlantı, satır başına varsayılana sıfırla ve değişti işaretleri.`,
   // components/settings-transfer/ide.json
   t`Ayarları içe ve dışa aktarma: JSON indir; dosyayı ya da yapıştırılan metni denetle (JSON, bilinmeyen anahtar, yanlış tür), her farkı eski → yeni olarak onay kutusuyla göster ve seçilenleri uygula.`,
+  // components/shape-morph/ide.json
+  t`Bir görselin, avatarın ya da renk alanının dış çizgisini şekilden şekle akıtır: daire, damla, çiçek, yıldız, altıgen…; denetimli şekil, ekrandayken döngü ya da üzerine gelince başka şekil.`,
   // components/share-outputs/ide.json
   t`Tek kaynaktan her paylaşım boyutu: odak noktası, kırpma kipi, güvenli alanlar.`,
+  // components/share-sheet/ide.json
+  t`Her cihazda iyi "Paylaş": sistem paylaşım sayfası varsa önce o açılır; yoksa ya da istenirse alttan kendi sayfamız gelir: önizleme kartı, bağlantıyı kopyala, e-posta, mesaj, QR kod ve kendi hedeflerin.`,
   // components/shortcut-recorder/ide.json
   t`Bir tuş birleşimini kaydeden alan: tuşlar Kbd olarak görünür (Mac'te ⌘⌥⇧), Esc vazgeçer, Backspace temizler, kayıtlı kısayollarla çakışmayı söyler.`,
   // components/shortcut-sheet/ide.json
@@ -715,6 +747,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Eylemlerini etiketleriyle yukarı, yana ya da bir yay üstünde açan yüzen eylem düğmesi: sırayla gelen hareket, karartılmış arka plan, köşeye iğneleme, menü klavyesi.`,
   // components/spinner/ide.json
   t`Küçük bekleme göstergesi.`,
+  // components/spirit-level/ide.json
+  t`Su terazisi: düz yatan telefon için yuvarlak kabarcık, kenarı üstünde duran için tüp; açılar hareket algılayıcılarından, sürükleyerek eğilen bir denemeden ya da senin değerlerinden gelir, düz olunca kabarcık ortaya oturur, renk değişir ve kısa bir titreşim verir.`,
   // components/split-flap/ide.json
   t`Yaprak tabela (split-flap): her hücre harf makarasını kanat kanat çevirir; kalkış panosu, Türkçe büyük harf, kendi makaranız.`,
   // components/splitter/ide.json
@@ -723,6 +757,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Okur isteyene dek bulanık, şeritli ya da kumlu bir örtünün altında saklanan sürpriz bozan metin ya da blok.`,
   // components/spreadsheet/ide.json
   t`Formüller, biçimler, formül çubuğu, doldurma tutamacı, kopyala-yapıştır; march/collab ile birlikte düzenleme.`,
+  // components/sprite-animation/ide.json
+  t`Sprite sayfasından kare kare animasyon: tek görselde ızgaradaki kareler hareket saatinde oynar; döngü, ileri-geri ya da bir kez, ekrandayken, üzerine gelince ya da istenince; bind:frame ile kareye gidilir.`,
   // components/stack/ide.json
   t`Satır ya da sütun, boşluk belirteçleri (0–8), hizalama ve satır kaydırma; etiketli araç çubuğu ve ayraçlar.`,
   // components/stage-timer/ide.json
@@ -797,6 +833,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Renkleri, yazı tiplerini ve yarıçapı seç; temanı dışa aktar.`,
   // components/theme-menu/ide.json
   t`Karmaşık bileşen: açık / koyu / sistem, renk teması ve vurgu rengi tek açılır menüde; bölümler ThemePicker…`,
+  // components/theme-switch/ide.json
+  t`Açık / koyu tema anahtarı: yeni görünüm anahtarın kendisinden bir daire (ya da damla, sprey, süpürme, leke) olarak yayılır; gündüz gökyüzü geceye, güneş aya döner; sayfanın temasını ya da kendi değerini değiştirir.`,
   // components/thermometer/ide.json
   t`Cam termometre: yaylı sıvı sütunu, °C / °F ölçek (ya da ikisi), renkli bölgeler, yuvarlanan gösterge.`,
   // components/thread-nav/ide.json
@@ -875,6 +913,8 @@ export const IDE_TEXTS = (): string[] => [
   t`Yükleme kuyruğu: özet, toplu düğmeler ve dosya başına bir satır; liste, sıkı ya da köşede halkaya katlanan tepsi.`,
   // components/usage-meter/ide.json
   t`Kota göstergesi: çubuk, halka ya da parçalı çubuk; eşiklerde uyarı tonu, kalan miktar, sıfırlanma ve yükseltme.`,
+  // components/vector-player/ide.json
+  t`March'ın kendi JSON biçimindeki (march.vector/v1) vektör animasyonlarını oynatır: katmanlar, anahtar kareler, çizilen çizgiler, dönüşen yollar, işaretler, oynat / duraklat ve sarma çubuğu; tema renklerini izler.`,
   // components/verified-mark/ide.json
   t`Adın yanındaki onay rozeti: ekran okuyucu adını okur; ikonu, rengi ve boyutu değişir.`,
   // components/verify-email/ide.json
@@ -899,6 +939,8 @@ export const IDE_TEXTS = (): string[] => [
   t`100.000 satır, her biri kendi yüksekliğinde: yalnız görünen pencere DOM'da.`,
   // components/volume-control/ide.json
   t`Sessiz, dikey ya da yatay, tekerlekle; %100'ün üstü, mono ve sağ-sol dengesi.`,
+  // components/wake-lock-toggle/ide.json
+  t`"Ekranı açık tut" anahtarı: açıkken sayfa ekranı uyanık tutar, sekme gizlenip geri gelince kilidi yeniden ister; tarayıcı desteklemiyorsa ya da reddederse nedenini yazar; etiketli bir anahtar ya da basılı kalan bir ikon düğme.`,
   // components/waterfall-chart/ide.json
   t`Başlangıçtan sona artı ve eksi adımlar, ara toplamlar ve bağlantı çizgileri; çubuklar sırayla kurulur.`,
   // components/waveform/ide.json
@@ -909,6 +951,10 @@ export const IDE_TEXTS = (): string[] => [
   t`Bütün bir haftayı seçen takvim: satırın üstüne gelince hafta tek bant olur, hafta numarası sütunu, ISO hafta değeri (2026-W24) ve alanda "24. hafta · 8–14 Haz".`,
   // components/wizard/ide.json
   t`Adım adım form; her adımın kendi şeması.`,
+  // components/world-clock/ide.json
+  t`Birkaç şehrin saati bir arada: kadran, çevrilen kart ya da büyük rakamlar; gece/gündüz işareti, tarih ve kendi diliminize göre fark, sabit bir an (toplantı planı) ve şehir ekleyip kaldırma.`,
+  // components/zip-viewer/ide.json
+  t`Bir .zip arşivinin içi, tarayıcıda okunur ve hiçbir yere açılmaz: klasörler geri dönen yolla listelenir, özet dosya sayısını ve boyutları söyler, açılan dosya yalnız o girdi açılarak bir önizlemede gösterilir.`,
   // components/zoom-control/ide.json
   t`Yakınlaştırma hapları; basılı tutup sürükleyince ince ayar kadranı, iki parmakla sıkıştırma.`,
   // components/zoom-pan/ide.json

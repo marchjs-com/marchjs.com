@@ -91,7 +91,7 @@ const SHOWCASE_PARTS = argued({
   "src/playground/march-ide.tsx": [75, MARCH_IDE],
   "src/router-demo/_layout.tsx": [75, ROUTER_DEMO],
   "src/catalog/registry-summaries.gen.ts": [45, "every component's summary for MarchIDE's description line (40.7 KB measured 5 Dec 2026): loaded only when a MarchIDE panel shows a component's description; it was part of the component layout before (layouts/component.tsx went down by as much)"],
-  "src/sections.gen.ts": [31, `${SECTIONS} (30.2 KB measured 4 Dec 2026 with the entry and touch pages)`],
+  "src/sections.gen.ts": [34, `${SECTIONS} (30.2 KB measured 4 Dec 2026 with the entry and touch pages; 31.7 KB on 5 Dec 2026 with the files, device and animated pages: 23 more rows)`],
   "src/shell-menu.tsx": [30, MENU],
   "src/nav-pages.ts": [33, NAV_PAGES],
   "src/web/product.tsx": [30, SAMPLE],
