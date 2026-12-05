@@ -41,6 +41,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/network": { desc: "İstek politikaları, middleware, mock, WebSocket, hata kuralları", group: "Altyapı", icon: server },
   "/layout": { desc: "Grid: taşmasız sütunlar, fill ve balance", group: "Yerleşim", icon: grid },
   "/navigation": { desc: "NavSidebar: arama, son kullanılanlar, kategoriler", group: "Gezinme", icon: menu },
+  "/workspace": { desc: "Toplu eylem çubuğu, kement ve sürükle bırak, filtre çipleri, A–Z rayı, gruplu liste, arama sonuçları, organizasyon şeması, zihin haritası, içe / dışa aktarma, bento", group: "Veri gösterimi", icon: folder },
   "/reading": { desc: "Hareketli yazı, el çizimi işaret, dipnot, sözlük, spoiler, çeviri, bağlantı önizleme, izinli gömme, kod turu, terminal", group: "Tipografi", icon: book },
   "/touch": { desc: "Kaydırınca eylemler, tek el kipi, hareket ipucu, dokunsal geri bildirim", group: "Gezinme", icon: phone },
   "/overlay": { desc: "Video, resim, SVG, canvas, cam katmanları ve LED pano", group: "Medya", icon: layers },

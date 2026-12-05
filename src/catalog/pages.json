@@ -401,5 +401,18 @@
  "text/link-preview": "/reading/link-preview",
  "text/consent-embed": "/reading/consent-embed",
  "text/code-walkthrough": "/reading/code-walkthrough",
- "text/terminal-demo": "/reading/terminal-demo"
+ "text/terminal-demo": "/reading/terminal-demo",
+ "workspace/bulk-action-bar": "/workspace/bulk-action-bar",
+ "workspace/filter-chip-bar": "/workspace/filter-chip-bar",
+ "workspace/index-rail": "/workspace/index-rail",
+ "workspace/grouped-list": "/workspace/grouped-list",
+ "workspace/search-results": "/workspace/search-results",
+ "workspace/speed-dial": "/workspace/speed-dial",
+ "workspace/org-chart": "/workspace/org-chart",
+ "workspace/mind-map": "/workspace/mind-map",
+ "workspace/dependency-tree": "/workspace/dependency-tree",
+ "workspace/family-tree": "/workspace/family-tree",
+ "workspace/import-wizard": "/workspace/import-wizard",
+ "workspace/export-dialog": "/workspace/export-dialog",
+ "workspace/bento-grid": "/workspace/bento-grid"
 }

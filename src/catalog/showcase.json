@@ -402,5 +402,18 @@
  "text/link-preview": {"page":"/reading"},
  "text/consent-embed": {"page":"/reading"},
  "text/code-walkthrough": {"page":"/reading"},
- "text/terminal-demo": {"page":"/reading"}
+ "text/terminal-demo": {"page":"/reading"},
+ "workspace/bulk-action-bar": {"page":"/workspace"},
+ "workspace/filter-chip-bar": {"page":"/workspace"},
+ "workspace/index-rail": {"page":"/workspace"},
+ "workspace/grouped-list": {"page":"/workspace"},
+ "workspace/search-results": {"page":"/workspace"},
+ "workspace/speed-dial": {"page":"/workspace"},
+ "workspace/org-chart": {"page":"/workspace"},
+ "workspace/mind-map": {"page":"/workspace"},
+ "workspace/dependency-tree": {"page":"/workspace"},
+ "workspace/family-tree": {"page":"/workspace"},
+ "workspace/import-wizard": {"page":"/workspace"},
+ "workspace/export-dialog": {"page":"/workspace"},
+ "workspace/bento-grid": {"page":"/workspace"}
 }
