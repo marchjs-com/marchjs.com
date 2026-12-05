@@ -12173,5 +12173,6 @@
  "Yapıştırılan bağlantıyı site, başlık, açıklama ve görselle bir karta açan bağlantı önizlemesi.": "معاينة رابط تحوّل الرابط الملصق إلى بطاقة تضم الموقع والعنوان والوصف والصورة.",
  "Okur tıklayana dek başka siteden hiçbir şey yüklemeyen, KVKK dostu gömülü içerik.": "محتوى مضمّن متوافق مع KVKK لا يُحمِّل شيئًا من موقع آخر حتى ينقر القارئ.",
  "Kod görünürde kalırken notlarla adım adım ilerleyen, satırları yakan kod turu.": "جولة في الشيفرة تتقدّم خطوة بخطوة مع الملاحظات وتُضيء الأسطر بينما تبقى الشيفرة ظاهرة.",
- "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "عرض لمحطة طرفية تكتب أوامرها بنفسها وتطبع مخرجاتها ويمكن إيقافها وإعادة تشغيلها."
+ "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "عرض لمحطة طرفية تكتب أوامرها بنفسها وتطبع مخرجاتها ويمكن إيقافها وإعادة تشغيلها.",
+ "Text": "النص"
 }

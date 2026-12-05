@@ -12173,5 +12173,6 @@
  "Yapıştırılan bağlantıyı site, başlık, açıklama ve görselle bir karta açan bağlantı önizlemesi.": "将粘贴的链接展开为包含站点、标题、描述和图片的卡片的链接预览。",
  "Okur tıklayana dek başka siteden hiçbir şey yüklemeyen, KVKK dostu gömülü içerik.": "读者点击之前不会从其他网站加载任何内容、符合 KVKK 的嵌入内容。",
  "Kod görünürde kalırken notlarla adım adım ilerleyen, satırları yakan kod turu.": "代码始终可见，配合注释逐步推进并高亮相关行的代码导览。",
- "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "自己输入命令并输出结果、可暂停和重播的终端演示。"
+ "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "自己输入命令并输出结果、可暂停和重播的终端演示。",
+ "Text": "文本"
 }

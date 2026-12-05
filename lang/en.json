@@ -12173,5 +12173,6 @@
  "Yapıştırılan bağlantıyı site, başlık, açıklama ve görselle bir karta açan bağlantı önizlemesi.": "A link preview that opens a pasted link as a card with site, title, description and image.",
  "Okur tıklayana dek başka siteden hiçbir şey yüklemeyen, KVKK dostu gömülü içerik.": "Privacy-friendly embedded content that loads nothing from another site until the reader clicks.",
  "Kod görünürde kalırken notlarla adım adım ilerleyen, satırları yakan kod turu.": "A code tour that advances step by step with notes while the code stays in view, lighting up lines.",
- "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "A terminal demo that types its own commands and prints their output, and can be stopped and replayed."
+ "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "A terminal demo that types its own commands and prints their output, and can be stopped and replayed.",
+ "Text": "Text"
 }

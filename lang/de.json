@@ -12173,5 +12173,6 @@
  "Yapıştırılan bağlantıyı site, başlık, açıklama ve görselle bir karta açan bağlantı önizlemesi.": "Eine Link-Vorschau, die einen eingefügten Link als Karte mit Seite, Titel, Beschreibung und Bild öffnet.",
  "Okur tıklayana dek başka siteden hiçbir şey yüklemeyen, KVKK dostu gömülü içerik.": "Datenschutzfreundlich eingebetteter Inhalt, der nichts von einer anderen Seite lädt, bis der Leser klickt.",
  "Kod görünürde kalırken notlarla adım adım ilerleyen, satırları yakan kod turu.": "Eine Code-Tour, die Schritt für Schritt mit Notizen voranschreitet, während der Code sichtbar bleibt und Zeilen aufleuchten.",
- "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "Eine Terminal-Demo, die ihre Befehle selbst tippt und deren Ausgabe druckt und die gestoppt und erneut abgespielt werden kann."
+ "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "Eine Terminal-Demo, die ihre Befehle selbst tippt und deren Ausgabe druckt und die gestoppt und erneut abgespielt werden kann.",
+ "Text": "Text"
 }

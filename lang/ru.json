@@ -12173,5 +12173,6 @@
  "Yapıştırılan bağlantıyı site, başlık, açıklama ve görselle bir karta açan bağlantı önizlemesi.": "Предпросмотр ссылки, превращающий вставленную ссылку в карточку с сайтом, заголовком, описанием и изображением.",
  "Okur tıklayana dek başka siteden hiçbir şey yüklemeyen, KVKK dostu gömülü içerik.": "Встроенный контент, дружественный к KVKK, который ничего не загружает с другого сайта, пока читатель не нажмёт.",
  "Kod görünürde kalırken notlarla adım adım ilerleyen, satırları yakan kod turu.": "Обзор кода, который идёт шаг за шагом с заметками и подсвечивает строки, пока код остаётся на виду.",
- "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "Демонстрация терминала, который сам печатает команды и выводит результат; можно остановить и запустить снова."
+ "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "Демонстрация терминала, который сам печатает команды и выводит результат; можно остановить и запустить снова.",
+ "Text": "Текст"
 }

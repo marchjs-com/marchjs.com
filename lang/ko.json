@@ -12173,5 +12173,6 @@
  "Yapıştırılan bağlantıyı site, başlık, açıklama ve görselle bir karta açan bağlantı önizlemesi.": "붙여넣은 링크를 사이트, 제목, 설명, 이미지가 있는 카드로 펼쳐 주는 링크 미리보기.",
  "Okur tıklayana dek başka siteden hiçbir şey yüklemeyen, KVKK dostu gömülü içerik.": "독자가 클릭하기 전까지 다른 사이트에서 아무것도 불러오지 않는 KVKK 친화적 임베드 콘텐츠.",
  "Kod görünürde kalırken notlarla adım adım ilerleyen, satırları yakan kod turu.": "코드를 계속 보여 주면서 노트와 함께 단계별로 진행하며 줄을 밝히는 코드 투어.",
- "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "명령어를 스스로 입력하고 출력을 보여 주며, 멈췄다 다시 재생할 수 있는 터미널 데모."
+ "Komutlarını kendisi yazıp çıktılarını basan, durdurulup yeniden oynatılabilen terminal gösterimi.": "명령어를 스스로 입력하고 출력을 보여 주며, 멈췄다 다시 재생할 수 있는 터미널 데모.",
+ "Text": "텍스트"
 }
