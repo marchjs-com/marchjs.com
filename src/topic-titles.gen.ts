@@ -3,7 +3,7 @@
 // not the section) menu parent. Descriptions and names: topics.ts (lazy code only).
 
 /** The sections with one page per topic (/editors, /forms…). */
-export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/reading","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
+export const HUB_BASES: readonly string[] = ["/editors","/forms","/data","/big-data","/feedback","/navigation","/social","/layout","/buttons","/text","/overlays","/themes","/overlay","/player","/studio","/video","/media-tools","/capture","/motion","/animation","/charts","/location","/time","/entry","/touch","/reading","/workspace","/app","/speed","/network","/seo","/ide-shell","/language","/managers","/managers-data","/managers-ops","/managers-a11y","/managers-env","/web","/sites"];
 /** [path, title, parent?] of every topic page; without a parent, the page is listed under the path's parent. */
 export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/sites/landing","Açılış sayfaları"],
@@ -374,6 +374,19 @@ export const TOPIC_ROWS: readonly (readonly [string, string, string?])[] = [
   ["/reading/consent-embed","İzinli gömme"],
   ["/reading/code-walkthrough","Adım adım kod turu"],
   ["/reading/terminal-demo","Kendi yazan terminal"],
+  ["/workspace/bulk-action-bar","Toplu eylem çubuğu"],
+  ["/workspace/filter-chip-bar","Filtre çipleri"],
+  ["/workspace/index-rail","A–Z dizin rayı"],
+  ["/workspace/grouped-list","Gruplu liste"],
+  ["/workspace/search-results","Arama sonuçları"],
+  ["/workspace/speed-dial","Hızlı eylem düğmesi"],
+  ["/workspace/org-chart","Organizasyon şeması"],
+  ["/workspace/mind-map","Zihin haritası"],
+  ["/workspace/dependency-tree","Bağımlılık ağacı"],
+  ["/workspace/family-tree","Soy ağacı"],
+  ["/workspace/import-wizard","İçe aktarma sihirbazı"],
+  ["/workspace/export-dialog","Dışa aktarma penceresi"],
+  ["/workspace/bento-grid","Bento ızgara"],
   ["/app/offline-band","Çevrimdışı şeridi"],
   ["/app/error-page","Hata sayfası"],
   ["/app/update-prompt","Güncelleme istemi"],

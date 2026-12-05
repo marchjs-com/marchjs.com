@@ -16,8 +16,11 @@ const OUT = join(SITE, "public", "api");
 function sectionLinks(components) {
   const file = join(SITE, "src", "sections.gen.ts");
   const src = existsSync(file) ? readFileSync(file, "utf8") : "";
-  const rows = JSON.parse(/ROWS: [^=]+= ([.*]);/.exec(src)?.[1] ?? "[]"); // [path, page, id, title, desc, comp]
-  const sections = rows.map(([path, , id]) => ({ path, id }));
+  const rows = JSON.parse(/ROWS: [^=]+= ([.*]);/.exec(src)?.[1] ?? "[]"); // [path, page, id, title, desc, folder] (tools/gen-sections.js)
+  const sections = rows.map(([path, , id, , , folder]) => ({
+    path: path.endsWith("/") ? path + folder.slice(folder.indexOf("/") + 1) : path,
+    id: id === 0 ? `c-${folder.replace("/", "-")}` : id,
+  }));
   const out = new Map();
   for (const c of components) {
     const id = `c-${c.category}-${c.name}`;

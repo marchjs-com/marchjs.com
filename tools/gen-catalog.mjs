@@ -141,8 +141,21 @@ export async function generate() {
     `type Mod = Record<string, { default: never }>;\nconst G: (() => Promise<Mod>)[] = [${groups.map((f) => `() => import("./${f}") as Promise<never>`).join(", ")}];\n` +
     `const L = (i: number, j: number) => ({ demo: () => G[i]!().then((m) => m[\`d\${j}\`]!), playground: () => G[i]!().then((m) => m[\`p\${j}\`]!) });\n` +
     (list.some((c) => c.meta?.entry) ? `const own = (): Promise<never> => Promise.reject(new Error("this component has its own entry: its page imports the demo"));\n` : "") +
-    `/** Every component as a card needs it (registry.gen.ts has more). */\nexport const cards: readonly CardEntry[] = [\n` +
-    list.map((c) => { const { s: _summary, ...card } = pick(c); return `  { ${JSON.stringify(card).slice(1, -1)}, ${load(c)} },\n`; }).join("") + `];\n` +
+    // w and a are written short when they follow the folder: w "/hub/" stands for "/hub/<name>", a left out stands for
+    // "<category>/<Export>" ("" = no API page); the list below puts them back (every showcase page loads this module:
+    // the repeats cost ~2 KB, 5 Dec 2026)
+    `/** Every component as a card needs it (registry.gen.ts has more). */\nconst RAW: readonly CardEntry[] = [\n` +
+    list.map((c) => {
+      const { s: _summary, ...card } = pick(c);
+      const name = c.folder.split("/").pop(), cat = c.folder.split("/")[0];
+      if (card.w?.endsWith(`/${name}`)) card.w = card.w.slice(0, -name.length);
+      if (card.a === `${cat}/${card.n}`) delete card.a; else card.a ??= "";
+      return `  { ${JSON.stringify(card).slice(1, -1)}, ${load(c)} },\n`;
+    }).join("") + `];\n` +
+    "export const cards: readonly CardEntry[] = RAW.map((c) => {\n" +
+    "  const [cat, name] = c.f.split(\"/\") as [string, string];\n" +
+    "  return { ...c, w: c.w?.endsWith(\"/\") ? c.w + name : c.w, a: c.a === undefined ? `${cat}/${c.n}` : c.a || undefined };\n" +
+    "});\n" +
     `/** The Code-tab snippet of a folder (lazy modules of whole categories, each under the part budget). */
 const CODE_PART: Record<string, number> = ${JSON.stringify(codePartOf)};
 const CODE: (() => Promise<{ code: Record<string, string> }>)[] = [${codeParts.map((_, i) => `() => import("./cards-code-${i + 1}.gen.ts")`).join(", ")}];

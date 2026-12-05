@@ -58,4 +58,5 @@ export default {
   "/transitions": () => import("./pages/transitions.tsx"),
   "/video": () => import("./pages/video.tsx"),
   "/web": () => import("./pages/web.tsx"),
+  "/workspace": () => import("./pages/workspace.tsx"),
 };

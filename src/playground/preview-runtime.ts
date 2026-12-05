@@ -560,6 +560,27 @@ const TEXT_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/components/text/code-walkthrough", () => import("march/components/text/code-walkthrough")],
   ["march/components/text/terminal-demo", () => import("march/components/text/terminal-demo")],
 ];
+// the workspace family (march/workspace: bulk action bar, filter chips, A–Z rail, grouped lists, search results, speed
+// dial, org chart, mind map, dependency and family trees, import wizard, export dialog, bento grid), each component's
+// own entry, and the behaviors it pairs with (march/behaviors/sortable, march/behaviors/lasso)
+const WORKSPACE_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
+  ["march/workspace", () => import("march/workspace")],
+  ["march/components/workspace/bulk-action-bar", () => import("march/components/workspace/bulk-action-bar")],
+  ["march/components/workspace/filter-chip-bar", () => import("march/components/workspace/filter-chip-bar")],
+  ["march/components/workspace/index-rail", () => import("march/components/workspace/index-rail")],
+  ["march/components/workspace/grouped-list", () => import("march/components/workspace/grouped-list")],
+  ["march/components/workspace/search-results", () => import("march/components/workspace/search-results")],
+  ["march/components/workspace/speed-dial", () => import("march/components/workspace/speed-dial")],
+  ["march/components/workspace/org-chart", () => import("march/components/workspace/org-chart")],
+  ["march/components/workspace/mind-map", () => import("march/components/workspace/mind-map")],
+  ["march/components/workspace/dependency-tree", () => import("march/components/workspace/dependency-tree")],
+  ["march/components/workspace/family-tree", () => import("march/components/workspace/family-tree")],
+  ["march/components/workspace/import-wizard", () => import("march/components/workspace/import-wizard")],
+  ["march/components/workspace/export-dialog", () => import("march/components/workspace/export-dialog")],
+  ["march/components/workspace/bento-grid", () => import("march/components/workspace/bento-grid")],
+  ["march/behaviors/sortable", () => import("march/behaviors/sortable")],
+  ["march/behaviors/lasso", () => import("march/behaviors/lasso")],
+];
 const STUDIO_PARTS: readonly (readonly [string, () => Promise<unknown>])[] = [
   ["march/studio", () => import("march/studio")],
   ["march/studio/core", () => import("march/studio/core")],
@@ -766,6 +787,7 @@ async function loadPacks(code: string): Promise<void> {
   for (const [spec, load] of APP_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of ENTRY_TOUCH_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of TEXT_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
+  for (const [spec, load] of WORKSPACE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of SERVICE_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   for (const [spec, load] of MANAGER_PARTS) if (!MODULES[spec] && new RegExp(`["']${spec}["']`).test(code)) MODULES[spec] = await load();
   // march/designer too (the UI designer: UiDesigner and its parts, DesignPreview, the headless core) and its core alone

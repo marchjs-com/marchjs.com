@@ -86,6 +86,8 @@ export const PENDING = new Set([
   "march/entry", "march/touch", "march/components/entry/bulk-edit-table",
   // the text family (kinetic type, marks, notes, glossary, spoilers, translations, link previews, consent-gated embeds, code walkthroughs, terminal demos): its pages are in; the API examples come next
   "march/text",
+  // the workspace family (bulk action bar, filter chips, A–Z rail, grouped lists, search results, speed dial, structure views, import / export, bento grid) and its behaviors (sortable, lasso): its pages are in; the API examples come next
+  "march/workspace", "march/behaviors/sortable", "march/behaviors/lasso",
   // the accessibility manager's new preferences (COLOR_FILTERS, READABLE_FONT) and the panel (AccessibilityPanel, accessibilityIcon): their examples come next
   "march/managers/accessibility", "march/managers/accessibility/ui",
   // the capture family (camera, screen recording, broadcast studio) and its engine: its pages are in; the API examples come next
