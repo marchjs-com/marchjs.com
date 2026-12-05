@@ -82,7 +82,6 @@ const SHOWCASE_ROUTES = Object.fromEntries(Object.entries(argued({
 const SHOWCASE_PARTS = argued({
   "src/playground/layouts/project.tsx": [48, "MarchIDE's project layout: the editor, explorer, tabs, preview and Console a project opens with (its hidden panels load later: project/late-panels.tsx; 25.1 KB measured 30 Nov 2026); 4 Dec 2026: 47.6 KB counted, its own code unchanged (29.9 KB): the packer no longer lets the parent page carry the preview code both layouts share (preview host, build, capture: ~19 KB), so it is counted here"],
   "src/api-examples/gen/part-12.ex.tsx": [30, API_EX],
-  "src/api-examples/gen/part-19.ex.tsx": [30, `${API_EX} (27.0 KB measured 5 Dec 2026 with ImageHotspots added to the photo examples)`],
   "src/bench/apps/react.ts": [85, BENCH],
   "src/bench/apps/svelte-app.ts": [30, BENCH],
   "src/bench/apps/vue.ts": [35, BENCH],

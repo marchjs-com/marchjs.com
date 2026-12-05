@@ -31,9 +31,6 @@ import e26 from "./core/main--create-root.x.tsx";
 import e27 from "./core/main--define.x.tsx";
 import e28 from "./core/main--define-extension.x.tsx";
 import e29 from "./core/main--effect.x.tsx";
-import e30 from "./core/main--extend.x.tsx";
-import e31 from "./core/main--extensions.x.tsx";
-import e32 from "./core/main--generator.x.tsx";
 const examples: Record<string, ApiExample<any>> = {
   "march#Await": e0,
   "march#DEV": e1,
@@ -65,8 +62,5 @@ const examples: Record<string, ApiExample<any>> = {
   "march#define": e27,
   "march#defineExtension": e28,
   "march#effect": e29,
-  "march#extend": e30,
-  "march#extensions": e31,
-  "march#generator": e32,
 };
 export default examples;
