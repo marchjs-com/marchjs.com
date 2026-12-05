@@ -42,6 +42,7 @@ export default {
   "/overlay": () => import("./pages/overlay.tsx"),
   "/overlays": () => import("./pages/overlays.tsx"),
   "/player": () => import("./pages/player.tsx"),
+  "/reading": () => import("./pages/reading.tsx"),
   "/seo": () => import("./pages/seo.tsx"),
   "/sites": () => import("./pages/sites.tsx"),
   "/social": () => import("./pages/social.tsx"),

@@ -15,7 +15,9 @@ const OUT = join(SITE, "public", "api");
 /** Component name → the page and section that draw its demo (src/sections.gen.ts: ids c-<category>-<folder>). */
 function sectionLinks(components) {
   const file = join(SITE, "src", "sections.gen.ts");
-  const sections = existsSync(file) ? JSON.parse(/SECTIONS: Section\[\] = (\[.*\]);/s.exec(readFileSync(file, "utf8"))?.[1] ?? "[]") : [];
+  const src = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const rows = JSON.parse(/ROWS: [^=]+= ([.*]);/.exec(src)?.[1] ?? "[]"); // [path, page, id, title, desc, comp]
+  const sections = rows.map(([path, , id]) => ({ path, id }));
   const out = new Map();
   for (const c of components) {
     const id = `c-${c.category}-${c.name}`;

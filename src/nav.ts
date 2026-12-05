@@ -35,6 +35,7 @@ export const PAGES: PageInfo[] = [
   { path: "/layout", title: "Yerleşim" },
   { path: "/navigation", title: "Gezinme" },
   { path: "/touch", title: "Dokunmatik ve mobil" },
+  { path: "/reading", title: "Okuma ve öğretim" },
   { path: "/social", title: "Sosyal" },
   { path: "/overlay", title: "Overlay" },
   { path: "/player", title: "Oynatıcı ve altyazı" },

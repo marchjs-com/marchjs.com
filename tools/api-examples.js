@@ -52,6 +52,9 @@ export const PENDING = new Set([
   "march/designer", "march/designer/core",
   // the data layer (IndexedDB), the vault and the AI client: their examples come next
   "march/db", "march/vault", "march/ai",
+  // the in-app agent (tools, approvals, audit, screen context, masking) and React islands: the /app pages show the agent;
+  // their own examples come next
+  "march/ai/agent", "march/ai/tools", "march/ai/audit", "march/ai/context", "march/ai/mask", "march/island",
   // browser git: its examples follow the first release (they need a repository on march/fs)
   "march/git",
   // file-type editors for an IDE: shown live in MarchIDE's layout "project"; examples follow the first release
@@ -81,6 +84,8 @@ export const PENDING = new Set([
   "march/app",
   // the entry and touch family (tags, mentions, emoji, calculator field, palettes, bulk editing; swipe rows, one-handed mode, gesture hints): its pages are in; the API examples come next
   "march/entry", "march/touch", "march/components/entry/bulk-edit-table",
+  // the text family (kinetic type, marks, notes, glossary, spoilers, translations, link previews, consent-gated embeds, code walkthroughs, terminal demos): its pages are in; the API examples come next
+  "march/text",
   // the accessibility manager's new preferences (COLOR_FILTERS, READABLE_FONT) and the panel (AccessibilityPanel, accessibilityIcon): their examples come next
   "march/managers/accessibility", "march/managers/accessibility/ui",
   // the capture family (camera, screen recording, broadcast studio) and its engine: its pages are in; the API examples come next

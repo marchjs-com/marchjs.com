@@ -1,7 +1,7 @@
 // The menu manifest: page descriptions, groups and icons for the side menu and the home page (kept out of start-up:
 // the side menu loads it on first idle, test/boot-pages.test.js checks that no start-up piece imports it). A group is one of
 // MENU_GROUPS (below): İlk Adımlar, Temel, the component categories, Yöneticiler, Altyapı.
-import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap, radio, mapPin, clock, bot, tag, phone } from "march/icons";
+import { activity, appWindow, film, folder, alertCircle, barChart, code, compass, cpu, dashboard, edit, gauge, grid, layers, menu, message, music, heart, palette, play, search, server, sparkles, video, zap, radio, mapPin, clock, bot, tag, phone, book } from "march/icons";
 import { HOME_STATS } from "./home-stats.gen.ts";
 
 export interface PageMeta { desc: string; group?: string; icon: unknown; /** The day the page first appeared (YYYY-MM-DD), for a page that is not a
@@ -41,6 +41,7 @@ export const PAGE_META: Record<string, PageMeta> = {
   "/network": { desc: "İstek politikaları, middleware, mock, WebSocket, hata kuralları", group: "Altyapı", icon: server },
   "/layout": { desc: "Grid: taşmasız sütunlar, fill ve balance", group: "Yerleşim", icon: grid },
   "/navigation": { desc: "NavSidebar: arama, son kullanılanlar, kategoriler", group: "Gezinme", icon: menu },
+  "/reading": { desc: "Hareketli yazı, el çizimi işaret, dipnot, sözlük, spoiler, çeviri, bağlantı önizleme, izinli gömme, kod turu, terminal", group: "Tipografi", icon: book },
   "/touch": { desc: "Kaydırınca eylemler, tek el kipi, hareket ipucu, dokunsal geri bildirim", group: "Gezinme", icon: phone },
   "/overlay": { desc: "Video, resim, SVG, canvas, cam katmanları ve LED pano", group: "Medya", icon: layers },
   "/player": { desc: "Ses ve video oynatıcı, denetimler, şarkı sözleri, altyazı, döküm", group: "Medya", icon: music },
