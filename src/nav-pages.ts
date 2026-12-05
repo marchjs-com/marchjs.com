@@ -1,11 +1,15 @@
 // The pages with their menu metadata, for the side menu and the home page: nav-meta.ts (descriptions, groups, icons)
-// and topics.ts (every topic's description and March name). Its own module: a section page that reads nav-meta.ts
+// and topic-info.gen.ts (each topic's description, March name and date). Its own module: a section page that reads nav-meta.ts
 // (its colour, its group) does not download every section's topics.
 import { PAGE_META, type PageMeta } from "./nav-meta.ts";
-import { TOPIC_PAGES } from "./topics.ts";
+import { TOPIC_ROWS } from "./topic-titles.gen.ts";
+import { TOPIC_INFO as INFO } from "./topic-info.gen.ts";
 
 // a topic page (topics.ts) gets its description and March name here: start-up lists it by path and title only
-const TOPIC_INFO = new Map(TOPIC_PAGES.map((t) => [t.path, { desc: t.desc, ...(t.name ? { name: t.name } : {}), ...(t.added ? { added: t.added } : {}) }]));
+const TOPIC_INFO = new Map(TOPIC_ROWS.map(([path], i) => {
+  const [desc, name, added] = INFO[i]!;
+  return [path, { desc, ...(name ? { name } : {}), ...(added ? { added } : {}) }];
+}));
 
 /** The pages with their menu metadata (the start-up list has paths and titles only). */
 // a page listed under another (parent) takes the parent's group (and its icon when it has none of its own)
