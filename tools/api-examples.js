@@ -52,6 +52,9 @@ export const PENDING = new Set([
   "march/designer", "march/designer/core",
   // the data layer (IndexedDB), the vault and the AI client: their examples come next
   "march/db", "march/vault", "march/ai",
+  // the in-app agent (tools, approvals, audit, screen context, masking) and React islands: the /app pages show the agent;
+  // their own examples come next
+  "march/ai/agent", "march/ai/tools", "march/ai/audit", "march/ai/context", "march/ai/mask", "march/island",
   // browser git: its examples follow the first release (they need a repository on march/fs)
   "march/git",
   // file-type editors for an IDE: shown live in MarchIDE's layout "project"; examples follow the first release
